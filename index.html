@@ -115,8 +115,41 @@
     </div>
   </section>
 
-  <!-- ========== Screen 5: GUM4X Tech ========== -->
-  <section class="page page-tech" data-index="4">
+  <!-- ========== Screen 5: Plaque Battle ========== -->
+  <section class="page page-battle" data-index="4">
+    <div class="section-title anim-up anim-d1" style="color:#fff">牙菌斑大战</div>
+    <div class="section-subtitle anim-up anim-d2" style="color:rgba(255,255,255,0.6)">20秒内消灭尽可能多的牙菌斑</div>
+    <div class="battle-content">
+      <div class="battle-header anim-up anim-d2">
+        <div class="battle-score">消灭：<span id="battleScore">0</span></div>
+        <div class="battle-lives">❤️ <span id="battleLives">5</span></div>
+        <div class="battle-timer"><span id="battleTimer">20</span>s</div>
+      </div>
+      <div class="battle-grid-wrap anim-scale anim-d3">
+        <div class="battle-grid" id="battleGrid">
+          <div class="battle-cell" data-cell="0"><div class="battle-tooth">🦷</div></div>
+          <div class="battle-cell" data-cell="1"><div class="battle-tooth">🦷</div></div>
+          <div class="battle-cell" data-cell="2"><div class="battle-tooth">🦷</div></div>
+          <div class="battle-cell" data-cell="3"><div class="battle-tooth">🦷</div></div>
+          <div class="battle-cell" data-cell="4"><div class="battle-tooth">🦷</div></div>
+          <div class="battle-cell" data-cell="5"><div class="battle-tooth">🦷</div></div>
+          <div class="battle-cell" data-cell="6"><div class="battle-tooth">🦷</div></div>
+          <div class="battle-cell" data-cell="7"><div class="battle-tooth">🦷</div></div>
+          <div class="battle-cell" data-cell="8"><div class="battle-tooth">🦷</div></div>
+        </div>
+      </div>
+      <button class="battle-start-btn anim-up anim-d4" id="battleStartBtn">开始战斗</button>
+      <div class="battle-result" id="battleResult">
+        <div class="battle-result-icon">🏆</div>
+        <div class="battle-result-score">消灭 <span id="battleResultScore">0</span> 个牙菌斑</div>
+        <div class="battle-result-text" id="battleResultText">口腔卫士！</div>
+        <button class="battle-start-btn" onclick="resetBattle()" style="margin-top:12px">再战一次</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Screen 6: GUM4X Tech ========== -->
+  <section class="page page-tech" data-index="5">
     <div class="section-title anim-up anim-d1">GUM4X<br>牙龈修护科技</div>
     <div class="section-subtitle anim-up anim-d2">科技+草本+维他命 协同增效</div>
     <div class="tech-content">
@@ -148,8 +181,8 @@
     </div>
   </section>
 
-  <!-- ========== Screen 6: Ingredients ========== -->
-  <section class="page page-ingredients" data-index="5">
+  <!-- ========== Screen 7: Ingredients ========== -->
+  <section class="page page-ingredients" data-index="6">
     <div class="section-title anim-up anim-d1">草本精粹<br>自然修护力</div>
     <div class="section-subtitle anim-up anim-d2">点击探索四大核心成分</div>
     <div class="ingredients-content">
@@ -178,8 +211,8 @@
     </div>
   </section>
 
-  <!-- ========== Screen 7: Data ========== -->
-  <section class="page page-data" data-index="6">
+  <!-- ========== Screen 8: Data ========== -->
+  <section class="page page-data" data-index="7">
     <div class="data-content">
       <div class="section-title anim-up anim-d1">数据验证<br>实力说话</div>
       <div class="section-subtitle anim-up anim-d2">点击卡片翻转查看详情</div>
@@ -234,8 +267,8 @@
     </div>
   </section>
 
-  <!-- ========== Screen 8: Brushing ========== -->
-  <section class="page page-brush" data-index="7">
+  <!-- ========== Screen 9: Brushing ========== -->
+  <section class="page page-brush" data-index="8">
     <div class="section-title anim-up anim-d1">互动体验<br>模拟刷牙</div>
     <div class="section-subtitle anim-up anim-d2">在牙齿区域滑动手指，感受清洁力量</div>
     <div class="brush-content">
@@ -255,8 +288,8 @@
     </div>
   </section>
 
-  <!-- ========== Screen 9: Before/After Compare ========== -->
-  <section class="page page-compare" data-index="8">
+  <!-- ========== Screen 10: Before/After Compare ========== -->
+  <section class="page page-compare" data-index="9">
     <div class="section-title anim-up anim-d1">焕白对比<br>效果见证</div>
     <div class="section-subtitle anim-up anim-d2">拖动滑块查看使用前后对比</div>
     <div class="compare-content">
@@ -280,8 +313,8 @@
     </div>
   </section>
 
-  <!-- ========== Screen 10: Product Family ========== -->
-  <section class="page page-family" data-index="9">
+  <!-- ========== Screen 11: Product Family ========== -->
+  <section class="page page-family" data-index="10">
     <div class="section-title anim-up anim-d1">纳爱斯<br>养龈健齿家族</div>
     <div class="section-subtitle anim-up anim-d2">左右滑动浏览产品</div>
     <div class="family-content">
@@ -310,8 +343,8 @@
     </div>
   </section>
 
-  <!-- ========== Screen 11: Mint Challenge Game ========== -->
-  <section class="page page-game" data-index="10">
+  <!-- ========== Screen 12: Mint Challenge Game ========== -->
+  <section class="page page-game" data-index="11">
     <div class="section-title anim-up anim-d1" style="color:#fff">清新挑战</div>
     <div class="section-subtitle anim-up anim-d2" style="color:rgba(255,255,255,0.6)">15秒内收集尽可能多的薄荷叶</div>
     <div class="game-content">
@@ -329,8 +362,8 @@
     </div>
   </section>
 
-  <!-- ========== Screen 12: Reviews ========== -->
-  <section class="page page-reviews" data-index="11">
+  <!-- ========== Screen 13: Reviews ========== -->
+  <section class="page page-reviews" data-index="12">
     <div class="section-title anim-up anim-d1">口碑见证<br>真实好评</div>
     <div class="reviews-content">
       <div class="reviews-carousel anim-up anim-d3">
@@ -370,39 +403,6 @@
         <span class="cert-tag">国家运动员备战保障产品</span>
         <span class="cert-tag">浙产美妆十大品牌</span>
         <span class="cert-tag">浙江省优秀工业产品</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========== Screen 13: Plaque Battle ========== -->
-  <section class="page page-battle" data-index="12">
-    <div class="section-title anim-up anim-d1" style="color:#fff">牙菌斑大战</div>
-    <div class="section-subtitle anim-up anim-d2" style="color:rgba(255,255,255,0.6)">20秒内消灭尽可能多的牙菌斑</div>
-    <div class="battle-content">
-      <div class="battle-header anim-up anim-d2">
-        <div class="battle-score">消灭：<span id="battleScore">0</span></div>
-        <div class="battle-lives">❤️ <span id="battleLives">5</span></div>
-        <div class="battle-timer"><span id="battleTimer">20</span>s</div>
-      </div>
-      <div class="battle-grid-wrap anim-scale anim-d3">
-        <div class="battle-grid" id="battleGrid">
-          <div class="battle-cell" data-cell="0"><div class="battle-tooth">🦷</div></div>
-          <div class="battle-cell" data-cell="1"><div class="battle-tooth">🦷</div></div>
-          <div class="battle-cell" data-cell="2"><div class="battle-tooth">🦷</div></div>
-          <div class="battle-cell" data-cell="3"><div class="battle-tooth">🦷</div></div>
-          <div class="battle-cell" data-cell="4"><div class="battle-tooth">🦷</div></div>
-          <div class="battle-cell" data-cell="5"><div class="battle-tooth">🦷</div></div>
-          <div class="battle-cell" data-cell="6"><div class="battle-tooth">🦷</div></div>
-          <div class="battle-cell" data-cell="7"><div class="battle-tooth">🦷</div></div>
-          <div class="battle-cell" data-cell="8"><div class="battle-tooth">🦷</div></div>
-        </div>
-      </div>
-      <button class="battle-start-btn anim-up anim-d4" id="battleStartBtn">开始战斗</button>
-      <div class="battle-result" id="battleResult">
-        <div class="battle-result-icon">🏆</div>
-        <div class="battle-result-score">消灭 <span id="battleResultScore">0</span> 个牙菌斑</div>
-        <div class="battle-result-text" id="battleResultText">口腔卫士！</div>
-        <button class="battle-start-btn" onclick="resetBattle()" style="margin-top:12px">再战一次</button>
       </div>
     </div>
   </section>
