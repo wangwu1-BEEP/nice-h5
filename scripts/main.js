@@ -144,6 +144,31 @@
     el.classList.toggle('flipped');
   };
 
+  // Fix data card heights: calculate from content
+  function fixDataCardHeights() {
+    var cards = document.querySelectorAll('.data-card');
+    cards.forEach(function(card) {
+      var front = card.querySelector('.data-card-front');
+      var back = card.querySelector('.data-card-back');
+      var inner = card.querySelector('.data-card-inner');
+      if (front && back && inner) {
+        // Measure front
+        front.style.position = 'relative';
+        var fh = front.offsetHeight;
+        front.style.position = '';
+        // Measure back
+        back.style.position = 'relative';
+        back.style.transform = 'none';
+        var bh = back.offsetHeight;
+        back.style.position = '';
+        back.style.transform = '';
+        // Use the taller one
+        var h = Math.max(fh, bh);
+        inner.style.height = h + 'px';
+      }
+    });
+  }
+
   // ========== Screen 8: Brushing Interaction ==========
   var brushProgress = 0;
   var cleanedTeeth = 0;
@@ -449,6 +474,7 @@
     initCompareSlider();
     initReviewsCarousel();
     initParticleCanvas();
+    fixDataCardHeights();
     triggerPageAnimations(0);
   }
 
