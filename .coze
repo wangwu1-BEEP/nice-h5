@@ -14,7 +14,7 @@ run = [
 ]
 
 [deploy]
-build = [ ]
+build = [ "sh", "-c", "echo 'build ok'" ]
 run = [
   "sh",
   "-c",
