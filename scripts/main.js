@@ -3,7 +3,7 @@
 
   // ========== State ==========
   var currentPage = 0;
-  var totalPages = 13;
+  var totalPages = 14;
   var isTransitioning = false;
   var touchStartY = 0;
   var touchStartX = 0;
@@ -49,7 +49,7 @@
   }
 
   // ========== Touch & Swipe — Optimized for Mobile ==========
-  var interactiveSelectors = '.game-area, .compare-slider, .compare-container, .family-scroll, .reviews-carousel, .tooth-area, .btn-primary, .pain-bubble, .tech-node, .ingredient-card, .data-card, .root-press-area, .game-leaf, .game-start-btn';
+  var interactiveSelectors = '.game-area, .compare-slider, .compare-container, .family-scroll, .reviews-carousel, .tooth-area, .btn-primary, .pain-bubble, .tech-node, .ingredient-card, .data-card, .root-press-area, .game-leaf, .game-start-btn, .battle-grid, .battle-cell, .battle-start-btn';
 
   document.addEventListener('touchstart', function (e) {
     if (e.target.closest(interactiveSelectors)) return;
@@ -378,7 +378,7 @@
     }
 
     setInterval(function () {
-      if (currentPage !== 11) return;
+      if (currentPage !== 12) return;
       goToReview((currentReview + 1) % totalReviews);
     }, 4000);
 
@@ -468,12 +468,220 @@
     animate();
   }
 
+  // ========== Screen 13: Plaque Battle ==========
+  var battleScore = 0;
+  var battleLives = 5;
+  var battleTimerVal = null;
+  var battleSpawnTimer = null;
+  var battleRunning = false;
+  var activePlagues = {}; // cellIndex -> {type, hp, timer}
+
+  window.resetBattle = function () {
+    battleScore = 0;
+    battleLives = 5;
+    battleRunning = false;
+    activePlagues = {};
+    document.getElementById('battleScore').textContent = '0';
+    document.getElementById('battleLives').textContent = '5';
+    document.getElementById('battleTimer').textContent = '20';
+    document.getElementById('battleResult').classList.remove('show');
+    document.getElementById('battleStartBtn').style.display = '';
+    var cells = document.querySelectorAll('.battle-cell');
+    cells.forEach(function(c) {
+      c.className = 'battle-cell';
+      c.querySelector('.battle-tooth').style.filter = '';
+      c.querySelector('.battle-tooth').style.transform = '';
+    });
+    if (battleTimerVal) clearInterval(battleTimerVal);
+    if (battleSpawnTimer) clearInterval(battleSpawnTimer);
+  };
+
+  function spawnPlague() {
+    if (!battleRunning) return;
+    var cells = document.querySelectorAll('.battle-cell');
+    // Find empty cells (no plague)
+    var emptyCells = [];
+    cells.forEach(function(c, i) {
+      if (!c.classList.contains('plague-1') && !c.classList.contains('plague-2') && !c.classList.contains('plague-gold') && !c.classList.contains('damaged')) {
+        emptyCells.push(i);
+      }
+    });
+    if (emptyCells.length === 0) return;
+
+    var cellIdx = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+    var cell = cells[cellIdx];
+
+    // Random plague type
+    var rand = Math.random();
+    var plagueType, hp, points, lifetime;
+    if (rand < 0.15) {
+      // Gold - rare, high points, short lifetime
+      plagueType = 'plague-gold';
+      hp = 1;
+      points = 5;
+      lifetime = 1800;
+    } else if (rand < 0.45) {
+      // Big plague - 2 hits
+      plagueType = 'plague-2';
+      hp = 2;
+      points = 3;
+      lifetime = 3500;
+    } else {
+      // Small plague - 1 hit
+      plagueType = 'plague-1';
+      hp = 1;
+      points = 1;
+      lifetime = 3000;
+    }
+
+    cell.classList.add(plagueType);
+    activePlagues[cellIdx] = { type: plagueType, hp: hp, points: points };
+
+    // Auto-expire: if not hit in time, lose a life
+    var expireTimer = setTimeout(function() {
+      if (!activePlagues[cellIdx]) return;
+      if (activePlagues[cellIdx].hp > 0) {
+        // Plague survived - lose a life
+        battleLives--;
+        document.getElementById('battleLives').textContent = battleLives;
+        cell.classList.add('damaged');
+        cell.classList.remove(plagueType);
+        delete activePlagues[cellIdx];
+        // Remove damaged state after a while
+        setTimeout(function() {
+          cell.classList.remove('damaged');
+        }, 2000);
+        if (battleLives <= 0) {
+          endBattle();
+        }
+      }
+    }, lifetime);
+
+    activePlagues[cellIdx].expireTimer = expireTimer;
+  }
+
+  function hitPlague(cellIdx) {
+    if (!activePlagues[cellIdx] || !battleRunning) return;
+    var cells = document.querySelectorAll('.battle-cell');
+    var cell = cells[cellIdx];
+    var plague = activePlagues[cellIdx];
+
+    plague.hp--;
+    cell.classList.add('hit');
+    setTimeout(function() { cell.classList.remove('hit'); }, 400);
+
+    if (plague.hp <= 0) {
+      // Plague eliminated!
+      battleScore += plague.points;
+      document.getElementById('battleScore').textContent = battleScore;
+      clearTimeout(plague.expireTimer);
+      cell.classList.remove(plague.type);
+      // Restore tooth
+      cell.querySelector('.battle-tooth').style.filter = '';
+      cell.querySelector('.battle-tooth').style.transform = '';
+      delete activePlagues[cellIdx];
+    } else {
+      // Still alive (big plague hit once) - visually weaken
+      cell.classList.remove('plague-2');
+      cell.classList.add('plague-1');
+      activePlagues[cellIdx].type = 'plague-1';
+    }
+  }
+
+  function endBattle() {
+    battleRunning = false;
+    if (battleTimerVal) clearInterval(battleTimerVal);
+    if (battleSpawnTimer) clearInterval(battleSpawnTimer);
+    // Clear all active plagues
+    var cells = document.querySelectorAll('.battle-cell');
+    cells.forEach(function(c) {
+      c.className = 'battle-cell';
+      c.querySelector('.battle-tooth').style.filter = '';
+      c.querySelector('.battle-tooth').style.transform = '';
+    });
+    activePlagues = {};
+    // Show result
+    document.getElementById('battleResultScore').textContent = battleScore;
+    var resultText = '';
+    if (battleScore >= 20) resultText = '🎉 口腔卫士！牙菌斑闻风丧胆！';
+    else if (battleScore >= 12) resultText = '💪 修护达人！继续保持！';
+    else if (battleScore >= 5) resultText = '🌱 初露锋芒，再来一次？';
+    else resultText = '😂 牙菌斑太狡猾了，再试试？';
+    document.getElementById('battleResultText').textContent = resultText;
+    document.getElementById('battleResult').classList.add('show');
+  }
+
+  function initBattleGame() {
+    var grid = document.getElementById('battleGrid');
+
+    // Handle clicks on cells
+    grid.addEventListener('click', function(e) {
+      var cell = e.target.closest('.battle-cell');
+      if (!cell || !battleRunning) return;
+      var idx = parseInt(cell.getAttribute('data-cell'));
+      hitPlague(idx);
+    });
+
+    grid.addEventListener('touchstart', function(e) {
+      var cell = e.target.closest('.battle-cell');
+      if (!cell || !battleRunning) return;
+      e.stopPropagation();
+      var idx = parseInt(cell.getAttribute('data-cell'));
+      hitPlague(idx);
+    }, { passive: true });
+
+    // Start button
+    document.getElementById('battleStartBtn').addEventListener('click', function() {
+      if (battleRunning) return;
+      battleRunning = true;
+      battleScore = 0;
+      battleLives = 5;
+      activePlagues = {};
+      var timeLeft = 20;
+      this.style.display = 'none';
+      document.getElementById('battleResult').classList.remove('show');
+      document.getElementById('battleScore').textContent = '0';
+      document.getElementById('battleLives').textContent = '5';
+      document.getElementById('battleTimer').textContent = '20';
+
+      // Reset all cells
+      var cells = document.querySelectorAll('.battle-cell');
+      cells.forEach(function(c) {
+        c.className = 'battle-cell';
+        c.querySelector('.battle-tooth').style.filter = '';
+        c.querySelector('.battle-tooth').style.transform = '';
+      });
+
+      // Countdown
+      battleTimerVal = setInterval(function() {
+        timeLeft--;
+        document.getElementById('battleTimer').textContent = timeLeft;
+        if (timeLeft <= 0) {
+          endBattle();
+        }
+      }, 1000);
+
+      // Spawn plagues - start slow, get faster
+      var spawnRate = 1200;
+      function scheduleSpawn() {
+        if (!battleRunning) return;
+        spawnPlague();
+        // Speed up over time
+        var elapsed = 20 - parseInt(document.getElementById('battleTimer').textContent);
+        spawnRate = Math.max(500, 1200 - elapsed * 40);
+        battleSpawnTimer = setTimeout(scheduleSpawn, spawnRate);
+      }
+      scheduleSpawn();
+    });
+  }
+
   // ========== Init ==========
   function init() {
     initBrushing();
     initCompareSlider();
     initReviewsCarousel();
     initParticleCanvas();
+    initBattleGame();
     fixDataCardHeights();
     triggerPageAnimations(0);
   }

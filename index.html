@@ -18,7 +18,7 @@
 <nav class="nav-dots" id="navDots"></nav>
 
 <!-- Page Indicator -->
-<div class="page-indicator" id="pageIndicator">1 / 13</div>
+<div class="page-indicator" id="pageIndicator">1 / 14</div>
 
 <!-- Pages Wrapper -->
 <div class="pages-wrapper" id="pagesWrapper">
@@ -374,8 +374,41 @@
     </div>
   </section>
 
-  <!-- ========== Screen 13: CTA ========== -->
-  <section class="page page-cta" data-index="12">
+  <!-- ========== Screen 13: Plaque Battle ========== -->
+  <section class="page page-battle" data-index="12">
+    <div class="section-title anim-up anim-d1" style="color:#fff">牙菌斑大战</div>
+    <div class="section-subtitle anim-up anim-d2" style="color:rgba(255,255,255,0.6)">20秒内消灭尽可能多的牙菌斑</div>
+    <div class="battle-content">
+      <div class="battle-header anim-up anim-d2">
+        <div class="battle-score">消灭：<span id="battleScore">0</span></div>
+        <div class="battle-lives">❤️ <span id="battleLives">5</span></div>
+        <div class="battle-timer"><span id="battleTimer">20</span>s</div>
+      </div>
+      <div class="battle-grid-wrap anim-scale anim-d3">
+        <div class="battle-grid" id="battleGrid">
+          <div class="battle-cell" data-cell="0"><div class="battle-tooth">🦷</div></div>
+          <div class="battle-cell" data-cell="1"><div class="battle-tooth">🦷</div></div>
+          <div class="battle-cell" data-cell="2"><div class="battle-tooth">🦷</div></div>
+          <div class="battle-cell" data-cell="3"><div class="battle-tooth">🦷</div></div>
+          <div class="battle-cell" data-cell="4"><div class="battle-tooth">🦷</div></div>
+          <div class="battle-cell" data-cell="5"><div class="battle-tooth">🦷</div></div>
+          <div class="battle-cell" data-cell="6"><div class="battle-tooth">🦷</div></div>
+          <div class="battle-cell" data-cell="7"><div class="battle-tooth">🦷</div></div>
+          <div class="battle-cell" data-cell="8"><div class="battle-tooth">🦷</div></div>
+        </div>
+      </div>
+      <button class="battle-start-btn anim-up anim-d4" id="battleStartBtn">开始战斗</button>
+      <div class="battle-result" id="battleResult">
+        <div class="battle-result-icon">🏆</div>
+        <div class="battle-result-score">消灭 <span id="battleResultScore">0</span> 个牙菌斑</div>
+        <div class="battle-result-text" id="battleResultText">口腔卫士！</div>
+        <button class="battle-start-btn" onclick="resetBattle()" style="margin-top:12px">再战一次</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Screen 14: CTA ========== -->
+  <section class="page page-cta" data-index="13">
     <div class="cta-glow"></div>
     <div class="cta-content">
       <img src="logo.png" alt="纳爱斯" class="cta-logo anim-scale anim-d1">
