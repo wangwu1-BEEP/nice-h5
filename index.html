@@ -117,25 +117,25 @@
 
   <!-- ========== Screen 5: Plaque Battle ========== -->
   <section class="page page-battle" data-index="4">
-    <div class="section-title anim-up anim-d1" style="color:#fff">牙菌斑大战</div>
-    <div class="section-subtitle anim-up anim-d2" style="color:rgba(255,255,255,0.6)">20秒内消灭尽可能多的牙菌斑</div>
-    <div class="battle-content">
-      <div class="battle-header anim-up anim-d2">
-        <div class="battle-score">消灭：<span id="battleScore">0</span></div>
-        <div class="battle-lives">❤️ <span id="battleLives">5</span></div>
-        <div class="battle-timer"><span id="battleTimer">20</span>s</div>
+    <h2 class="section-title anim-up anim-d1" style="color:#fff;font-size:22px;margin-bottom:2px">牙菌斑大战</h2>
+    <p class="section-subtitle anim-up anim-d2" style="color:rgba(255,255,255,0.6);font-size:12px;margin-bottom:8px">20秒内消灭尽可能多的牙菌斑</p>
+    <div class="battle-content" style="display:flex;flex-direction:column;align-items:center;gap:10px;z-index:2;width:100%;max-width:340px">
+      <div class="battle-header anim-up anim-d2" style="display:flex;justify-content:space-between;align-items:center;width:100%;color:#fff;padding:0 4px">
+        <div class="battle-score" style="font-size:14px;font-weight:700;letter-spacing:1px">消灭：<span id="battleScore">0</span></div>
+        <div class="battle-lives" style="font-size:14px;font-weight:700">❤️ <span id="battleLives">5</span></div>
+        <div class="battle-timer" style="font-size:14px;font-weight:700;color:#FF6B35"><span id="battleTimer">20</span>s</div>
       </div>
-      <div class="battle-grid-wrap anim-scale anim-d3">
-        <div class="battle-grid" id="battleGrid">
-          <div class="battle-cell" data-cell="0"><div class="battle-tooth">🦷</div></div>
-          <div class="battle-cell" data-cell="1"><div class="battle-tooth">🦷</div></div>
-          <div class="battle-cell" data-cell="2"><div class="battle-tooth">🦷</div></div>
-          <div class="battle-cell" data-cell="3"><div class="battle-tooth">🦷</div></div>
-          <div class="battle-cell" data-cell="4"><div class="battle-tooth">🦷</div></div>
-          <div class="battle-cell" data-cell="5"><div class="battle-tooth">🦷</div></div>
-          <div class="battle-cell" data-cell="6"><div class="battle-tooth">🦷</div></div>
-          <div class="battle-cell" data-cell="7"><div class="battle-tooth">🦷</div></div>
-          <div class="battle-cell" data-cell="8"><div class="battle-tooth">🦷</div></div>
+      <div class="battle-grid-wrap anim-scale anim-d3" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:22px;padding:14px;box-sizing:border-box">
+        <div class="battle-grid" id="battleGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%">
+          <div class="battle-cell" data-cell="0" style="aspect-ratio:1;border-radius:16px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,0.06);cursor:pointer;-webkit-user-select:none;user-select:none"><div class="battle-tooth" style="font-size:30px;transition:all 0.3s;position:relative;z-index:1">🦷</div></div>
+          <div class="battle-cell" data-cell="1" style="aspect-ratio:1;border-radius:16px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,0.06);cursor:pointer;-webkit-user-select:none;user-select:none"><div class="battle-tooth" style="font-size:30px;transition:all 0.3s;position:relative;z-index:1">🦷</div></div>
+          <div class="battle-cell" data-cell="2" style="aspect-ratio:1;border-radius:16px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,0.06);cursor:pointer;-webkit-user-select:none;user-select:none"><div class="battle-tooth" style="font-size:30px;transition:all 0.3s;position:relative;z-index:1">🦷</div></div>
+          <div class="battle-cell" data-cell="3" style="aspect-ratio:1;border-radius:16px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,0.06);cursor:pointer;-webkit-user-select:none;user-select:none"><div class="battle-tooth" style="font-size:30px;transition:all 0.3s;position:relative;z-index:1">🦷</div></div>
+          <div class="battle-cell" data-cell="4" style="aspect-ratio:1;border-radius:16px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,0.06);cursor:pointer;-webkit-user-select:none;user-select:none"><div class="battle-tooth" style="font-size:30px;transition:all 0.3s;position:relative;z-index:1">🦷</div></div>
+          <div class="battle-cell" data-cell="5" style="aspect-ratio:1;border-radius:16px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,0.06);cursor:pointer;-webkit-user-select:none;user-select:none"><div class="battle-tooth" style="font-size:30px;transition:all 0.3s;position:relative;z-index:1">🦷</div></div>
+          <div class="battle-cell" data-cell="6" style="aspect-ratio:1;border-radius:16px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,0.06);cursor:pointer;-webkit-user-select:none;user-select:none"><div class="battle-tooth" style="font-size:30px;transition:all 0.3s;position:relative;z-index:1">🦷</div></div>
+          <div class="battle-cell" data-cell="7" style="aspect-ratio:1;border-radius:16px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,0.06);cursor:pointer;-webkit-user-select:none;user-select:none"><div class="battle-tooth" style="font-size:30px;transition:all 0.3s;position:relative;z-index:1">🦷</div></div>
+          <div class="battle-cell" data-cell="8" style="aspect-ratio:1;border-radius:16px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,0.06);cursor:pointer;-webkit-user-select:none;user-select:none"><div class="battle-tooth" style="font-size:30px;transition:all 0.3s;position:relative;z-index:1">🦷</div></div>
         </div>
       </div>
       <button class="battle-start-btn anim-up anim-d4" id="battleStartBtn">开始战斗</button>
