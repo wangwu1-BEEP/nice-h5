@@ -137,10 +137,12 @@ html,body{
 .section-title{
   font-size:26px;font-weight:900;color:var(--charcoal);
   text-align:center;line-height:1.35;letter-spacing:2px;
+  margin-bottom:4px;
 }
 .section-subtitle{
   font-size:13px;color:var(--gray);text-align:center;
-  line-height:1.7;margin-top:6px;letter-spacing:1px;
+  line-height:1.5;margin-top:0;letter-spacing:1px;
+  margin-bottom:12px;
 }
 
 /* ===== Glassmorphism card ===== */
@@ -397,8 +399,8 @@ html,body{
 .page-data{
   background:linear-gradient(170deg,var(--white) 0%,#F6FDF9 50%,#F0FBF5 100%);
 }
-.data-content{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:16px;z-index:2;width:100%;padding:0 20px;box-sizing:border-box}
-.data-cards{display:flex;flex-direction:column;gap:14px;width:100%;max-width:340px}
+.data-content{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:0;z-index:2;width:100%;padding:0 20px;box-sizing:border-box}
+.data-cards{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px}
 .data-card{perspective:800px;cursor:pointer;width:100%}
 .data-card-inner{
   width:100%;position:relative;
