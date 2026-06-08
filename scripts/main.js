@@ -8,6 +8,7 @@
   var touchStartY = 0;
   var touchStartX = 0;
   var touchStartTime = 0;
+  var touchMoveY = 0; // track current finger position for live feedback
 
   // ========== Navigation Dots ==========
   var dotsContainer = document.getElementById('navDots');
@@ -31,48 +32,55 @@
     isTransitioning = true;
     currentPage = index;
     var wrapper = document.getElementById('pagesWrapper');
+    wrapper.style.transition = 'transform 0.55s cubic-bezier(0.25,0.46,0.45,0.94)';
     wrapper.style.transform = 'translateY(-' + (currentPage * 100) + 'vh)';
     updateNavDots();
     triggerPageAnimations(currentPage);
-    setTimeout(function () { isTransitioning = false; }, 750);
+    setTimeout(function () { isTransitioning = false; }, 650);
   };
 
   // ========== Page Enter Animations ==========
   function triggerPageAnimations(index) {
     var pages = document.querySelectorAll('.page');
-    pages.forEach(function (p, i) {
-      if (i === index) {
-        p.classList.add('active');
-      } else {
-        // Don't remove active from distant pages immediately to allow exit anim
-        // But reset animation classes for re-entry
-      }
-    });
-    // Re-trigger animations by briefly removing and re-adding active
     var target = pages[index];
     target.classList.remove('active');
-    // Force reflow
     void target.offsetWidth;
     target.classList.add('active');
   }
 
-  // ========== Touch & Swipe ==========
+  // ========== Touch & Swipe — Optimized for Mobile ==========
+  var interactiveSelectors = '.game-area, .compare-slider, .compare-container, .family-scroll, .reviews-carousel, .tooth-area, .btn-primary, .pain-bubble, .tech-node, .ingredient-card, .data-card, .root-press-area, .game-leaf, .game-start-btn';
+
   document.addEventListener('touchstart', function (e) {
-    // Don't capture swipes on interactive elements
-    if (e.target.closest('.game-area, .compare-slider, .family-scroll, .reviews-carousel')) return;
+    if (e.target.closest(interactiveSelectors)) return;
     touchStartY = e.touches[0].clientY;
     touchStartX = e.touches[0].clientX;
     touchStartTime = Date.now();
+    touchMoveY = touchStartY;
+  }, { passive: true });
+
+  document.addEventListener('touchmove', function (e) {
+    if (e.target.closest(interactiveSelectors)) return;
+    touchMoveY = e.touches[0].clientY;
   }, { passive: true });
 
   document.addEventListener('touchend', function (e) {
-    if (e.target.closest('.game-area, .compare-slider, .family-scroll, .reviews-carousel')) return;
-    var deltaY = touchStartY - e.changedTouches[0].clientY;
-    var deltaX = touchStartX - e.changedTouches[0].clientX;
+    if (e.target.closest(interactiveSelectors)) return;
+    var endY = e.changedTouches[0].clientY;
+    var endX = e.changedTouches[0].clientX;
+    var deltaY = touchStartY - endY;
+    var deltaX = touchStartX - endX;
     var elapsed = Date.now() - touchStartTime;
 
-    // Only trigger if primarily vertical swipe and fast enough
-    if (Math.abs(deltaY) > 50 && Math.abs(deltaY) > Math.abs(deltaX) && elapsed < 600) {
+    // More lenient swipe detection for mobile:
+    // 1. Lower minimum distance (30px instead of 50px)
+    // 2. Much longer time window (1200ms instead of 600ms)
+    // 3. Also detect slow drags: if finger moved >80px vertically regardless of time
+    var isVerticalSwipe = Math.abs(deltaY) > Math.abs(deltaX) * 0.6;
+    var isQuickSwipe = Math.abs(deltaY) > 30 && elapsed < 1200;
+    var isSlowDrag = Math.abs(deltaY) > 80;
+
+    if (isVerticalSwipe && (isQuickSwipe || isSlowDrag)) {
       if (deltaY > 0) goToPage(currentPage + 1);
       else goToPage(currentPage - 1);
     }
@@ -83,8 +91,8 @@
   document.addEventListener('wheel', function (e) {
     if (wheelTimer) return;
     wheelTimer = setTimeout(function () { wheelTimer = null; }, 900);
-    if (e.deltaY > 30) goToPage(currentPage + 1);
-    else if (e.deltaY < -30) goToPage(currentPage - 1);
+    if (e.deltaY > 25) goToPage(currentPage + 1);
+    else if (e.deltaY < -25) goToPage(currentPage - 1);
   }, { passive: true });
 
   // Keyboard
@@ -116,7 +124,6 @@
 
   // ========== Screen 5: Tech Nodes ==========
   window.toggleTechNode = function (el) {
-    // Close others
     document.querySelectorAll('.tech-node').forEach(function (n) {
       if (n !== el) n.classList.remove('active');
     });
@@ -141,12 +148,10 @@
   var brushProgress = 0;
   var cleanedTeeth = 0;
   var totalTeeth = 0;
-  var brushActive = false;
 
   function initBrushing() {
     var row1 = document.getElementById('toothRow1');
     var row2 = document.getElementById('toothRow2');
-    // Create teeth
     var teethPerRow = 7;
     totalTeeth = teethPerRow * 2;
     for (var i = 0; i < teethPerRow; i++) {
@@ -161,11 +166,9 @@
     }
 
     var toothArea = document.getElementById('toothArea');
-    var lastX = 0, lastY = 0;
 
     function handleBrushMove(x, y) {
       if (brushProgress >= 100) return;
-      // Find tooth under the point
       var teeth = toothArea.querySelectorAll('.tooth');
       teeth.forEach(function (tooth) {
         var rect = tooth.getBoundingClientRect();
@@ -178,7 +181,7 @@
             brushProgress = Math.min(100, Math.round((cleanedTeeth / totalTeeth) * 100));
             document.getElementById('brushProgress').style.width = brushProgress + '%';
           }
-          // Spawn foam particle
+          // Spawn foam
           var foam = document.createElement('div');
           foam.className = 'foam-particle';
           var foamSize = 4 + Math.random() * 10;
@@ -195,7 +198,6 @@
         document.getElementById('brushText').textContent = '✨ 牙齿焕然一新！';
         document.getElementById('brushText').style.color = '#2DB87B';
         document.getElementById('brushText').style.fontWeight = '700';
-        // Heal gums
         document.getElementById('gumTop').classList.remove('inflamed');
         document.getElementById('gumTop').classList.add('healthy');
         document.getElementById('gumMid').classList.remove('inflamed');
@@ -209,6 +211,7 @@
 
     toothArea.addEventListener('touchmove', function (e) {
       e.preventDefault();
+      e.stopPropagation();
       var touch = e.touches[0];
       handleBrushMove(touch.clientX, touch.clientY);
     }, { passive: false });
@@ -232,7 +235,10 @@
       afterEl.style.clipPath = 'inset(0 0 0 ' + pct + '%)';
     }
 
-    slider.addEventListener('touchstart', function (e) { isDragging = true; }, { passive: true });
+    slider.addEventListener('touchstart', function (e) {
+      isDragging = true;
+      e.stopPropagation();
+    }, { passive: true });
     slider.addEventListener('mousedown', function () { isDragging = true; });
     document.addEventListener('touchmove', function (e) {
       if (!isDragging) return;
@@ -245,11 +251,15 @@
     document.addEventListener('touchend', function () { isDragging = false; });
     document.addEventListener('mouseup', function () { isDragging = false; });
 
-    // Click on container to move slider
+    // Click/tap on container to move slider
     container.addEventListener('click', function (e) {
       if (e.target === slider || slider.contains(e.target)) return;
       updateSlider(e.clientX);
     });
+    container.addEventListener('touchstart', function (e) {
+      if (e.target === slider || slider.contains(e.target)) return;
+      updateSlider(e.touches[0].clientX);
+    }, { passive: true });
   }
 
   // ========== Screen 11: Mint Challenge Game ==========
@@ -279,7 +289,6 @@
     document.getElementById('gameResult').classList.remove('show');
     document.getElementById('gameScore').textContent = '0';
 
-    // Timer countdown
     gameTimer = setInterval(function () {
       timeLeft--;
       document.getElementById('gameTimer').textContent = timeLeft;
@@ -291,7 +300,6 @@
       }
     }, 1000);
 
-    // Spawn leaves
     var area = document.getElementById('gameArea');
     gameLeafInterval = setInterval(function () {
       if (!gameRunning) return;
@@ -315,8 +323,9 @@
       leaf.addEventListener('click', collectLeaf);
       leaf.addEventListener('touchstart', function (e) {
         e.stopPropagation();
+        e.preventDefault();
         collectLeaf.call(this);
-      }, { passive: true });
+      }, { passive: false });
 
       area.appendChild(leaf);
       setTimeout(function () { if (leaf.parentNode) leaf.remove(); }, duration * 1000);
@@ -343,26 +352,25 @@
       dots.forEach(function (d, i) { d.classList.toggle('active', i === index); });
     }
 
-    // Auto-play
     setInterval(function () {
       if (currentPage !== 11) return;
       goToReview((currentReview + 1) % totalReviews);
     }, 4000);
 
-    // Dot click
     dots.forEach(function (dot, i) {
       dot.addEventListener('click', function () { goToReview(i); });
     });
 
-    // Swipe on reviews
     var reviewStartX = 0;
     var carousel = document.querySelector('.reviews-carousel');
     carousel.addEventListener('touchstart', function (e) {
       reviewStartX = e.touches[0].clientX;
+      e.stopPropagation();
     }, { passive: true });
     carousel.addEventListener('touchend', function (e) {
+      e.stopPropagation();
       var delta = reviewStartX - e.changedTouches[0].clientX;
-      if (Math.abs(delta) > 50) {
+      if (Math.abs(delta) > 40) {
         if (delta > 0) goToReview(Math.min(currentReview + 1, totalReviews - 1));
         else goToReview(Math.max(currentReview - 1, 0));
       }
@@ -404,12 +412,12 @@
       this.y = canvas.height + 20;
       this.r = 2 + Math.random() * 4;
       this.speed = 0.3 + Math.random() * 0.8;
-      this.opacity = 0.08 + Math.random() * 0.15;
+      this.opacity = 0.06 + Math.random() * 0.1;
       this.wobble = Math.random() * Math.PI * 2;
       this.wobbleSpeed = 0.01 + Math.random() * 0.02;
     }
 
-    for (var i = 0; i < 25; i++) {
+    for (var i = 0; i < 20; i++) {
       var b = new Bubble();
       b.y = Math.random() * canvas.height;
       bubbles.push(b);
@@ -441,7 +449,6 @@
     initCompareSlider();
     initReviewsCarousel();
     initParticleCanvas();
-    // Trigger first page animations
     triggerPageAnimations(0);
   }
 
