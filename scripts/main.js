@@ -415,29 +415,7 @@
     }, { passive: true });
   }
 
-  // ========== Screen 13: CTA Actions ==========
-  window.shareAction = function () {
-    if (navigator.share) {
-      navigator.share({
-        title: '纳爱斯 · 根源修护之旅',
-        text: '纳爱斯养龈健齿牙膏，根源修护力，笑容超元气！',
-        url: window.location.href
-      }).catch(() => { });
-    } else {
-      // Fallback: copy URL
-      const input = document.createElement('input');
-      input.value = window.location.href;
-      document.body.appendChild(input);
-      input.select();
-      document.execCommand('copy');
-      document.body.removeChild(input);
-      showToast('链接已复制，快去分享吧！');
-    }
-  };
-
-  window.buyAction = function () {
-    showToast('正在前往购买页面...');
-  };
+  // ========== Screen 13: CTA — brand values (no purchase) ==========
 
   function showToast(msg) {
     const existing = document.querySelector('.h5-toast');

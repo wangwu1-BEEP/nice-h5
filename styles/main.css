@@ -502,27 +502,20 @@ html,body{
 .cta-logo{width:120px;height:auto;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.1))}
 .cta-slogan{font-size:28px;font-weight:700;color:var(--dark-green);letter-spacing:3px;line-height:1.4}
 .cta-sub{font-size:14px;color:var(--mint-dark);line-height:1.7}
-.cta-buttons{display:flex;flex-direction:column;gap:12px;width:100%;max-width:260px}
-.btn-share{
-  padding:14px 40px;border-radius:50px;
-  background:var(--pure-white);color:var(--mint);
-  font-size:15px;font-weight:700;border:none;cursor:pointer;
-  letter-spacing:2px;
-  box-shadow:0 4px 16px rgba(0,0,0,0.08);
+.cta-values{display:flex;gap:16px;width:100%;max-width:340px;margin-top:8px}
+.cta-value-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:16px 8px;border-radius:16px;
+  background:rgba(255,255,255,0.6);backdrop-filter:blur(8px);
   transition:all 0.3s var(--ease-bounce);
 }
-.btn-share:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.12)}
-.btn-buy{
-  padding:14px 40px;border-radius:50px;
-  background:var(--dark-green);color:var(--pure-white);
-  font-size:15px;font-weight:700;border:none;cursor:pointer;
-  letter-spacing:2px;
-  box-shadow:0 4px 16px rgba(13,59,46,0.3);
-  transition:all 0.3s var(--ease-bounce);
-}
-.btn-buy:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(13,59,46,0.4)}
-.cta-footer{margin-top:8px}
+.cta-value-item:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,0.08)}
+.cta-value-icon{font-size:28px}
+.cta-value-text{font-size:13px;font-weight:700;color:var(--dark-green);text-align:center;line-height:1.4}
+.cta-value-text small{font-size:11px;font-weight:400;color:var(--mint-dark);display:block;margin-top:2px;line-height:1.3}
+.cta-footer{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .cta-brand{font-size:13px;color:var(--mint-dark);letter-spacing:4px;opacity:0.7}
+.cta-slogan-small{font-size:11px;color:var(--mint-dark);opacity:0.5;letter-spacing:2px}
 
 /* ===== Canvas overlay for particles ===== */
 #particle-canvas{
