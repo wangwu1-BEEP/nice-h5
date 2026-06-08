@@ -1,303 +1,262 @@
-/**
- * 纳爱斯牙膏互动广告 H5 - 交互逻辑
- * 纯原生JS，零依赖
- */
-
 (function () {
   'use strict';
 
-  // ========== Global State ==========
-  let currentPage = 0;
-  const totalPages = 13;
-  let isTransitioning = false;
-  let touchStartY = 0;
-  let touchStartX = 0;
-  let touchStartTime = 0;
-
-  const wrapper = document.getElementById('pagesWrapper');
-  const navDots = document.getElementById('navDots');
-  const pageIndicator = document.getElementById('pageIndicator');
-
-  // ========== Initialize ==========
-  function init() {
-    createNavDots();
-    createOpeningLeaves();
-    initPageSwitching();
-    initRootPress();
-    initBrushing();
-    initCompareSlider();
-    initReviewsCarousel();
-    initParticleCanvas();
-  }
+  // ========== State ==========
+  var currentPage = 0;
+  var totalPages = 13;
+  var isTransitioning = false;
+  var touchStartY = 0;
+  var touchStartX = 0;
+  var touchStartTime = 0;
 
   // ========== Navigation Dots ==========
-  function createNavDots() {
-    for (let i = 0; i < totalPages; i++) {
-      const dot = document.createElement('button');
-      dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
-      dot.addEventListener('click', () => goToPage(i));
-      navDots.appendChild(dot);
-    }
+  var dotsContainer = document.getElementById('navDots');
+  for (var i = 0; i < totalPages; i++) {
+    var dot = document.createElement('button');
+    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    dot.setAttribute('data-index', i);
+    dot.addEventListener('click', function () { goToPage(parseInt(this.getAttribute('data-index'))); });
+    dotsContainer.appendChild(dot);
   }
 
   function updateNavDots() {
-    const dots = navDots.querySelectorAll('.nav-dot');
-    dots.forEach((d, i) => d.classList.toggle('active', i === currentPage));
-  }
-
-  function updatePageIndicator() {
-    pageIndicator.textContent = (currentPage + 1) + ' / ' + totalPages;
+    var dots = document.querySelectorAll('.nav-dot');
+    dots.forEach(function (d, i) { d.classList.toggle('active', i === currentPage); });
+    document.getElementById('pageIndicator').textContent = (currentPage + 1) + ' / ' + totalPages;
   }
 
   // ========== Page Switching ==========
-  function goToPage(index) {
-    if (isTransitioning || index < 0 || index >= totalPages || index === currentPage) return;
+  window.goToPage = function (index) {
+    if (isTransitioning || index === currentPage || index < 0 || index >= totalPages) return;
     isTransitioning = true;
     currentPage = index;
+    var wrapper = document.getElementById('pagesWrapper');
     wrapper.style.transform = 'translateY(-' + (currentPage * 100) + 'vh)';
     updateNavDots();
-    updatePageIndicator();
-    setTimeout(() => { isTransitioning = false; }, 700);
-  }
+    triggerPageAnimations(currentPage);
+    setTimeout(function () { isTransitioning = false; }, 750);
+  };
 
-  function nextPage() { goToPage(currentPage + 1); }
-  function prevPage() { goToPage(currentPage - 1); }
-
-  function initPageSwitching() {
-    // Touch events - avoid conflict with interactive areas
-    const interactiveSelectors = '.tooth-area, .compare-slider, .game-area, .family-scroll, .reviews-carousel';
-
-    document.addEventListener('touchstart', function (e) {
-      if (e.target.closest(interactiveSelectors)) return;
-      touchStartY = e.touches[0].clientY;
-      touchStartX = e.touches[0].clientX;
-      touchStartTime = Date.now();
-    }, { passive: true });
-
-    document.addEventListener('touchend', function (e) {
-      if (e.target.closest(interactiveSelectors)) return;
-      if (!touchStartTime) return;
-      const deltaY = touchStartY - e.changedTouches[0].clientY;
-      const deltaX = touchStartX - e.changedTouches[0].clientX;
-      const elapsed = Date.now() - touchStartTime;
-
-      // Only handle vertical swipes
-      if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaY) > 50 && elapsed < 500) {
-        if (deltaY > 0) nextPage();
-        else prevPage();
+  // ========== Page Enter Animations ==========
+  function triggerPageAnimations(index) {
+    var pages = document.querySelectorAll('.page');
+    pages.forEach(function (p, i) {
+      if (i === index) {
+        p.classList.add('active');
+      } else {
+        // Don't remove active from distant pages immediately to allow exit anim
+        // But reset animation classes for re-entry
       }
-      touchStartTime = 0;
-    }, { passive: true });
-
-    // Mouse wheel
-    let wheelTimeout = null;
-    document.addEventListener('wheel', function (e) {
-      e.preventDefault();
-      if (wheelTimeout) return;
-      wheelTimeout = setTimeout(() => { wheelTimeout = null; }, 800);
-      if (e.deltaY > 30) nextPage();
-      else if (e.deltaY < -30) prevPage();
-    }, { passive: false });
-
-    // Keyboard
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); nextPage(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); prevPage(); }
     });
-
-    // Start button
-    document.getElementById('startBtn').addEventListener('click', nextPage);
+    // Re-trigger animations by briefly removing and re-adding active
+    var target = pages[index];
+    target.classList.remove('active');
+    // Force reflow
+    void target.offsetWidth;
+    target.classList.add('active');
   }
 
-  // ========== Screen 1: Opening Leaves ==========
-  function createOpeningLeaves() {
-    const page = document.querySelector('.page-opening');
-    const leaves = ['🍃', '🌿', '☘️', '🍀'];
-    for (let i = 0; i < 12; i++) {
-      const leaf = document.createElement('div');
-      leaf.className = 'leaf-particle';
-      leaf.textContent = leaves[Math.floor(Math.random() * leaves.length)];
-      leaf.style.left = Math.random() * 100 + '%';
-      leaf.style.fontSize = (16 + Math.random() * 20) + 'px';
-      leaf.style.animationDuration = (6 + Math.random() * 8) + 's';
-      leaf.style.animationDelay = (Math.random() * 10) + 's';
-      leaf.style.opacity = 0.4 + Math.random() * 0.4;
-      page.appendChild(leaf);
+  // ========== Touch & Swipe ==========
+  document.addEventListener('touchstart', function (e) {
+    // Don't capture swipes on interactive elements
+    if (e.target.closest('.game-area, .compare-slider, .family-scroll, .reviews-carousel')) return;
+    touchStartY = e.touches[0].clientY;
+    touchStartX = e.touches[0].clientX;
+    touchStartTime = Date.now();
+  }, { passive: true });
+
+  document.addEventListener('touchend', function (e) {
+    if (e.target.closest('.game-area, .compare-slider, .family-scroll, .reviews-carousel')) return;
+    var deltaY = touchStartY - e.changedTouches[0].clientY;
+    var deltaX = touchStartX - e.changedTouches[0].clientX;
+    var elapsed = Date.now() - touchStartTime;
+
+    // Only trigger if primarily vertical swipe and fast enough
+    if (Math.abs(deltaY) > 50 && Math.abs(deltaY) > Math.abs(deltaX) && elapsed < 600) {
+      if (deltaY > 0) goToPage(currentPage + 1);
+      else goToPage(currentPage - 1);
     }
-  }
+  }, { passive: true });
 
-  // ========== Screen 2: Pain Points ==========
+  // Mouse wheel
+  var wheelTimer = null;
+  document.addEventListener('wheel', function (e) {
+    if (wheelTimer) return;
+    wheelTimer = setTimeout(function () { wheelTimer = null; }, 900);
+    if (e.deltaY > 30) goToPage(currentPage + 1);
+    else if (e.deltaY < -30) goToPage(currentPage - 1);
+  }, { passive: true });
+
+  // Keyboard
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); goToPage(currentPage + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); goToPage(currentPage - 1); }
+  });
+
+  // ========== Screen 2: Pain Bubbles ==========
   window.togglePain = function (el) {
     el.classList.toggle('revealed');
     addRipple(el);
   };
 
-  // ========== Screen 3: Root Press ==========
-  function initRootPress() {
-    const area = document.getElementById('rootPressArea');
-    const reveal = document.getElementById('rootReveal');
-    let pressTimer = null;
+  // ========== Screen 3: Root Cause Press ==========
+  var rootPressTimer = null;
+  window.startRootPress = function () {
+    var area = document.getElementById('rootPressArea');
+    area.classList.add('pressing');
+    rootPressTimer = setTimeout(function () {
+      document.getElementById('rootReveal').classList.add('show');
+    }, 1500);
+  };
+  window.endRootPress = function () {
+    var area = document.getElementById('rootPressArea');
+    area.classList.remove('pressing');
+    if (rootPressTimer) { clearTimeout(rootPressTimer); rootPressTimer = null; }
+  };
 
-    function startPress() {
-      area.classList.add('pressing');
-      pressTimer = setTimeout(() => {
-        reveal.classList.add('show');
-      }, 1200);
-    }
-
-    function endPress() {
-      area.classList.remove('pressing');
-      if (pressTimer) clearTimeout(pressTimer);
-    }
-
-    area.addEventListener('mousedown', startPress);
-    area.addEventListener('mouseup', endPress);
-    area.addEventListener('mouseleave', endPress);
-    area.addEventListener('touchstart', startPress, { passive: true });
-    area.addEventListener('touchend', endPress);
-  }
-
-  // ========== Screen 5: GUM4X Tech ==========
-  window.toggleTech = function (el) {
-    const wasActive = el.classList.contains('active');
-    document.querySelectorAll('.tech-node').forEach(n => n.classList.remove('active'));
-    if (!wasActive) el.classList.add('active');
+  // ========== Screen 5: Tech Nodes ==========
+  window.toggleTechNode = function (el) {
+    // Close others
+    document.querySelectorAll('.tech-node').forEach(function (n) {
+      if (n !== el) n.classList.remove('active');
+    });
+    el.classList.toggle('active');
     addRipple(el);
   };
 
   // ========== Screen 6: Ingredients ==========
   window.toggleIngredient = function (el) {
-    const wasActive = el.classList.contains('active');
-    document.querySelectorAll('.ingredient-card').forEach(c => c.classList.remove('active'));
-    if (!wasActive) el.classList.add('active');
+    document.querySelectorAll('.ingredient-card').forEach(function (c) {
+      if (c !== el) c.classList.remove('active');
+    });
+    el.classList.toggle('active');
   };
 
-  // ========== Screen 7: Flip Cards ==========
-  window.flipCard = function (el) {
+  // ========== Screen 7: Data Flip ==========
+  window.flipDataCard = function (el) {
     el.classList.toggle('flipped');
   };
 
-  // ========== Screen 8: Brushing ==========
+  // ========== Screen 8: Brushing Interaction ==========
+  var brushProgress = 0;
+  var cleanedTeeth = 0;
+  var totalTeeth = 0;
+  var brushActive = false;
+
   function initBrushing() {
-    const area = document.getElementById('toothArea');
-    const progressBar = document.getElementById('brushProgress');
-    const brushText = document.getElementById('brushText');
-    const teeth = area.querySelectorAll('.tooth');
-    let cleanedCount = 0;
-    const totalTeeth = teeth.length;
-    let isBrushing = false;
-
-    function cleanTooth(tooth) {
-      if (tooth.classList.contains('clean')) return;
-      tooth.classList.remove('dirty');
-      tooth.classList.add('clean');
-      const gum = tooth.querySelector('.tooth-gum');
-      if (gum) {
-        gum.classList.remove('inflamed');
-        gum.classList.add('healthy');
-      }
-      cleanedCount++;
-      const progress = (cleanedCount / totalTeeth) * 100;
-      progressBar.style.width = progress + '%';
-
-      // Add foam
-      const rect = tooth.getBoundingClientRect();
-      const areaRect = area.getBoundingClientRect();
-      for (let i = 0; i < 3; i++) {
-        const foam = document.createElement('div');
-        foam.className = 'foam-particle';
-        foam.style.left = (rect.left - areaRect.left + rect.width / 2 + (Math.random() - 0.5) * 20) + 'px';
-        foam.style.top = (rect.top - areaRect.top + rect.height / 2 + (Math.random() - 0.5) * 20) + 'px';
-        foam.style.width = (8 + Math.random() * 12) + 'px';
-        foam.style.height = foam.style.width;
-        area.appendChild(foam);
-        setTimeout(() => foam.remove(), 800);
-      }
-
-      if (cleanedCount >= totalTeeth) {
-        brushText.textContent = '✨ 刷牙完成！牙齿焕然一新！';
-        brushText.style.color = '#2DB87B';
-        brushText.style.fontWeight = '600';
-      } else {
-        brushText.textContent = '刷牙进度 ' + Math.round(progress) + '%';
-      }
+    var row1 = document.getElementById('toothRow1');
+    var row2 = document.getElementById('toothRow2');
+    // Create teeth
+    var teethPerRow = 7;
+    totalTeeth = teethPerRow * 2;
+    for (var i = 0; i < teethPerRow; i++) {
+      var t1 = document.createElement('div');
+      t1.className = 'tooth dirty';
+      t1.setAttribute('data-cleaned', '0');
+      row1.appendChild(t1);
+      var t2 = document.createElement('div');
+      t2.className = 'tooth dirty';
+      t2.setAttribute('data-cleaned', '0');
+      row2.appendChild(t2);
     }
 
-    function handleBrushMove(clientX, clientY) {
-      if (!isBrushing) return;
-      const el = document.elementFromPoint(clientX, clientY);
-      if (el) {
-        const tooth = el.closest('.tooth');
-        if (tooth && tooth.classList.contains('dirty')) {
-          cleanTooth(tooth);
+    var toothArea = document.getElementById('toothArea');
+    var lastX = 0, lastY = 0;
+
+    function handleBrushMove(x, y) {
+      if (brushProgress >= 100) return;
+      // Find tooth under the point
+      var teeth = toothArea.querySelectorAll('.tooth');
+      teeth.forEach(function (tooth) {
+        var rect = tooth.getBoundingClientRect();
+        if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+          if (tooth.getAttribute('data-cleaned') === '0') {
+            tooth.setAttribute('data-cleaned', '1');
+            tooth.classList.remove('dirty');
+            tooth.classList.add('clean');
+            cleanedTeeth++;
+            brushProgress = Math.min(100, Math.round((cleanedTeeth / totalTeeth) * 100));
+            document.getElementById('brushProgress').style.width = brushProgress + '%';
+          }
+          // Spawn foam particle
+          var foam = document.createElement('div');
+          foam.className = 'foam-particle';
+          var foamSize = 4 + Math.random() * 10;
+          foam.style.width = foamSize + 'px';
+          foam.style.height = foamSize + 'px';
+          foam.style.left = (x - rect.left - foamSize / 2 + Math.random() * 10 - 5) + 'px';
+          foam.style.top = (y - rect.top - foamSize / 2 + Math.random() * 10 - 5) + 'px';
+          toothArea.appendChild(foam);
+          setTimeout(function () { foam.remove(); }, 800);
         }
+      });
+
+      if (brushProgress >= 100) {
+        document.getElementById('brushText').textContent = '✨ 牙齿焕然一新！';
+        document.getElementById('brushText').style.color = '#2DB87B';
+        document.getElementById('brushText').style.fontWeight = '700';
+        // Heal gums
+        document.getElementById('gumTop').classList.remove('inflamed');
+        document.getElementById('gumTop').classList.add('healthy');
+        document.getElementById('gumMid').classList.remove('inflamed');
+        document.getElementById('gumMid').classList.add('healthy');
+        document.getElementById('gumBot').classList.remove('inflamed');
+        document.getElementById('gumBot').classList.add('healthy');
+      } else if (brushProgress > 0) {
+        document.getElementById('brushText').textContent = '清洁进度 ' + brushProgress + '%';
       }
     }
 
-    area.addEventListener('mousedown', function (e) {
-      isBrushing = true;
-      handleBrushMove(e.clientX, e.clientY);
-    });
-    document.addEventListener('mousemove', function (e) {
-      handleBrushMove(e.clientX, e.clientY);
-    });
-    document.addEventListener('mouseup', function () { isBrushing = false; });
-
-    area.addEventListener('touchstart', function (e) {
-      isBrushing = true;
-      const t = e.touches[0];
-      handleBrushMove(t.clientX, t.clientY);
-    }, { passive: true });
-    area.addEventListener('touchmove', function (e) {
+    toothArea.addEventListener('touchmove', function (e) {
       e.preventDefault();
-      const t = e.touches[0];
-      handleBrushMove(t.clientX, t.clientY);
+      var touch = e.touches[0];
+      handleBrushMove(touch.clientX, touch.clientY);
     }, { passive: false });
-    area.addEventListener('touchend', function () { isBrushing = false; });
+    toothArea.addEventListener('mousemove', function (e) {
+      if (e.buttons === 1) handleBrushMove(e.clientX, e.clientY);
+    });
   }
 
-  // ========== Screen 9: Compare Slider ==========
+  // ========== Screen 9: Before/After Compare ==========
   function initCompareSlider() {
-    const container = document.getElementById('compareContainer');
-    const slider = document.getElementById('compareSlider');
-    const afterLayer = document.getElementById('compareAfter');
-    let isDragging = false;
+    var container = document.getElementById('compareContainer');
+    var slider = document.getElementById('compareSlider');
+    var afterEl = document.getElementById('compareAfter');
+    var isDragging = false;
 
-    function updateSlider(clientX) {
-      const rect = container.getBoundingClientRect();
-      let x = clientX - rect.left;
-      x = Math.max(0, Math.min(x, rect.width));
-      const pct = (x / rect.width) * 100;
+    function updateSlider(x) {
+      var rect = container.getBoundingClientRect();
+      var pos = Math.max(0, Math.min(x - rect.left, rect.width));
+      var pct = (pos / rect.width) * 100;
       slider.style.left = pct + '%';
-      afterLayer.style.clipPath = 'inset(0 0 0 ' + pct + '%)';
+      afterEl.style.clipPath = 'inset(0 0 0 ' + pct + '%)';
     }
 
-    slider.addEventListener('mousedown', function (e) {
-      isDragging = true;
-      e.preventDefault();
-    });
+    slider.addEventListener('touchstart', function (e) { isDragging = true; }, { passive: true });
+    slider.addEventListener('mousedown', function () { isDragging = true; });
+    document.addEventListener('touchmove', function (e) {
+      if (!isDragging) return;
+      updateSlider(e.touches[0].clientX);
+    }, { passive: true });
     document.addEventListener('mousemove', function (e) {
-      if (isDragging) updateSlider(e.clientX);
+      if (!isDragging) return;
+      updateSlider(e.clientX);
     });
+    document.addEventListener('touchend', function () { isDragging = false; });
     document.addEventListener('mouseup', function () { isDragging = false; });
 
-    slider.addEventListener('touchstart', function (e) {
-      isDragging = true;
-    }, { passive: true });
-    document.addEventListener('touchmove', function (e) {
-      if (isDragging) {
-        e.preventDefault();
-        updateSlider(e.touches[0].clientX);
-      }
-    }, { passive: false });
-    document.addEventListener('touchend', function () { isDragging = false; });
+    // Click on container to move slider
+    container.addEventListener('click', function (e) {
+      if (e.target === slider || slider.contains(e.target)) return;
+      updateSlider(e.clientX);
+    });
   }
 
-  // ========== Screen 11: Mint Game ==========
-  let gameScore = 0;
-  let gameTimer = null;
-  let gameLeafInterval = null;
-  let gameRunning = false;
+  // ========== Screen 11: Mint Challenge Game ==========
+  var gameScore = 0;
+  var gameTimer = null;
+  var gameLeafInterval = null;
+  var gameRunning = false;
 
   window.resetGame = function () {
     gameScore = 0;
@@ -315,12 +274,12 @@
     if (gameRunning) return;
     gameRunning = true;
     gameScore = 0;
-    let timeLeft = 15;
+    var timeLeft = 15;
     this.style.display = 'none';
     document.getElementById('gameResult').classList.remove('show');
     document.getElementById('gameScore').textContent = '0';
 
-    // Timer
+    // Timer countdown
     gameTimer = setInterval(function () {
       timeLeft--;
       document.getElementById('gameTimer').textContent = timeLeft;
@@ -333,81 +292,76 @@
     }, 1000);
 
     // Spawn leaves
-    const area = document.getElementById('gameArea');
+    var area = document.getElementById('gameArea');
     gameLeafInterval = setInterval(function () {
       if (!gameRunning) return;
-      const leaf = document.createElement('div');
+      var leaf = document.createElement('div');
       leaf.className = 'game-leaf';
-      const leafEmojis = ['🍃', '🌿', '☘️', '🍀', '🧴'];
+      var leafEmojis = ['🍃', '🌿', '☘️', '🍀'];
       leaf.textContent = leafEmojis[Math.floor(Math.random() * leafEmojis.length)];
-      leaf.style.left = (10 + Math.random() * 80) + '%';
-      const duration = 2.5 + Math.random() * 2;
+      leaf.style.left = (8 + Math.random() * 84) + '%';
+      var duration = 2.5 + Math.random() * 2;
       leaf.style.animationDuration = duration + 's';
 
-      leaf.addEventListener('click', function () {
+      function collectLeaf() {
         if (!gameRunning) return;
         gameScore++;
         document.getElementById('gameScore').textContent = gameScore;
         this.style.transform = 'scale(1.8)';
         this.style.opacity = '0';
-        setTimeout(() => this.remove(), 200);
-      });
+        setTimeout(function () { if (leaf.parentNode) leaf.remove(); }, 200);
+      }
 
+      leaf.addEventListener('click', collectLeaf);
       leaf.addEventListener('touchstart', function (e) {
         e.stopPropagation();
-        if (!gameRunning) return;
-        gameScore++;
-        document.getElementById('gameScore').textContent = gameScore;
-        this.style.transform = 'scale(1.8)';
-        this.style.opacity = '0';
-        setTimeout(() => this.remove(), 200);
+        collectLeaf.call(this);
       }, { passive: true });
 
       area.appendChild(leaf);
-      setTimeout(() => { if (leaf.parentNode) leaf.remove(); }, duration * 1000);
+      setTimeout(function () { if (leaf.parentNode) leaf.remove(); }, duration * 1000);
     }, 600);
   });
 
   function showGameResult() {
-    const result = document.getElementById('gameResult');
+    var result = document.getElementById('gameResult');
     document.getElementById('gameResultScore').textContent = gameScore;
     result.classList.add('show');
-    const area = document.getElementById('gameArea');
-    area.innerHTML = '';
+    document.getElementById('gameArea').innerHTML = '';
   }
 
   // ========== Screen 12: Reviews Carousel ==========
   function initReviewsCarousel() {
-    const track = document.getElementById('reviewsTrack');
-    const dots = document.querySelectorAll('#reviewsDots .reviews-dot');
-    let currentReview = 0;
-    const totalReviews = 3;
+    var track = document.getElementById('reviewsTrack');
+    var dots = document.querySelectorAll('#reviewsDots .reviews-dot');
+    var currentReview = 0;
+    var totalReviews = 3;
 
     function goToReview(index) {
       currentReview = index;
       track.style.transform = 'translateX(-' + (index * 100) + '%)';
-      dots.forEach((d, i) => d.classList.toggle('active', i === index));
+      dots.forEach(function (d, i) { d.classList.toggle('active', i === index); });
     }
 
     // Auto-play
     setInterval(function () {
-      if (currentPage !== 11) return; // Only auto-play when visible
+      if (currentPage !== 11) return;
       goToReview((currentReview + 1) % totalReviews);
     }, 4000);
 
     // Dot click
-    dots.forEach((dot, i) => {
-      dot.addEventListener('click', () => goToReview(i));
+    dots.forEach(function (dot, i) {
+      dot.addEventListener('click', function () { goToReview(i); });
     });
 
     // Swipe on reviews
-    let reviewStartX = 0;
-    const carousel = document.querySelector('.reviews-carousel');
+    var reviewStartX = 0;
+    var carousel = document.querySelector('.reviews-carousel');
     carousel.addEventListener('touchstart', function (e) {
       reviewStartX = e.touches[0].clientX;
     }, { passive: true });
     carousel.addEventListener('touchend', function (e) {
-      const delta = reviewStartX - e.changedTouches[0].clientX;
+      var delta = reviewStartX - e.changedTouches[0].clientX;
       if (Math.abs(delta) > 50) {
         if (delta > 0) goToReview(Math.min(currentReview + 1, totalReviews - 1));
         else goToReview(Math.max(currentReview - 1, 0));
@@ -415,42 +369,28 @@
     }, { passive: true });
   }
 
-  // ========== Screen 13: CTA — brand values (no purchase) ==========
-
-  function showToast(msg) {
-    const existing = document.querySelector('.h5-toast');
-    if (existing) existing.remove();
-    const toast = document.createElement('div');
-    toast.className = 'h5-toast';
-    toast.textContent = msg;
-    toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);' +
-      'padding:12px 24px;background:rgba(13,59,46,0.9);color:#fff;border-radius:12px;' +
-      'font-size:14px;z-index:10000;animation:fadeInUp 0.3s ease;pointer-events:none;';
-    document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), 2000);
-  }
-
   // ========== Ripple Effect ==========
   function addRipple(el) {
-    const ripple = document.createElement('div');
+    var ripple = document.createElement('div');
     ripple.className = 'ripple';
-    const rect = el.getBoundingClientRect();
-    const size = Math.max(rect.width, rect.height);
+    var rect = el.getBoundingClientRect();
+    var size = Math.max(rect.width, rect.height);
     ripple.style.width = ripple.style.height = size + 'px';
     ripple.style.left = '50%';
     ripple.style.top = '50%';
     ripple.style.marginLeft = -(size / 2) + 'px';
     ripple.style.marginTop = -(size / 2) + 'px';
     el.style.position = 'relative';
+    el.style.overflow = 'hidden';
     el.appendChild(ripple);
-    setTimeout(() => ripple.remove(), 600);
+    setTimeout(function () { ripple.remove(); }, 600);
   }
 
   // ========== Particle Canvas (Bubbles) ==========
   function initParticleCanvas() {
-    const canvas = document.getElementById('particle-canvas');
-    const ctx = canvas.getContext('2d');
-    let bubbles = [];
+    var canvas = document.getElementById('particle-canvas');
+    var ctx = canvas.getContext('2d');
+    var bubbles = [];
 
     function resize() {
       canvas.width = window.innerWidth;
@@ -464,13 +404,13 @@
       this.y = canvas.height + 20;
       this.r = 2 + Math.random() * 4;
       this.speed = 0.3 + Math.random() * 0.8;
-      this.opacity = 0.1 + Math.random() * 0.2;
+      this.opacity = 0.08 + Math.random() * 0.15;
       this.wobble = Math.random() * Math.PI * 2;
       this.wobbleSpeed = 0.01 + Math.random() * 0.02;
     }
 
-    for (let i = 0; i < 20; i++) {
-      const b = new Bubble();
+    for (var i = 0; i < 25; i++) {
+      var b = new Bubble();
       b.y = Math.random() * canvas.height;
       bubbles.push(b);
     }
@@ -495,7 +435,16 @@
     animate();
   }
 
-  // ========== DOM Ready ==========
+  // ========== Init ==========
+  function init() {
+    initBrushing();
+    initCompareSlider();
+    initReviewsCarousel();
+    initParticleCanvas();
+    // Trigger first page animations
+    triggerPageAnimations(0);
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
