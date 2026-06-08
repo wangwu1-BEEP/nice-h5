@@ -110,29 +110,26 @@ html,body{
 
 /* ===== Screen 1: Opening ===== */
 .page-opening{background:linear-gradient(180deg,#E8F8F0 0%,var(--white) 100%)}
-.opening-content{display:flex;flex-direction:column;align-items:center;gap:24px;z-index:2}
-.opening-logo-wrap{
-  width:120px;height:120px;border-radius:50%;
-  background:linear-gradient(135deg,var(--mint),var(--cyan));
-  display:flex;align-items:center;justify-content:center;
+.opening-content{display:flex;flex-direction:column;align-items:center;gap:20px;z-index:2}
+.opening-logo-img{
+  width:140px;height:auto;object-fit:contain;
   animation:logoEntry 1.2s var(--ease-bounce) both;
-  box-shadow:0 8px 32px rgba(45,184,123,0.3);
+  filter:drop-shadow(0 4px 12px rgba(45,184,123,0.2));
 }
-.opening-logo-wrap svg{width:60px;height:60px}
 @keyframes logoEntry{
-  0%{opacity:0;transform:scale(0.3) rotate(-30deg)}
+  0%{opacity:0;transform:scale(0.3) rotate(-10deg)}
   100%{opacity:1;transform:scale(1) rotate(0)}
 }
-.opening-brand{
-  font-size:36px;font-weight:700;color:var(--dark-green);
-  letter-spacing:6px;
+.opening-slogan{
+  font-size:20px;color:var(--mint-dark);font-weight:700;letter-spacing:3px;text-align:center;
   animation:fadeInUp 1s var(--ease-bounce) 0.3s both;
 }
-.opening-slogan{
-  font-size:18px;color:var(--mint);font-weight:500;letter-spacing:3px;
-  animation:fadeInUp 1s var(--ease-bounce) 0.6s both;
+.opening-product-img{
+  width:220px;height:auto;object-fit:contain;
+  animation:fadeInUp 1s var(--ease-bounce) 0.5s both;
+  filter:drop-shadow(0 8px 24px rgba(45,184,123,0.25));
 }
-.opening-btn{animation:fadeInUp 1s var(--ease-bounce) 0.9s both}
+.opening-btn{animation:fadeInUp 1s var(--ease-bounce) 0.8s both}
 @keyframes fadeInUp{
   0%{opacity:0;transform:translateY(30px)}
   100%{opacity:1;transform:translateY(0)}
@@ -228,9 +225,12 @@ html,body{
 /* ===== Screen 4: Product ===== */
 .page-product{background:linear-gradient(180deg,var(--white) 0%,#E8F8F0 100%)}
 .product-content{display:flex;flex-direction:column;align-items:center;gap:20px;z-index:2}
-.product-tube{
-  width:140px;height:260px;position:relative;
+.product-tube-img-wrap{
   animation:productFloat 4s ease-in-out infinite;
+}
+.product-tube-img{
+  width:160px;height:auto;object-fit:contain;
+  filter:drop-shadow(0 8px 20px rgba(45,184,123,0.25));
 }
 @keyframes productFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 .product-leaves{
@@ -407,9 +407,13 @@ html,body{
   box-shadow:0 4px 20px rgba(0,0,0,0.06);
   scroll-snap-align:center;
   transition:transform 0.3s var(--ease-bounce);
+  display:flex;flex-direction:column;align-items:center;
 }
 .family-card:active{transform:scale(0.97)}
-.family-card-emoji{font-size:48px;text-align:center;margin-bottom:12px}
+.family-card-img{
+  width:100px;height:auto;object-fit:contain;margin-bottom:12px;
+  filter:drop-shadow(0 4px 12px rgba(45,184,123,0.2));
+}
 .family-card-name{font-size:15px;font-weight:700;color:var(--charcoal);text-align:center}
 .family-card-spec{font-size:12px;color:var(--gray);text-align:center;margin-top:4px}
 .family-card-features{
@@ -495,6 +499,7 @@ html,body{
 /* ===== Screen 13: CTA ===== */
 .page-cta{background:linear-gradient(180deg,#E8F8F0 0%,var(--mint) 100%)}
 .cta-content{display:flex;flex-direction:column;align-items:center;gap:24px;z-index:2;text-align:center}
+.cta-logo{width:120px;height:auto;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.1))}
 .cta-slogan{font-size:28px;font-weight:700;color:var(--dark-green);letter-spacing:3px;line-height:1.4}
 .cta-sub{font-size:14px;color:var(--mint-dark);line-height:1.7}
 .cta-buttons{display:flex;flex-direction:column;gap:12px;width:100%;max-width:260px}
@@ -516,6 +521,7 @@ html,body{
   transition:all 0.3s var(--ease-bounce);
 }
 .btn-buy:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(13,59,46,0.4)}
+.cta-footer{margin-top:8px}
 .cta-brand{font-size:13px;color:var(--mint-dark);letter-spacing:4px;opacity:0.7}
 
 /* ===== Canvas overlay for particles ===== */
@@ -535,7 +541,7 @@ html,body{
 /* ===== Responsive ===== */
 @media(max-width:360px){
   .section-title{font-size:20px}
-  .product-tube{width:110px;height:210px}
+  .product-tube-img{width:120px}
   .tooth-area{width:240px;height:190px}
   .compare-container{width:260px;height:310px}
 }
