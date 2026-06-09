@@ -33,7 +33,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 .page-battle{background:linear-gradient(160deg,#1A5C4B 0%,#2DB87B 40%,#4ECDC4 80%,#80DEEA 100%)}
 .page-brush{background:linear-gradient(160deg,#F8FFFE 0%,#FFF8E1 40%,#F1F8E9 100%)}
 .page-parallel{background:linear-gradient(160deg,#0D3B2E 0%,#1A3A2A 50%,#0D3B2E 100%)}
-.page-smile{background:linear-gradient(160deg,#061A12 0%,#0D3B2E 40%,#1A5C4B 70%,#2DB87B 100%)}
+.page-smile{background:linear-gradient(160deg,#061A12 0%,#0D3B2E 40%,#1A5C4B 70%,#2DB87B 100%);justify-content:flex-start;padding-top:12vh}
 
 /* --- 标题 --- */
 .section-title{font-size:1.6rem;font-weight:900;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.3);margin-bottom:1.5rem;letter-spacing:.05em;position:relative;z-index:5}
@@ -116,7 +116,8 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 
 .dd-layer-label{font-size:1.3rem;font-weight:900;color:var(--ink);z-index:2;text-shadow:0 1px 4px rgba(255,255,255,.5)}
 .dd-layer-desc{font-size:.85rem;color:rgba(26,26,46,.6);z-index:2;margin-top:.5rem;text-align:center;padding:0 2rem}
-.dd-root-reveal{font-size:1.1rem;font-weight:700;color:var(--red);z-index:2;margin-top:1rem;opacity:0;animation:fadeInUp .8s ease 1s forwards}
+.dd-root-reveal{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);font-size:1.1rem;font-weight:700;color:var(--red);z-index:2;opacity:0;animation:fadeInUp .8s ease 1s forwards;text-align:center;background:rgba(0,0,0,.3);backdrop-filter:blur(8px);padding:8px 20px;border-radius:20px;white-space:nowrap}
+.dd-tooth-icon{width:80px;height:110px;opacity:.6;animation:float 3s ease-in-out infinite;flex-shrink:0}
 
 .deepdive-depth-bar{position:absolute;right:3vw;top:15%;height:70%;width:4px;background:rgba(255,255,255,.15);border-radius:4px;overflow:visible}
 .dd-depth-track{position:relative;width:100%;height:100%}
@@ -157,14 +158,15 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 /* ========================================
    节点5：根源解码
    ======================================== */
-.chain-container{width:90vw;max-width:400px;overflow-x:auto;overflow-y:hidden;padding:1rem 0;-webkit-overflow-scrolling:touch}
-.chain-track{display:flex;align-items:center;gap:0;min-width:700px;padding:0 1rem}
-.chain-node{display:flex;flex-direction:column;align-items:center;gap:.5rem;min-width:60px;opacity:.3;transition:all .6s}
+.chain-container{width:90vw;max-width:420px;overflow-x:auto;overflow-y:hidden;padding:1rem 0;-webkit-overflow-scrolling:touch}
+.chain-track{display:flex;align-items:flex-start;gap:0;min-width:700px;padding:0 1rem}
+.chain-node{display:flex;flex-direction:column;align-items:center;gap:.4rem;min-width:72px;opacity:.3;transition:all .6s}
 .chain-node.lit{opacity:1}
 .chain-node.lit .chain-icon{filter:drop-shadow(0 0 8px rgba(45,184,123,.5))}
 .chain-node-end.lit .chain-icon{filter:drop-shadow(0 0 8px rgba(211,47,47,.5))}
-.chain-icon{width:44px;height:44px;transition:all .6s}
-.chain-label{font-size:.7rem;color:rgba(255,255,255,.7);text-align:center;white-space:nowrap}
+.chain-icon{width:52px;height:52px;transition:all .6s}
+.chain-label{font-size:.8rem;font-weight:700;color:rgba(255,255,255,.85);text-align:center;white-space:nowrap}
+.chain-desc{font-size:.6rem;color:rgba(255,255,255,.4);text-align:center;max-width:64px;line-height:1.3;margin-top:2px}
 
 .chain-connector{width:40px;display:flex;align-items:center;justify-content:center}
 .chain-line{width:100%;height:2px;background:rgba(255,255,255,.15);position:relative;overflow:hidden;transition:background .6s}
@@ -175,7 +177,8 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 .chain-reverse-hint{color:rgba(255,255,255,.3);font-size:.7rem;margin-top:1rem;text-align:center}
 .chain-conclusion{margin-top:1.5rem;opacity:0;transition:opacity .8s}
 .chain-conclusion.show{opacity:1}
-.chain-conclusion p{font-size:1.1rem;font-weight:700;color:var(--orange);text-shadow:0 2px 12px rgba(255,107,53,.3);letter-spacing:.05em}
+.chain-conclusion p{font-size:1.2rem;font-weight:700;color:var(--orange);text-shadow:0 2px 12px rgba(255,107,53,.3);letter-spacing:.05em}
+.chain-conclusion .chain-sub{font-size:.8rem;color:rgba(255,255,255,.5);margin-top:.5rem;line-height:1.5}
 
 /* ========================================
    节点6：产品降临
@@ -332,18 +335,18 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
    节点12：笑容涟漪
    ======================================== */
 .smile-silhouette{position:relative;z-index:3}
-.smile-svg{width:280px;height:auto}
+.smile-svg{width:85vw;max-width:340px;height:auto}
 .smile-arc{transition:stroke .5s,stroke-width .3s}
 .smile-arc.lit{stroke:var(--gold);stroke-width:5;filter:drop-shadow(0 0 10px rgba(255,215,0,.5))}
 
 .smile-canvas{position:absolute;inset:0;z-index:2;pointer-events:none}
 
-.smile-brand{position:absolute;z-index:5;display:flex;flex-direction:column;align-items:center;gap:1rem;transition:opacity 1s}
-.smile-logo{width:100px;height:auto;filter:brightness(0) invert(1)}
-.smile-slogan{font-size:1.3rem;font-weight:900;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.3);letter-spacing:.05em}
-.smile-product{width:100px;height:auto;filter:drop-shadow(0 4px 12px rgba(0,0,0,.3))}
+.smile-brand{position:absolute;bottom:6vh;left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:1rem;transition:opacity 1s}
+.smile-logo{width:55vw;max-width:220px;height:auto;filter:brightness(0) invert(1)}
+.smile-slogan{font-size:2.4rem;font-weight:900;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.4);letter-spacing:.08em;line-height:1.4;text-align:center}
+.smile-product{width:40vw;max-width:180px;height:auto;filter:drop-shadow(0 8px 24px rgba(0,0,0,.4));animation:float 3s ease-in-out infinite}
 
-.smile-hint{position:absolute;bottom:4vh;color:rgba(255,255,255,.3);font-size:.8rem;letter-spacing:.1em}
+.smile-hint{position:absolute;bottom:3vh;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.3);font-size:.8rem;letter-spacing:.1em;z-index:6}
 
 /* ========================================
    全局氛围粒子
