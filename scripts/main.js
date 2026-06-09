@@ -34,7 +34,7 @@
 
   // Touch swipe
   let startY = 0, startX = 0, startTime = 0;
-  const excludeSelectors = ['.brush-area', '.battle-grid', '.family-slider', '.compare-timeline'];
+  const excludeSelectors = ['.brush-area', '.battle-grid', '.family-slider', '.root-zoom-area', '.parallel-world'];
 
   function isExcluded(el) {
     return excludeSelectors.some(sel => el.closest(sel));
@@ -145,68 +145,229 @@
   // ===== Screen 2: Oral Checkup =====
   let healthScore = 100;
   let checkedZones = new Set();
+  const breathMistContainer = document.getElementById('breathMistContainer');
+  const breathProblem = document.getElementById('breathProblem');
+  const blowStartBtn = document.getElementById('blowStartBtn');
+  const mistOverlay = document.getElementById('mistOverlay');
+  const blowHintText = document.getElementById('blowHintText');
+  let blowAudioCtx = null;
+  let blowAnalyser = null;
+  let blowStream = null;
+  let mistOpacity = 1;
 
   document.querySelectorAll('.checkup-zone').forEach(zone => {
-    zone.addEventListener('click', () => {
-      const zoneName = zone.dataset.zone;
-      if (checkedZones.has(zoneName)) return;
-      checkedZones.add(zoneName);
+    const zoneName = zone.dataset.zone;
 
-      zone.classList.add('checked');
-      const problem = zone.querySelector('.zone-problem');
-      if (problem) problem.classList.remove('hidden');
+    if (zoneName === 'breath') {
+      // Special handling for breath zone: show mist + blow interaction
+      zone.addEventListener('click', () => {
+        if (checkedZones.has('breath')) return;
+        // Show mist container instead of immediately revealing problem
+        if (breathMistContainer) {
+          breathMistContainer.classList.remove('hidden');
+        }
+        // Mark as partially checked (problem not yet revealed)
+        zone.classList.add('checked');
+        healthScore -= 5;
+        const scoreEl = document.getElementById('healthScore');
+        if (scoreEl) scoreEl.textContent = Math.max(0, healthScore);
+      });
+    } else {
+      // Normal zone click
+      zone.addEventListener('click', () => {
+        if (checkedZones.has(zoneName)) return;
+        checkedZones.add(zoneName);
 
-      healthScore -= 15;
-      const scoreEl = document.getElementById('healthScore');
-      if (scoreEl) {
-        scoreEl.textContent = Math.max(0, healthScore);
-        if (healthScore <= 55) scoreEl.style.color = 'var(--orange)';
-      }
-    });
+        zone.classList.add('checked');
+        const problem = zone.querySelector('.zone-problem');
+        if (problem) problem.classList.remove('hidden');
+
+        healthScore -= 15;
+        const scoreEl = document.getElementById('healthScore');
+        if (scoreEl) {
+          scoreEl.textContent = Math.max(0, healthScore);
+          if (healthScore <= 55) scoreEl.style.color = 'var(--orange)';
+        }
+      });
+    }
   });
 
-  // ===== Screen 3: Root Exploration =====
-  const rootExplore = document.querySelector('.root-explore');
-  const rootProgress = document.getElementById('rootProgress');
-  const rootResult = document.getElementById('rootResult');
-  const rootLayers = document.querySelectorAll('.root-layer');
-  let rootPressing = false;
-  let rootDepth = 0;
-  let rootTimer = null;
+  // Blow to dispel mist
+  if (blowStartBtn) {
+    blowStartBtn.addEventListener('click', async () => {
+      try {
+        blowStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        blowAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = blowAudioCtx.createMediaStreamSource(blowStream);
+        blowAnalyser = blowAudioCtx.createAnalyser();
+        blowAnalyser.fftSize = 256;
+        source.connect(blowAnalyser);
 
-  function startRootExplore() {
-    rootPressing = true;
-    rootDepth = 0;
-    rootTimer = setInterval(() => {
-      if (!rootPressing) return;
-      rootDepth += 2;
-      if (rootDepth > 100) rootDepth = 100;
-      if (rootProgress) rootProgress.style.width = rootDepth + '%';
+        blowStartBtn.textContent = '吹气中...';
+        blowStartBtn.style.pointerEvents = 'none';
+        blowStartBtn.style.opacity = '0.7';
+        if (blowHintText) blowHintText.textContent = '持续吹气...';
 
-      // Activate layers
-      const activeLayer = Math.min(4, Math.floor(rootDepth / 25) + 1);
-      rootLayers.forEach((l, i) => l.classList.toggle('active', i < activeLayer));
-
-      if (rootDepth >= 100) {
-        clearInterval(rootTimer);
-        if (rootExplore) rootExplore.style.display = 'none';
-        if (rootResult) rootResult.classList.remove('hidden');
+        detectBlow();
+      } catch(err) {
+        // Mic not available, fallback: tap to clear
+        if (blowHintText) blowHintText.textContent = '点击按钮清除雾气';
+        blowStartBtn.textContent = '点击清除';
+        blowStartBtn.addEventListener('click', () => {
+          clearMist();
+        }, { once: true });
       }
-    }, 50);
+    });
   }
 
-  function stopRootExplore() {
-    rootPressing = false;
-    if (rootTimer) clearInterval(rootTimer);
+  function detectBlow() {
+    if (!blowAnalyser) return;
+    const data = new Uint8Array(blowAnalyser.frequencyBinCount);
+
+    function check() {
+      blowAnalyser.getByteFrequencyData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) sum += data[i];
+      const avg = sum / data.length;
+
+      // Detect blowing (higher volume)
+      if (avg > 25) {
+        mistOpacity -= 0.015;
+        if (mistOpacity < 0) mistOpacity = 0;
+        if (mistOverlay) mistOverlay.style.opacity = mistOpacity.toString();
+      }
+
+      if (mistOpacity > 0) {
+        requestAnimationFrame(check);
+      } else {
+        clearMist();
+      }
+    }
+    check();
   }
 
-  if (rootExplore) {
-    rootExplore.addEventListener('mousedown', startRootExplore);
-    rootExplore.addEventListener('mouseup', stopRootExplore);
-    rootExplore.addEventListener('mouseleave', stopRootExplore);
-    rootExplore.addEventListener('touchstart', (e) => { e.preventDefault(); startRootExplore(); });
-    rootExplore.addEventListener('touchend', stopRootExplore);
-    rootExplore.addEventListener('touchcancel', stopRootExplore);
+  function clearMist() {
+    if (mistOverlay) mistOverlay.style.opacity = '0';
+    mistOpacity = 0;
+    if (breathProblem) breathProblem.classList.remove('hidden');
+    checkedZones.add('breath');
+    if (blowStartBtn) {
+      blowStartBtn.textContent = '✓ 已检测';
+      blowStartBtn.style.opacity = '0.5';
+      blowStartBtn.style.pointerEvents = 'none';
+    }
+    if (blowHintText) blowHintText.textContent = '雾气已散去';
+    // Update health score for full reveal
+    healthScore -= 10;
+    const scoreEl = document.getElementById('healthScore');
+    if (scoreEl) {
+      scoreEl.textContent = Math.max(0, healthScore);
+      if (healthScore <= 55) scoreEl.style.color = 'var(--orange)';
+    }
+    // Clean up audio
+    if (blowStream) {
+      blowStream.getTracks().forEach(t => t.stop());
+    }
+    if (blowAudioCtx) {
+      blowAudioCtx.close().catch(() => {});
+    }
+  }
+
+  // ===== Screen 3: Root Exploration (Pinch to Zoom) =====
+  const rootZoomArea = document.getElementById('rootZoomArea');
+  const rootDepthFill = document.getElementById('rootDepthFill');
+  const rootDepthLabel = document.getElementById('rootDepthLabel');
+  const rootLayers = document.querySelectorAll('.root-layer');
+  const rootResultNew = document.getElementById('rootResultNew');
+  const rootZoomHint = document.getElementById('rootZoomHint');
+  let rootPinchStartDist = 0;
+  let rootZoomLevel = 1; // 1 = surface, 4 = deepest
+  let rootPinchActive = false;
+
+  function getPinchDistance(touches) {
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function updateRootZoom() {
+    const depth = Math.min(100, ((rootZoomLevel - 1) / 3) * 100);
+    if (rootDepthFill) rootDepthFill.style.width = depth + '%';
+
+    // Activate layer labels
+    const activeLayer = Math.min(4, Math.floor(depth / 25) + 1);
+    rootLayers.forEach((l, i) => l.classList.toggle('active', i < activeLayer));
+
+    // Update depth label text
+    const depthLabels = ['表层', '微血管', '神经根', '牙槽骨'];
+    if (rootDepthLabel) {
+      const idx = Math.min(3, Math.floor(depth / 25));
+      rootDepthLabel.textContent = depthLabels[idx];
+    }
+
+    // Reveal visual layers
+    const visualLayers = document.querySelectorAll('.root-visual-layer');
+    visualLayers.forEach((layer, i) => {
+      const threshold = (i) * 25; // layer 0 always shown, layer 1 at 25%, etc.
+      if (depth >= threshold) {
+        layer.classList.add('revealed');
+      }
+    });
+
+    // Hide hint after first interaction
+    if (depth > 5 && rootZoomHint) rootZoomHint.style.opacity = '0';
+
+    // Show result when fully zoomed
+    if (depth >= 95 && rootResultNew) {
+      rootResultNew.classList.remove('hidden');
+    }
+  }
+
+  if (rootZoomArea) {
+    // Touch pinch
+    rootZoomArea.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        rootPinchStartDist = getPinchDistance(e.touches);
+        rootPinchActive = true;
+      }
+    }, { passive: false });
+
+    rootZoomArea.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && rootPinchActive) {
+        e.preventDefault();
+        const currentDist = getPinchDistance(e.touches);
+        const scale = currentDist / rootPinchStartDist;
+        const newLevel = Math.max(1, Math.min(4, rootZoomLevel * (scale < 1 ? 1 - (1 - scale) * 0.5 : 1 + (scale - 1) * 0.3)));
+        rootZoomLevel = newLevel;
+        rootPinchStartDist = currentDist;
+        updateRootZoom();
+      }
+    }, { passive: false });
+
+    rootZoomArea.addEventListener('touchend', () => {
+      rootPinchActive = false;
+    });
+
+    // Mouse wheel fallback for desktop
+    rootZoomArea.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      rootZoomLevel += e.deltaY < 0 ? 0.2 : -0.2;
+      rootZoomLevel = Math.max(1, Math.min(4, rootZoomLevel));
+      updateRootZoom();
+    }, { passive: false });
+
+    // Double-tap to quickly zoom in (mobile)
+    let lastTap = 0;
+    rootZoomArea.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTap < 300 && e.changedTouches.length === 1) {
+        rootZoomLevel = Math.min(4, rootZoomLevel + 1);
+        updateRootZoom();
+      }
+      lastTap = now;
+    });
   }
 
   // ===== Screen 5: Plaque Battle =====
@@ -552,31 +713,61 @@
     brushArea.addEventListener('mouseleave', () => { mouseDown = false; });
   }
 
-  // ===== Screen 10: Whitening Compare =====
-  const compareTeeth = document.getElementById('compareTeeth');
-  const compareFeeling = document.getElementById('compareFeeling');
-  const dayFeelings = {
-    1: '开始使用，期待变化...',
-    7: '逐渐感受到清新',
-    14: '牙齿明显更洁净',
-    28: '焕白效果显著，笑容更自信!'
-  };
+  // ===== Screen 10: Parallel World Split =====
+  const parallelWorld = document.getElementById('parallelWorld');
+  const parallelDivider = document.getElementById('parallelDivider');
+  const parallelBad = document.getElementById('parallelBad');
+  const parallelGood = document.getElementById('parallelGood');
 
-  document.querySelectorAll('.compare-day').forEach(day => {
-    day.addEventListener('click', () => {
-      document.querySelectorAll('.compare-day').forEach(d => d.classList.remove('active'));
-      day.classList.add('active');
-      const dayNum = parseInt(day.dataset.day);
+  if (parallelWorld && parallelDivider) {
+    let isDragging = false;
+    let dividerPos = 50; // percentage
 
-      if (compareTeeth) {
-        const brightness = 0.7 + (dayNum / 28) * 0.5;
-        compareTeeth.querySelectorAll('.compare-tooth').forEach(t => {
-          t.style.filter = `brightness(${brightness})`;
-        });
-      }
-      if (compareFeeling) compareFeeling.textContent = dayFeelings[dayNum] || '';
+    function updateDividerPos(clientX) {
+      const rect = parallelWorld.getBoundingClientRect();
+      let pos = ((clientX - rect.left) / rect.width) * 100;
+      pos = Math.max(20, Math.min(80, pos));
+      dividerPos = pos;
+
+      parallelBad.style.flex = 'none';
+      parallelGood.style.flex = 'none';
+      parallelBad.style.width = pos + '%';
+      parallelGood.style.width = (100 - pos) + '%';
+      parallelDivider.style.left = pos + '%';
+    }
+
+    // Touch drag
+    parallelDivider.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      isDragging = true;
+    }, { passive: false });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!isDragging) return;
+      updateDividerPos(e.touches[0].clientX);
+    }, { passive: true });
+
+    document.addEventListener('touchend', () => {
+      isDragging = false;
     });
-  });
+
+    // Mouse drag
+    parallelDivider.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      isDragging = true;
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      updateDividerPos(e.clientX);
+    });
+
+    document.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+  }
 
   // ===== Screen 11: Product Family =====
   const familySlider = document.getElementById('familySlider');

@@ -63,15 +63,20 @@
           </div>
         </div>
       </div>
-      <div class="checkup-zone" data-zone="breath">
-        <div class="zone-icon">🦷</div>
+      <div class="checkup-zone breath-zone" data-zone="breath">
+        <div class="zone-icon">💨</div>
         <div class="zone-info">
           <div class="zone-name">口气区</div>
-          <div class="zone-problem hidden">
+          <div class="zone-problem hidden" id="breathProblem">
             <div class="zone-problem-title">口腔异味</div>
             <div class="zone-problem-desc">口腔异味反复出现</div>
             <div class="zone-problem-root">根源：厌氧菌深层滋生</div>
           </div>
+        </div>
+        <div class="breath-mist-container hidden" id="breathMistContainer">
+          <div class="breath-mist" id="mistOverlay"></div>
+          <button class="btn-blow" id="blowStartBtn">🌬️ 吹气散雾</button>
+          <div class="blow-hint" id="blowHintText">对着手机麦克风吹气</div>
         </div>
       </div>
     </div>
@@ -83,21 +88,41 @@
 <div class="page page-root" data-index="2">
   <div class="data-content">
     <div class="section-title anim-up">问题在表面，根源在深处</div>
-    <div class="section-subtitle anim-up anim-d1">长按探查，深入牙根</div>
+    <div class="section-subtitle anim-up anim-d1">双指捏合，深入牙根</div>
     <div class="root-layers anim-up anim-d2">
       <span class="root-layer active">表层</span>
       <span class="root-layer">微血管</span>
       <span class="root-layer">神经根</span>
       <span class="root-layer">牙槽骨</span>
     </div>
-    <div class="root-progress-bar anim-up anim-d3">
-      <div class="root-progress-fill" id="rootProgress"></div>
+    <div class="root-depth-indicator anim-up anim-d3">
+      <div class="root-depth-bar">
+        <div class="root-depth-fill" id="rootDepthFill"></div>
+      </div>
+      <div class="root-depth-label" id="rootDepthLabel">表层</div>
     </div>
-    <div class="root-explore anim-scale anim-d4" id="rootExploreArea">
-      <div style="font-size:36px;margin-bottom:8px">🔍</div>
-      <div class="root-hint">长按探查</div>
+    <div class="root-zoom-area anim-scale anim-d4" id="rootZoomArea">
+      <div class="root-visual" id="rootVisual">
+        <div class="root-visual-layer layer-surface revealed">
+          <div class="rvl-ring" style="border-color:var(--mint)">🦷</div>
+          <div class="rvl-name">牙釉质</div>
+        </div>
+        <div class="root-visual-layer layer-vessel">
+          <div class="rvl-ring" style="border-color:#e85d75">🩸</div>
+          <div class="rvl-name">微血管</div>
+        </div>
+        <div class="root-visual-layer layer-nerve">
+          <div class="rvl-ring" style="border-color:#FF6B35">⚡</div>
+          <div class="rvl-name">神经根</div>
+        </div>
+        <div class="root-visual-layer layer-bone">
+          <div class="rvl-ring" style="border-color:var(--spring)">🦴</div>
+          <div class="rvl-name">牙槽骨</div>
+        </div>
+      </div>
+      <div class="root-zoom-hint" id="rootZoomHint">双指捏合放大 🔍</div>
     </div>
-    <div class="root-result hidden" id="rootResult">
+    <div class="root-result hidden" id="rootResultNew">
       <div class="root-tree">🌿</div>
       <div class="root-result-text">根源修护，从深层开始</div>
     </div>
@@ -319,25 +344,48 @@
 <!-- ===== Screen 10: Whitening Compare ===== -->
 <div class="page page-compare" data-index="9">
   <div class="data-content">
-    <div class="section-title anim-up">焕白见证</div>
-    <div class="section-subtitle anim-up anim-d1">点击天数查看变化</div>
-    <div class="compare-container anim-scale anim-d2">
-      <div class="compare-face" id="compareTeeth">
-        <span class="compare-tooth">🦷</span>
-        <span class="compare-tooth">🦷</span>
-        <span class="compare-tooth">🦷</span>
-        <span class="compare-tooth">🦷</span>
-        <span class="compare-tooth">🦷</span>
-        <span class="compare-tooth">🦷</span>
+    <div class="section-title anim-up">平行世界</div>
+    <div class="section-subtitle anim-up anim-d1">同一个场景，不同的结局</div>
+    <div class="parallel-world anim-scale anim-d2" id="parallelWorld">
+      <div class="parallel-side parallel-bad" id="parallelBad">
+        <div class="parallel-label">没有纳爱斯</div>
+        <div class="parallel-scene">
+          <div class="parallel-teeth">
+            <span class="parallel-tooth bad">🦷</span>
+            <span class="parallel-tooth bad">🦷</span>
+            <span class="parallel-tooth bad">🦷</span>
+          </div>
+          <div class="parallel-gum-bad"></div>
+          <div class="parallel-effects">
+            <span class="parallel-effect bad-effect">🩸 出血</span>
+            <span class="parallel-effect bad-effect">🔥 发炎</span>
+            <span class="parallel-effect bad-effect">💨 异味</span>
+          </div>
+        </div>
+      </div>
+      <div class="parallel-divider" id="parallelDivider">
+        <div class="parallel-divider-line"></div>
+        <div class="parallel-divider-handle" id="parallelHandle">◀▶</div>
+      </div>
+      <div class="parallel-side parallel-good" id="parallelGood">
+        <div class="parallel-label">使用纳爱斯</div>
+        <div class="parallel-scene">
+          <div class="parallel-teeth">
+            <span class="parallel-tooth good">🦷</span>
+            <span class="parallel-tooth good">🦷</span>
+            <span class="parallel-tooth good">🦷</span>
+          </div>
+          <div class="parallel-gum-good"></div>
+          <div class="parallel-effects">
+            <span class="parallel-effect good-effect">✅ 健康</span>
+            <span class="parallel-effect good-effect">🌿 清新</span>
+            <span class="parallel-effect good-effect">💎 强固</span>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="compare-timeline anim-up anim-d3">
-      <div class="compare-day active" data-day="1">1天</div>
-      <div class="compare-day" data-day="7">7天</div>
-      <div class="compare-day" data-day="14">14天</div>
-      <div class="compare-day" data-day="28">28天</div>
-    </div>
-    <div class="compare-feeling anim-up anim-d4" id="compareFeeling">开始使用，期待变化...</div>
+    <div class="parallel-hint anim-up anim-d3">左右拖动中间分割线对比</div>
+    <div class="parallel-verdict anim-up anim-d4">根源修护，笑容自信</div>
   </div>
   <div class="page-indicator">10 / 15</div>
 </div>
