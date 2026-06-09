@@ -80,7 +80,12 @@
   const brandAnimated = new Set();
 
   function triggerPageEffects(index) {
-    // Brand numbers animation
+    // Data cards number animation (page index 7 = Screen 8)
+    if (index === 7 && !brandAnimated.has(7)) {
+      brandAnimated.add(7);
+      animateDataCards();
+    }
+    // Brand numbers animation (page index 13 = Screen 14)
     if (index === 13 && !brandAnimated.has(13)) {
       brandAnimated.add(13);
       animateBrandNumbers();
@@ -432,14 +437,35 @@
     });
   });
 
-  // ===== Screen 8: Clinical Data Cards =====
+  // ===== Screen 8: Clinical Data Cards (flip + animate) =====
+  let dataCardsAnimated = false;
+  function animateDataCards() {
+    if (dataCardsAnimated) return;
+    dataCardsAnimated = true;
+    const targets = [86, 92, 99.7, 96.8];
+    const nums = document.querySelectorAll('.dcv2-num');
+    const cards = document.querySelectorAll('.data-card-v2');
+    cards.forEach((card, i) => {
+      setTimeout(() => {
+        card.classList.add('animated');
+        let current = 0;
+        const target = targets[i];
+        const isDecimal = target % 1 !== 0;
+        const step = target / 30;
+        const interval = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            current = target;
+            clearInterval(interval);
+          }
+          nums[i].textContent = isDecimal ? current.toFixed(1) + '%' : Math.round(current) + '%';
+        }, 30);
+      }, i * 200);
+    });
+  }
   document.querySelectorAll('.data-card-v2').forEach(card => {
     card.addEventListener('click', () => {
-      const detail = card.querySelector('.dcv2-detail');
-      if (detail) {
-        detail.classList.toggle('hidden');
-        card.classList.toggle('expanded');
-      }
+      card.classList.toggle('flipped');
     });
   });
 
