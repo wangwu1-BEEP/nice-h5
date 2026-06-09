@@ -433,10 +433,13 @@
   });
 
   // ===== Screen 8: Clinical Data Cards =====
-  document.querySelectorAll('.data-card').forEach(card => {
+  document.querySelectorAll('.data-card-v2').forEach(card => {
     card.addEventListener('click', () => {
-      const detail = card.querySelector('.data-card-detail');
-      if (detail) detail.classList.toggle('hidden');
+      const detail = card.querySelector('.dcv2-detail');
+      if (detail) {
+        detail.classList.toggle('hidden');
+        card.classList.toggle('expanded');
+      }
     });
   });
 
