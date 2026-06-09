@@ -342,10 +342,10 @@ html, body {
 .lab-result-title { font-size:18px; font-weight:900; color:var(--mint); }
 .lab-result-desc { font-size:13px; color:var(--charcoal); margin-top:4px; }
 .lab-result-product {
-  width:140px; height:auto; object-fit:contain;
+  width:90px; height:auto; object-fit:contain;
   filter:drop-shadow(0 8px 24px rgba(45,184,123,0.2));
   animation:labProductFloat 2.5s ease-in-out infinite;
-  margin-bottom:10px;
+  margin-bottom:8px;
 }
 @keyframes labProductFloat {
   0%,100%{transform:translateY(0) rotate(-2deg)} 
