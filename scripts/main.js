@@ -490,10 +490,11 @@
     toothArea.addEventListener('touchstart', function(e) { e.stopPropagation(); }, { passive: true });
     toothArea.addEventListener('touchmove', function(e) {
       e.stopPropagation();
-      if (!e.target.closest('.tooth-area')) return;
+      e.preventDefault();
       var touch = e.touches[0];
       var el = document.elementFromPoint(touch.clientX, touch.clientY);
-      var tooth = el ? el.closest('.tooth') : null;
+      if (!el) return;
+      var tooth = el.closest('.tooth') || (el.classList.contains('tooth') ? el : null);
       if (tooth && tooth.classList.contains('dirty')) {
         tooth.classList.remove('dirty');
         tooth.classList.add('clean');
@@ -507,6 +508,7 @@
         foam.style.left = (Math.random() * 80 + 10) + '%';
         foam.style.top = (Math.random() * 80 + 10) + '%';
         foam.style.width = foam.style.height = (8 + Math.random() * 12) + 'px';
+        foam.style.pointerEvents = 'none';
         toothArea.appendChild(foam);
         setTimeout(function() { foam.remove(); }, 800);
 
@@ -524,7 +526,7 @@
           });
         }
       }
-    }, { passive: true });
+    });
 
     // Mouse support
     var mouseDown = false;
