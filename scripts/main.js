@@ -97,6 +97,7 @@
   if (canvas) {
     const ctx = canvas.getContext('2d');
     let leaves = [];
+    let sparkles = [];
     function resizeCanvas() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
@@ -104,34 +105,82 @@
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    for (let i = 0; i < 12; i++) {
+    // Leaves with gradient colors
+    for (let i = 0; i < 14; i++) {
       leaves.push({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height - canvas.height,
-        size: 8 + Math.random() * 12,
-        speed: 0.5 + Math.random() * 1.5,
+        size: 6 + Math.random() * 14,
+        speed: 0.3 + Math.random() * 1.2,
         sway: Math.random() * 2 - 1,
         rotation: Math.random() * 360,
-        opacity: 0.15 + Math.random() * 0.25
+        opacity: 0.12 + Math.random() * 0.2,
+        hue: Math.random() > 0.5 ? '#2DB87B' : '#4ECDC4',
+        rotSpeed: 0.5 + Math.random() * 1.5,
+        swayPhase: Math.random() * Math.PI * 2
       });
     }
 
+    // Sparkles
+    for (let i = 0; i < 20; i++) {
+      sparkles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: 1 + Math.random() * 2.5,
+        opacity: 0,
+        maxOpacity: 0.3 + Math.random() * 0.5,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.02 + Math.random() * 0.03
+      });
+    }
+
+    let frameCount = 0;
     function drawLeaves() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      frameCount++;
+
+      // Draw sparkles
+      sparkles.forEach(s => {
+        s.phase += s.speed;
+        s.opacity = s.maxOpacity * Math.abs(Math.sin(s.phase));
+        ctx.save();
+        ctx.globalAlpha = s.opacity;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Draw leaves
       leaves.forEach(leaf => {
         ctx.save();
         ctx.translate(leaf.x, leaf.y);
         ctx.rotate(leaf.rotation * Math.PI / 180);
         ctx.globalAlpha = leaf.opacity;
-        ctx.fillStyle = '#2DB87B';
+
+        // Leaf shape with gradient
+        const grad = ctx.createLinearGradient(-leaf.size * 0.4, -leaf.size, leaf.size * 0.4, leaf.size);
+        grad.addColorStop(0, leaf.hue);
+        grad.addColorStop(1, leaf.hue === '#2DB87B' ? '#1A9B63' : '#3BB5AC');
+        ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.ellipse(0, 0, leaf.size * 0.4, leaf.size, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, leaf.size * 0.35, leaf.size, 0, 0, Math.PI * 2);
         ctx.fill();
+
+        // Leaf vein
+        ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -leaf.size * 0.8);
+        ctx.lineTo(0, leaf.size * 0.8);
+        ctx.stroke();
         ctx.restore();
 
         leaf.y += leaf.speed;
-        leaf.x += leaf.sway * 0.3;
-        leaf.rotation += 1;
+        leaf.swayPhase += 0.02;
+        leaf.x += Math.sin(leaf.swayPhase) * 0.8;
+        leaf.rotation += leaf.rotSpeed;
         if (leaf.y > canvas.height + 20) {
           leaf.y = -20;
           leaf.x = Math.random() * canvas.width;
@@ -868,5 +917,67 @@
   const smileStyle = document.createElement('style');
   smileStyle.textContent = `@keyframes ctaSmileUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(1.5)}}`;
   document.head.appendChild(smileStyle);
+
+  // ===== Global Ambient Particles =====
+  const ambientCanvas = document.createElement('canvas');
+  ambientCanvas.style.cssText = 'position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.5;';
+  document.body.appendChild(ambientCanvas);
+  const actx = ambientCanvas.getContext('2d');
+  let ambientParticles = [];
+
+  function resizeAmbient() {
+    ambientCanvas.width = window.innerWidth;
+    ambientCanvas.height = window.innerHeight;
+  }
+  resizeAmbient();
+  window.addEventListener('resize', resizeAmbient);
+
+  // Create floating particles
+  for (let i = 0; i < 25; i++) {
+    ambientParticles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      size: 1 + Math.random() * 3,
+      speedX: (Math.random() - 0.5) * 0.3,
+      speedY: -0.2 - Math.random() * 0.4,
+      opacity: 0.1 + Math.random() * 0.25,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  function drawAmbient() {
+    actx.clearRect(0, 0, ambientCanvas.width, ambientCanvas.height);
+    ambientParticles.forEach(p => {
+      p.phase += 0.015;
+      p.x += p.speedX + Math.sin(p.phase) * 0.3;
+      p.y += p.speedY;
+      
+      // Wrap around
+      if (p.y < -10) { p.y = ambientCanvas.height + 10; p.x = Math.random() * ambientCanvas.width; }
+      if (p.x < -10) p.x = ambientCanvas.width + 10;
+      if (p.x > ambientCanvas.width + 10) p.x = -10;
+
+      const op = p.opacity * (0.5 + 0.5 * Math.sin(p.phase));
+      actx.save();
+      actx.globalAlpha = op;
+      // Soft glow circle
+      const grad = actx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 3);
+      grad.addColorStop(0, 'rgba(45,184,123,0.6)');
+      grad.addColorStop(0.5, 'rgba(78,205,196,0.2)');
+      grad.addColorStop(1, 'rgba(45,184,123,0)');
+      actx.fillStyle = grad;
+      actx.beginPath();
+      actx.arc(p.x, p.y, p.size * 3, 0, Math.PI * 2);
+      actx.fill();
+      // Core dot
+      actx.fillStyle = 'rgba(255,255,255,0.8)';
+      actx.beginPath();
+      actx.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2);
+      actx.fill();
+      actx.restore();
+    });
+    requestAnimationFrame(drawAmbient);
+  }
+  drawAmbient();
 
 })();
