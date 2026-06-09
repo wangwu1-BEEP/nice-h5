@@ -398,49 +398,62 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 
 /* ===== 节点7：成分实验室 ===== */
 .page-lab{background:linear-gradient(160deg,#0D3B2E 0%,#1A5C4B 40%,#2DB87B 100%)}
-.lab-title{font-size:1.6rem;font-weight:800;color:#fff;text-align:center;margin-bottom:1.5rem;text-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.page-lab .section-title{font-size:1.6rem;font-weight:800;color:#fff;text-align:center;margin-bottom:0.3rem;text-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.page-lab .section-subtitle{color:rgba(255,255,255,0.6);font-size:0.85rem;text-align:center;margin-bottom:1.2rem}
 .lab-bottles{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:0 1.5rem;max-width:320px;margin:0 auto}
-.lab-bottle{background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.15);border-radius:16px;padding:1.2rem 0.8rem;text-align:center;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+.lab-bottle{background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.15);border-radius:16px;padding:1.2rem 0.8rem;text-align:center;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
 .lab-bottle::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.1),transparent);pointer-events:none}
-.lab-bottle:hover,.lab-bottle:active{transform:scale(1.05);border-color:rgba(45,184,123,0.6);box-shadow:0 0 20px rgba(45,184,123,0.3)}
-.lab-bottle.unlocked{border-color:#2DB87B;box-shadow:0 0 24px rgba(45,184,123,0.4)}
-.lab-bottle-icon{width:48px;height:64px;margin:0 auto 0.6rem;position:relative}
-.lab-bottle-body{width:32px;height:52px;margin:0 auto;border:2px solid rgba(255,255,255,0.5);border-radius:4px 4px 8px 8px;position:relative;overflow:hidden}
-.lab-bottle-liquid{position:absolute;bottom:0;left:0;right:0;transition:height .5s}
-.lab-bottle-cap{width:20px;height:8px;margin:0 auto -2px;border:2px solid rgba(255,255,255,0.4);border-radius:3px 3px 0 0}
-.lab-bottle-name{color:#fff;font-size:0.85rem;font-weight:700;margin-bottom:0.2rem}
-.lab-bottle-desc{color:rgba(255,255,255,0.6);font-size:0.7rem;line-height:1.3}
-.lab-result{text-align:center;margin-top:1.5rem;min-height:100px;opacity:0;transition:opacity .8s}
-.lab-result.show{opacity:1}
-.lab-result-product{width:80px;height:auto;animation:labFloat 2s ease-in-out infinite}
-.lab-result-text{color:#2DB87B;font-size:0.9rem;font-weight:700;margin-top:0.5rem}
-.lab-counter{color:rgba(255,255,255,0.5);font-size:0.8rem;margin-top:0.8rem;text-align:center}
+.lab-bottle:active{transform:scale(1.05);border-color:rgba(45,184,123,0.6);box-shadow:0 0 20px rgba(45,184,123,0.3)}
+.lab-bottle.unlocked{border-color:#2DB87B;box-shadow:0 0 24px rgba(45,184,123,0.4);background:rgba(45,184,123,0.12)}
+.bottle-svg{width:40px;height:56px;margin:0 auto 0.5rem;display:block}
+.bottle-name{color:#fff;font-size:0.8rem;font-weight:700;margin-bottom:0.15rem}
+.bottle-check{display:none;color:#2DB87B;font-size:0.75rem;margin-top:0.3rem;font-weight:600}
+.lab-bottle.unlocked .bottle-check{display:block}
+.lab-bottle.unlocked .bottle-svg{animation:bottleGlow 1.5s ease-in-out infinite}
+@keyframes bottleGlow{0%,100%{filter:drop-shadow(0 0 4px rgba(45,184,123,0.3))}50%{filter:drop-shadow(0 0 12px rgba(45,184,123,0.7))}}
+.lab-progress{text-align:center;color:rgba(255,255,255,0.5);font-size:0.8rem;margin-top:0.8rem}
+.lab-progress span{color:#2DB87B;font-weight:700;font-size:1rem}
+.lab-detail{color:rgba(255,255,255,0.5);font-size:0.7rem;text-align:center;margin-top:0.3rem}
+.lab-result{text-align:center;margin-top:1rem;min-height:60px;opacity:0;transition:opacity .8s,transform .8s;transform:translateY(10px)}
+.lab-result.show{opacity:1;transform:translateY(0)}
+.lab-result img{width:90px;height:auto;animation:labFloat 2s ease-in-out infinite;filter:drop-shadow(0 4px 16px rgba(45,184,123,0.5))}
+.lab-result p{color:#2DB87B;font-size:0.85rem;font-weight:700;margin-top:0.4rem}
 @keyframes labFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 
 /* ===== 节点13：产品家族 ===== */
 .page-family{background:linear-gradient(160deg,#1A5C4B 0%,#2DB87B 40%,#4ECDC4 100%)}
-.family-title{font-size:1.6rem;font-weight:800;color:#fff;text-align:center;margin-bottom:1.5rem;text-shadow:0 2px 8px rgba(0,0,0,0.3)}
-.family-products{display:flex;gap:1.5rem;padding:0 2rem;justify-content:center;align-items:flex-end;flex:1;max-height:55vh}
-.family-card{flex:1;max-width:180px;background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.15);border-radius:20px;padding:1.5rem 1rem;text-align:center;cursor:pointer;transition:all .3s}
-.family-card:hover{transform:translateY(-4px);box-shadow:0 8px 32px rgba(0,0,0,0.2);border-color:rgba(255,255,255,0.3)}
-.family-card img{width:100%;max-width:120px;height:auto;margin-bottom:0.8rem;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.3))}
-.family-card-name{color:#fff;font-size:0.95rem;font-weight:700;margin-bottom:0.3rem}
-.family-card-desc{color:rgba(255,255,255,0.7);font-size:0.75rem;line-height:1.4}
-.family-card-tag{display:inline-block;margin-top:0.5rem;padding:0.2rem 0.8rem;border-radius:20px;font-size:0.7rem;font-weight:600;color:#fff}
-.family-card:nth-child(1) .family-card-tag{background:linear-gradient(135deg,#2DB87B,#4ECDC4)}
-.family-card:nth-child(2) .family-card-tag{background:linear-gradient(135deg,#4ECDC4,#45B7D1)}
+.page-family .section-title{font-size:1.6rem;font-weight:800;color:#fff;text-align:center;margin-bottom:0.3rem;text-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.page-family .section-subtitle{color:rgba(255,255,255,0.6);font-size:0.85rem;text-align:center;margin-bottom:1.2rem}
+.family-products{display:flex;gap:1.2rem;padding:0 1.5rem;justify-content:center;align-items:stretch;flex:1;max-height:55vh}
+.family-product{flex:1;max-width:170px;background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.15);border-radius:20px;padding:1.2rem 0.8rem;text-align:center;transition:all .3s;position:relative;overflow:hidden}
+.family-product::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0.06),transparent);pointer-events:none}
+.family-product:active{transform:scale(1.03)}
+.fp-img{width:100%;max-width:110px;height:auto;margin-bottom:0.6rem;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.3));animation:labFloat 3s ease-in-out infinite}
+.fp-info{padding:0 0.2rem}
+.fp-name{color:#fff;font-size:0.9rem;font-weight:700;margin-bottom:0.15rem}
+.fp-spec{color:rgba(255,255,255,0.5);font-size:0.7rem;margin-bottom:0.3rem}
+.fp-desc{display:inline-block;padding:0.2rem 0.7rem;border-radius:20px;font-size:0.7rem;font-weight:600;color:#fff;background:linear-gradient(135deg,#2DB87B,#4ECDC4)}
+.family-product:nth-child(2) .fp-desc{background:linear-gradient(135deg,#4ECDC4,#45B7D1)}
+.family-dots{display:flex;justify-content:center;gap:6px;margin-top:1rem}
+.family-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.3);transition:all .3s}
+.family-dot.active{width:18px;border-radius:3px;background:#fff}
+.family-hint{color:rgba(255,255,255,0.4);font-size:0.7rem;text-align:center;margin-top:0.5rem}
 
 /* ===== 节点14：品牌实力 ===== */
 .page-brand{background:linear-gradient(160deg,#0D3B2E 0%,#1A5C4B 50%,#2DB87B 100%)}
-.brand-title{font-size:1.6rem;font-weight:800;color:#fff;text-align:center;margin-bottom:2rem;text-shadow:0 2px 8px rgba(0,0,0,0.3)}
-.brand-stats{display:flex;flex-direction:column;gap:1.2rem;padding:0 2rem;max-width:320px;margin:0 auto}
-.brand-stat{background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:1.2rem 1.5rem;display:flex;align-items:center;gap:1rem}
-.brand-stat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.brand-stat-icon svg{width:28px;height:28px}
-.brand-stat-info{flex:1}
-.brand-stat-num{font-size:1.8rem;font-weight:900;color:#2DB87B;line-height:1}
-.brand-stat-label{font-size:0.8rem;color:rgba(255,255,255,0.7);margin-top:0.2rem}
-.brand-stat:nth-child(1) .brand-stat-icon{background:linear-gradient(135deg,#2DB87B,#1A5C4B)}
-.brand-stat:nth-child(2) .brand-stat-icon{background:linear-gradient(135deg,#4ECDC4,#2DB87B)}
-.brand-stat:nth-child(3) .brand-stat-icon{background:linear-gradient(135deg,#FF6B35,#FFD93D)}
-.brand-slogan{text-align:center;color:rgba(255,255,255,0.5);font-size:0.8rem;margin-top:1.5rem}
+.page-brand .section-title{font-size:1.6rem;font-weight:800;color:#fff;text-align:center;margin-bottom:0.3rem;text-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.page-brand .section-subtitle{color:rgba(255,255,255,0.6);font-size:0.85rem;text-align:center;margin-bottom:1.5rem}
+.brand-timeline{display:flex;flex-direction:column;gap:1rem;padding:0 1.5rem;max-width:320px;margin:0 auto;flex:1}
+.brand-item{background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:1rem 1.2rem;display:flex;align-items:center;gap:1rem;position:relative;overflow:hidden}
+.brand-item::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.05),transparent);pointer-events:none}
+.brand-item:nth-child(1) .bi-icon{background:linear-gradient(135deg,#2DB87B,#1A5C4B)}
+.brand-item:nth-child(2) .bi-icon{background:linear-gradient(135deg,#4ECDC4,#2DB87B)}
+.brand-item:nth-child(3) .bi-icon{background:linear-gradient(135deg,#FF6B35,#FFD93D)}
+.bi-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bi-icon svg{width:24px;height:24px}
+.bi-num{flex:1;display:flex;align-items:baseline;gap:0}
+.brand-digit{font-size:2rem;font-weight:900;color:#2DB87B;line-height:1;font-variant-numeric:tabular-nums}
+.bi-unit{font-size:0.9rem;font-weight:700;color:rgba(45,184,123,0.8);margin-left:2px}
+.bi-label{font-size:0.75rem;color:rgba(255,255,255,0.6);margin-top:0.15rem}
+.brand-line{width:2px;height:12px;background:rgba(255,255,255,0.15);margin:0 auto}
+.brand-motto{text-align:center;color:rgba(255,255,255,0.45);font-size:0.8rem;margin-top:auto;padding-bottom:2vh}

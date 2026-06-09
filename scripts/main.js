@@ -94,7 +94,10 @@ document.addEventListener('DOMContentLoaded', function(){
       case 2: initEndoscope(); break;
       case 4: initCauses(); break;
       case 5: initChain(); break;
+      case 7: initLab(); break;
       case 9: animateDataCards(); break;
+      case 13: initFamily(); break;
+      case 14: initBrand(); break;
     }
   }
 
@@ -170,7 +173,7 @@ document.addEventListener('DOMContentLoaded', function(){
   function initLab() {
     const bottles = document.querySelectorAll('.lab-bottle');
     const result = document.getElementById('labResult');
-    const counter = document.getElementById('labCounter');
+    const counter = document.getElementById('labCount');
     let unlocked = 0;
 
     bottles.forEach(b => {
@@ -178,12 +181,13 @@ document.addEventListener('DOMContentLoaded', function(){
         if (b.classList.contains('unlocked')) return;
         b.classList.add('unlocked');
         // Fill the liquid
-        const liquid = b.querySelector('.lab-bottle-liquid');
+        const liquid = b.querySelector('.bottle-liquid');
         if (liquid) liquid.style.height = '70%';
         unlocked++;
-        if (counter) counter.textContent = unlocked + ' / 4 已解锁';
+        if (counter) counter.textContent = unlocked;
         if (unlocked >= 4 && result) {
           setTimeout(() => {
+            result.style.opacity = '1';
             result.classList.add('show');
           }, 600);
         }
@@ -202,7 +206,7 @@ document.addEventListener('DOMContentLoaded', function(){
      节点14：品牌实力 - 数字滚动
      ======================================== */
   function initBrand() {
-    const nums = document.querySelectorAll('.brand-stat-num');
+    const nums = document.querySelectorAll('.bi-num');
     nums.forEach(el => {
       const target = parseInt(el.dataset.target) || 0;
       const suffix = el.dataset.suffix || '';
