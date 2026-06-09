@@ -74,10 +74,10 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // 排除交互区域
   function isExcluded(el) {
-    const ids = ['battleGrid','endoscopeScene','brushArea','parallelHandle','chainContainer','battleResult'];
+    const ids = ['battleGrid','endoscopeScene','brushArea','parallelHandle','chainContainer','battleResult','familyProducts','labBottles','dataWall'];
     let node = el;
     while (node && node !== document) {
-      if (ids.includes(node.id) || node.classList.contains('battle-cell') || node.classList.contains('battle-start-btn') || node.classList.contains('br-retry') || node.classList.contains('cause-dot')) return true;
+      if (ids.includes(node.id) || node.classList.contains('battle-cell') || node.classList.contains('battle-start-btn') || node.classList.contains('br-retry') || node.classList.contains('cause-dot') || node.classList.contains('lab-bottle') || node.classList.contains('fd') || node.classList.contains('data-card-v3')) return true;
       node = node.parentElement;
     }
     return false;
@@ -98,6 +98,7 @@ document.addEventListener('DOMContentLoaded', function(){
       case 9: animateDataCards(); break;
       case 13: initFamily(); break;
       case 14: initBrand(); break;
+      case 15: initSmileTrigger(); break;
     }
   }
 
@@ -174,17 +175,25 @@ document.addEventListener('DOMContentLoaded', function(){
     const bottles = document.querySelectorAll('.lab-bottle');
     const result = document.getElementById('labResult');
     const counter = document.getElementById('labCount');
+    const detail = document.getElementById('labDetail');
     let unlocked = 0;
 
     bottles.forEach(b => {
       b.addEventListener('click', () => {
-        if (b.classList.contains('unlocked')) return;
+        if (b.classList.contains('unlocked')) {
+          // Show detail again on re-click
+          if (detail) detail.textContent = b.dataset.effect || '';
+          return;
+        }
         b.classList.add('unlocked');
-        // Fill the liquid
-        const liquid = b.querySelector('.bottle-liquid');
-        if (liquid) liquid.style.height = '70%';
         unlocked++;
         if (counter) counter.textContent = unlocked;
+        // Show detail text
+        if (detail) {
+          detail.textContent = b.dataset.effect || '';
+          detail.style.opacity = '1';
+          setTimeout(() => { detail.style.opacity = '0.6'; }, 2000);
+        }
         if (unlocked >= 4 && result) {
           setTimeout(() => {
             result.style.opacity = '1';
@@ -199,23 +208,60 @@ document.addEventListener('DOMContentLoaded', function(){
      节点13：产品家族（静态展示，无需额外交互）
      ======================================== */
   function initFamily() {
-    // Pure display, hover handled by CSS
+    const products = document.querySelectorAll('.family-product');
+    const dots = document.querySelectorAll('.fd');
+    const container = document.getElementById('familyProducts');
+    if (!container || products.length === 0) return;
+    let currentIdx = 0;
+
+    function showProduct(idx) {
+      idx = Math.max(0, Math.min(products.length - 1, idx));
+      products.forEach((p, i) => {
+        p.classList.toggle('active', i === idx);
+        p.style.opacity = i === idx ? '1' : '0.3';
+        p.style.transform = i === idx ? 'scale(1)' : 'scale(0.92)';
+      });
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      currentIdx = idx;
+    }
+
+    dots.forEach(d => {
+      d.addEventListener('click', () => {
+        showProduct(parseInt(d.dataset.idx) || 0);
+      });
+    });
+
+    // Touch swipe
+    let startX = 0;
+    container.addEventListener('touchstart', e => {
+      startX = e.touches[0].clientX;
+    }, { passive: true });
+    container.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 50) {
+        if (dx < 0 && currentIdx < products.length - 1) showProduct(currentIdx + 1);
+        else if (dx > 0 && currentIdx > 0) showProduct(currentIdx - 1);
+      }
+    }, { passive: true });
+
+    showProduct(0);
   }
 
   /* ========================================
      节点14：品牌实力 - 数字滚动
      ======================================== */
   function initBrand() {
-    const nums = document.querySelectorAll('.bi-num');
-    nums.forEach(el => {
-      const target = parseInt(el.dataset.target) || 0;
-      const suffix = el.dataset.suffix || '';
+    const items = document.querySelectorAll('.brand-item');
+    items.forEach(item => {
+      const target = parseInt(item.dataset.target) || 0;
+      const digit = item.querySelector('.brand-digit');
+      if (!digit) return;
       let current = 0;
-      const step = Math.ceil(target / 60);
+      const step = Math.max(1, Math.ceil(target / 60));
       const timer = setInterval(() => {
         current += step;
         if (current >= target) { current = target; clearInterval(timer); }
-        el.textContent = current + suffix;
+        digit.textContent = current;
       }, 30);
     });
   }
@@ -791,6 +837,14 @@ document.addEventListener('DOMContentLoaded', function(){
     divider.addEventListener('pointerup', () => { dragging = false; });
   });
 
+  function initSmileTrigger() {
+    const canvas = document.getElementById('smileCanvas');
+    if (canvas) {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+  }
+
   safeInit('smile', function initSmile() {
     const canvas = document.getElementById('smileCanvas');
     const arc = document.getElementById('smileArc');
@@ -821,7 +875,7 @@ document.addEventListener('DOMContentLoaded', function(){
     animRipples();
 
     smilePage.addEventListener('click', e => {
-      if (currentPage !== 11) return;
+      if (currentPage !== 15) return;
       const rect = smilePage.getBoundingClientRect();
       ripples.push(new Ripple(e.clientX - rect.left, e.clientY - rect.top));
       clickCount++;
