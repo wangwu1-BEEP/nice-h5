@@ -3,574 +3,494 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>纳爱斯 · 根源修护力 笑容超元气</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>纳爱斯·根源修护力 笑容超元气</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.cn">
 <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin>
-<link href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@300;400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles/main.css">
 </head>
 <body>
 
-<!-- Nav Dots -->
-<div class="nav-dots" id="navDots"></div>
+<!-- ============ 第一幕：发现 ============ -->
 
-<!-- ===== Screen 1: Opening ===== -->
-<div class="page page-opening active" data-index="0">
-  <canvas id="leafCanvas"></canvas>
-  <div class="data-content">
-    <img src="logo.png" alt="纳爱斯" class="opening-logo anim-scale anim-d1">
-    <div class="opening-slogan anim-up anim-d2">
-      <div class="slogan-green">根源修护力</div>
-      <div class="slogan-orange">笑容超元气</div>
-    </div>
-    <div class="opening-product anim-scale anim-d3">
-      <img src="product-120g.png" alt="纳爱斯养龈健齿牙膏" class="opening-product-img">
-    </div>
-    <div class="opening-hint anim-fade anim-d5">↑ 上滑探索</div>
+<!-- 节点1：呼吸开屏 -->
+<section class="page page-opening" id="page-opening">
+  <div class="opening-bg-pulse"></div>
+  <div class="tooth-draw-container">
+    <svg class="tooth-draw-svg" viewBox="0 0 100 130" fill="none">
+      <path class="tooth-draw-path" d="M50,4 C36,4 22,14 19,32 C16,50 23,62 27,78 C31,90 35,100 39,110 C43,118 47,124 50,124 C53,124 57,118 61,110 C65,100 69,90 73,78 C77,62 84,50 81,32 C78,14 64,4 50,4 Z"/>
+    </svg>
+    <div class="tooth-draw-fill"></div>
   </div>
-  <div class="page-indicator">1 / 15</div>
-</div>
+  <p class="opening-hint">触碰，发现问题</p>
+  <div class="opening-pulse-ring"></div>
+</section>
 
-<!-- ===== Screen 2: Oral Checkup ===== -->
-<div class="page page-checkup" data-index="1">
-  <div class="data-content">
-    <div class="section-title anim-up">你的口腔，正在经历什么？</div>
-    <div class="section-subtitle anim-up anim-d1">点击区域查看问题</div>
-    <div class="health-index anim-up anim-d2">
-      口腔健康指数 <span class="health-score" id="healthScore">100</span>
-    </div>
-    <div class="checkup-area anim-up anim-d3">
-      <div class="checkup-zone" data-zone="gum">
-        <div class="zone-icon">🦷</div>
-        <div class="zone-info">
-          <div class="zone-name">牙龈区</div>
-          <div class="zone-problem hidden">
-            <div class="zone-problem-title">牙龈出血</div>
-            <div class="zone-problem-desc">刷牙时牙龈频繁出血</div>
-            <div class="zone-problem-root">根源：牙龈微损伤未修复</div>
-          </div>
-        </div>
+<!-- 节点2：口腔内窥镜 -->
+<section class="page page-endoscope" id="page-endoscope">
+  <div class="endoscope-viewport">
+    <div class="endoscope-vignette"></div>
+    <div class="endoscope-scene" id="endoscopeScene">
+      <svg class="oral-svg" viewBox="0 0 400 300">
+        <!-- 牙龈 -->
+        <path d="M0,120 Q50,60 100,100 Q150,50 200,90 Q250,55 300,95 Q350,65 400,110 L400,300 L0,300 Z" fill="#E8A0A0" class="gum-area"/>
+        <!-- 牙齿们 -->
+        <rect x="60" y="80" width="40" height="55" rx="8" fill="#FFF" class="tooth-unit" data-name="molar-left"/>
+        <rect x="120" y="70" width="38" height="60" rx="7" fill="#FFF" class="tooth-unit" data-name="incisor-left"/>
+        <rect x="175" y="65" width="40" height="65" rx="7" fill="#FFF" class="tooth-unit" data-name="incisor-center"/>
+        <rect x="235" y="72" width="38" height="58" rx="7" fill="#FFF" class="tooth-unit" data-name="incisor-right"/>
+        <rect x="295" y="82" width="40" height="52" rx="8" fill="#FFF" class="tooth-unit" data-name="molar-right"/>
+        <!-- 隐藏问题区域 -->
+        <ellipse cx="80" cy="115" rx="22" ry="10" fill="none" stroke="#D32F2F" stroke-width="0" class="problem-zone" data-problem="gum"/>
+        <ellipse cx="190" cy="110" rx="18" ry="8" fill="none" stroke="#F9A825" stroke-width="0" class="problem-zone" data-problem="plaque"/>
+        <ellipse cx="310" cy="108" rx="20" ry="9" fill="none" stroke="#78909C" stroke-width="0" class="problem-zone" data-problem="root"/>
+      </svg>
+      <!-- 问题特效层 -->
+      <div class="problem-fx" id="fxGum">
+        <div class="fx-gum-pulse"></div>
+        <span class="fx-label">牙龈萎缩</span>
       </div>
-      <div class="checkup-zone" data-zone="tooth">
-        <div class="zone-icon">🦷</div>
-        <div class="zone-info">
-          <div class="zone-name">牙齿区</div>
-          <div class="zone-problem hidden">
-            <div class="zone-problem-title">牙齿敏感</div>
-            <div class="zone-problem-desc">冷热酸甜一碰就痛</div>
-            <div class="zone-problem-root">根源：牙本质小管暴露</div>
-          </div>
-        </div>
+      <div class="problem-fx" id="fxPlaque">
+        <div class="fx-plaque-worm"></div>
+        <span class="fx-label">菌斑侵蚀</span>
       </div>
-      <div class="checkup-zone breath-zone" data-zone="breath">
-        <div class="zone-icon">💨</div>
-        <div class="zone-info">
-          <div class="zone-name">口气区</div>
-          <div class="zone-problem hidden" id="breathProblem">
-            <div class="zone-problem-title">口腔异味</div>
-            <div class="zone-problem-desc">口腔异味反复出现</div>
-            <div class="zone-problem-root">根源：厌氧菌深层滋生</div>
-          </div>
-        </div>
-        <div class="breath-mist-container hidden" id="breathMistContainer">
-          <div class="breath-mist" id="mistOverlay"></div>
-          <button class="btn-blow" id="blowStartBtn">🌬️ 吹气散雾</button>
-          <div class="blow-hint" id="blowHintText">对着手机麦克风吹气</div>
-        </div>
+      <div class="problem-fx" id="fxRoot">
+        <div class="fx-root-crack"></div>
+        <span class="fx-label">牙根阴影</span>
       </div>
     </div>
   </div>
-  <div class="page-indicator">2 / 15</div>
-</div>
+  <div class="health-index-box">
+    <span class="hi-label">口腔健康指数</span>
+    <span class="hi-value" id="healthIndex">100</span>
+  </div>
+  <div class="endoscope-hint">拖动探头探查口腔</div>
+</section>
 
-<!-- ===== Screen 3: Root Exploration ===== -->
-<div class="page page-root" data-index="2">
-  <div class="data-content">
-    <div class="section-title anim-up">问题在表面，根源在深处</div>
-    <div class="section-subtitle anim-up anim-d1">双指捏合，深入牙根</div>
-    <div class="root-layers anim-up anim-d2">
-      <span class="root-layer active">表层</span>
-      <span class="root-layer">微血管</span>
-      <span class="root-layer">神经根</span>
-      <span class="root-layer">牙槽骨</span>
+<!-- 节点3：深潜牙根 -->
+<section class="page page-deepdive" id="page-deepdive">
+  <div class="deepdive-layers" id="deepdiveLayers">
+    <!-- 第1层：牙釉质 -->
+    <div class="dd-layer dd-layer-1 active" data-depth="1">
+      <div class="dd-layer-bg"></div>
+      <div class="dd-hex-grid"></div>
+      <div class="dd-layer-label">牙釉质层</div>
+      <div class="dd-layer-desc">坚硬的守护，最外层防线</div>
     </div>
-    <div class="root-depth-indicator anim-up anim-d3">
-      <div class="root-depth-bar">
-        <div class="root-depth-fill" id="rootDepthFill"></div>
-      </div>
-      <div class="root-depth-label" id="rootDepthLabel">表层</div>
+    <!-- 第2层：牙本质 -->
+    <div class="dd-layer dd-layer-2" data-depth="2">
+      <div class="dd-layer-bg"></div>
+      <div class="dd-tube-grid"></div>
+      <div class="dd-layer-label">牙本质层</div>
+      <div class="dd-layer-desc">微小管道，传递冷热信号</div>
     </div>
-    <div class="root-zoom-area anim-scale anim-d4" id="rootZoomArea">
-      <div class="root-visual" id="rootVisual">
-        <div class="root-visual-layer layer-surface revealed">
-          <div class="rvl-ring" style="border-color:var(--mint)">🦷</div>
-          <div class="rvl-name">牙釉质</div>
-        </div>
-        <div class="root-visual-layer layer-vessel">
-          <div class="rvl-ring" style="border-color:#e85d75">🩸</div>
-          <div class="rvl-name">微血管</div>
-        </div>
-        <div class="root-visual-layer layer-nerve">
-          <div class="rvl-ring" style="border-color:#FF6B35">⚡</div>
-          <div class="rvl-name">神经根</div>
-        </div>
-        <div class="root-visual-layer layer-bone">
-          <div class="rvl-ring" style="border-color:var(--spring)">🦴</div>
-          <div class="rvl-name">牙槽骨</div>
-        </div>
-      </div>
-      <div class="root-zoom-hint" id="rootZoomHint">双指捏合放大 🔍</div>
+    <!-- 第3层：牙髓 -->
+    <div class="dd-layer dd-layer-3" data-depth="3">
+      <div class="dd-layer-bg"></div>
+      <div class="dd-vessel-tree"></div>
+      <div class="dd-layer-label">牙髓层</div>
+      <div class="dd-layer-desc">生命的核心，血管与神经</div>
     </div>
-    <div class="root-result hidden" id="rootResultNew">
-      <div class="root-tree">🌿</div>
-      <div class="root-result-text">根源修护，从深层开始</div>
+    <!-- 第4层：牙槽骨 -->
+    <div class="dd-layer dd-layer-4" data-depth="4">
+      <div class="dd-layer-bg"></div>
+      <div class="dd-bone-pore"></div>
+      <div class="dd-layer-label">牙槽骨</div>
+      <div class="dd-layer-desc">根基所在，支撑一切</div>
+      <div class="dd-root-reveal">根源，在这里</div>
     </div>
   </div>
-  <div class="page-indicator">3 / 15</div>
-</div>
-
-<!-- ===== Screen 4: Product Debut ===== -->
-<div class="page page-product" data-index="3">
-  <div class="data-content">
-    <div class="section-title anim-up">根源修护专家</div>
-    <div class="section-subtitle anim-up anim-d1">纳爱斯养龈健齿牙膏</div>
-    <div class="product-showcase anim-scale anim-d2">
-      <img src="tube-120g.png" alt="纳爱斯牙膏" class="product-tube-img">
-    </div>
-    <div class="product-ingredients anim-up anim-d3">
-      <span class="ingredient-tag">🌸 金银花</span>
-      <span class="ingredient-tag">🍃 薄荷</span>
-      <span class="ingredient-tag">🌿 三七</span>
-      <span class="ingredient-tag">💎 氯化锶</span>
-    </div>
-    <div class="product-specs anim-up anim-d4">
-      <span class="spec-item">🛡️ 清火护龈</span>
-      <span class="spec-item">📏 120g</span>
+  <div class="deepdive-depth-bar">
+    <div class="dd-depth-track">
+      <div class="dd-depth-fill" id="ddDepthFill"></div>
+      <div class="dd-depth-mark" style="top:0%">牙釉质</div>
+      <div class="dd-depth-mark" style="top:30%">牙本质</div>
+      <div class="dd-depth-mark" style="top:60%">牙髓</div>
+      <div class="dd-depth-mark" style="top:90%">牙槽骨</div>
     </div>
   </div>
-  <div class="page-indicator">4 / 15</div>
-</div>
+  <div class="deepdive-hint">双指捏合深入 / 滚轮缩放</div>
+</section>
 
-<!-- ===== Screen 5: Plaque Battle ===== -->
-<div class="page page-battle" data-index="4">
-  <div class="data-content">
-    <div class="section-title anim-up">牙菌斑大战</div>
-    <div class="section-subtitle anim-up anim-d1">点击消灭菌斑，守护口腔</div>
-    <div class="battle-stats anim-up anim-d2">
-      <span>消灭: <b id="battleScore">0</b></span>
-      <span>❤️ <b id="battleLives">5</b></span>
-      <span id="battleTimer">25s</span>
-    </div>
-    <div class="battle-grid" id="battleGrid" style="display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;width:100%!important;max-width:240px!important;margin:0 auto!important;">
-      <div class="battle-cell" data-cell="0" style="display:flex!important;align-items:center!important;justify-content:center!important;width:72px!important;height:72px!important;border-radius:14px!important;background:rgba(255,255,255,0.12)!important;font-size:32px!important;cursor:pointer!important;user-select:none!important;border:1px solid rgba(255,255,255,0.1)!important;">🦷</div>
-      <div class="battle-cell" data-cell="1" style="display:flex!important;align-items:center!important;justify-content:center!important;width:72px!important;height:72px!important;border-radius:14px!important;background:rgba(255,255,255,0.12)!important;font-size:32px!important;cursor:pointer!important;user-select:none!important;border:1px solid rgba(255,255,255,0.1)!important;">🦷</div>
-      <div class="battle-cell" data-cell="2" style="display:flex!important;align-items:center!important;justify-content:center!important;width:72px!important;height:72px!important;border-radius:14px!important;background:rgba(255,255,255,0.12)!important;font-size:32px!important;cursor:pointer!important;user-select:none!important;border:1px solid rgba(255,255,255,0.1)!important;">🦷</div>
-      <div class="battle-cell" data-cell="3" style="display:flex!important;align-items:center!important;justify-content:center!important;width:72px!important;height:72px!important;border-radius:14px!important;background:rgba(255,255,255,0.12)!important;font-size:32px!important;cursor:pointer!important;user-select:none!important;border:1px solid rgba(255,255,255,0.1)!important;">🦷</div>
-      <div class="battle-cell" data-cell="4" style="display:flex!important;align-items:center!important;justify-content:center!important;width:72px!important;height:72px!important;border-radius:14px!important;background:rgba(255,255,255,0.12)!important;font-size:32px!important;cursor:pointer!important;user-select:none!important;border:1px solid rgba(255,255,255,0.1)!important;">🦷</div>
-      <div class="battle-cell" data-cell="5" style="display:flex!important;align-items:center!important;justify-content:center!important;width:72px!important;height:72px!important;border-radius:14px!important;background:rgba(255,255,255,0.12)!important;font-size:32px!important;cursor:pointer!important;user-select:none!important;border:1px solid rgba(255,255,255,0.1)!important;">🦷</div>
-      <div class="battle-cell" data-cell="6" style="display:flex!important;align-items:center!important;justify-content:center!important;width:72px!important;height:72px!important;border-radius:14px!important;background:rgba(255,255,255,0.12)!important;font-size:32px!important;cursor:pointer!important;user-select:none!important;border:1px solid rgba(255,255,255,0.1)!important;">🦷</div>
-      <div class="battle-cell" data-cell="7" style="display:flex!important;align-items:center!important;justify-content:center!important;width:72px!important;height:72px!important;border-radius:14px!important;background:rgba(255,255,255,0.12)!important;font-size:32px!important;cursor:pointer!important;user-select:none!important;border:1px solid rgba(255,255,255,0.1)!important;">🦷</div>
-      <div class="battle-cell" data-cell="8" style="display:flex!important;align-items:center!important;justify-content:center!important;width:72px!important;height:72px!important;border-radius:14px!important;background:rgba(255,255,255,0.12)!important;font-size:32px!important;cursor:pointer!important;user-select:none!important;border:1px solid rgba(255,255,255,0.1)!important;">🦷</div>
-    </div>
-    <button class="btn-primary anim-up anim-d3" id="battleStartBtn">开始战斗</button>
-    <div class="battle-result hidden" id="battleResult">
-      <div class="battle-result-title" id="battleResultTitle">口腔卫士!</div>
-      <div class="battle-result-score" id="battleResultScore">消灭0个牙菌斑</div>
-      <button class="btn-secondary" id="battleRetryBtn">再战一次</button>
-    </div>
-  </div>
-  <div class="page-indicator">5 / 15</div>
-</div>
+<!-- ============ 第二幕：理解 ============ -->
 
-<!-- ===== Screen 6: GUM4X Tech ===== -->
-<div class="page page-tech" data-index="5">
-  <div class="data-content">
-    <div class="section-title anim-up">GUM4X 根源科技</div>
-    <div class="section-subtitle anim-up anim-d1">4重根源守护，从深处解决问题</div>
-    <div class="tech-nodes anim-up anim-d2">
-      <div class="tech-item" data-tech="repair">
-        <div class="tech-item-icon">🛡️</div>
-        <div class="tech-item-name">修护</div>
+<!-- 节点4：病因剧场 -->
+<section class="page page-causes" id="page-causes">
+  <h2 class="section-title">四重危机</h2>
+  <div class="causes-stage" id="causesStage">
+    <div class="cause-act cause-act-1 active" data-act="1">
+      <div class="cause-visual">
+        <svg viewBox="0 0 200 160" class="cause-svg">
+          <path d="M30,40 Q100,10 170,40" stroke="#E8A0A0" stroke-width="12" fill="none" class="gum-recede-line" id="gumRecedeLine"/>
+          <rect x="70" y="40" width="60" height="80" rx="10" fill="#FFF" stroke="#eee" class="cause-tooth"/>
+          <path d="M30,55 Q100,25 170,55" stroke="#D32F2F" stroke-width="3" fill="none" stroke-dasharray="5,5" class="gum-new-line" id="gumNewLine"/>
+        </svg>
       </div>
-      <div class="tech-item" data-tech="strengthen">
-        <div class="tech-item-icon">💪</div>
-        <div class="tech-item-name">强固</div>
-      </div>
-      <div class="tech-item" data-tech="antibac">
-        <div class="tech-item-icon">🦠</div>
-        <div class="tech-item-name">抑菌</div>
-      </div>
-      <div class="tech-item" data-tech="soothe">
-        <div class="tech-item-icon">🌿</div>
-        <div class="tech-item-name">清火</div>
+      <div class="cause-text">
+        <h3>牙龈萎缩</h3>
+        <p>牙龈线如退潮般下降，牙根逐渐暴露</p>
       </div>
     </div>
-    <div class="tech-detail anim-up anim-d3" id="techDetail">
-      <div style="font-size:13px;color:var(--gray);text-align:center">点击上方功效查看详情</div>
-    </div>
-  </div>
-  <div class="page-indicator">6 / 15</div>
-</div>
-
-<!-- ===== Screen 7: Ingredient Lab ===== -->
-<div class="page page-lab" data-index="6">
-  <div class="data-content">
-    <div class="section-title anim-up">成分实验室</div>
-    <div class="section-subtitle anim-up anim-d1">点击原料加入配方台</div>
-    <div class="lab-bowl anim-scale anim-d2" id="labBowl">
-      <div class="lab-bowl-inner" id="labBowlInner">
-        <span class="lab-bowl-hint" id="labBowlHint">点击下方原料加入</span>
+    <div class="cause-act cause-act-2" data-act="2">
+      <div class="cause-visual">
+        <svg viewBox="0 0 200 160" class="cause-svg">
+          <rect x="70" y="30" width="60" height="90" rx="10" fill="#FFF" stroke="#eee" class="cause-tooth"/>
+          <g class="bacteria-vine" id="bacteriaVine">
+            <path d="M75,50 Q85,60 80,75 Q90,80 85,95 Q95,100 90,115" stroke="#C4A000" stroke-width="4" fill="none"/>
+            <circle cx="82" cy="55" r="5" fill="#D4A017"/>
+            <circle cx="86" cy="80" r="4" fill="#D4A017"/>
+            <circle cx="88" cy="105" r="3" fill="#D4A017"/>
+          </g>
+        </svg>
       </div>
-      <div class="lab-progress" id="labProgress">0 / 4</div>
-    </div>
-    <div class="lab-ingredients anim-up anim-d3">
-      <div class="lab-ingredient" data-ingredient="honeysuckle">
-        <div class="ingredient-icon">🌸</div>
-        <div class="ingredient-name">金银花</div>
-      </div>
-      <div class="lab-ingredient" data-ingredient="mint">
-        <div class="ingredient-icon">🍃</div>
-        <div class="ingredient-name">薄荷</div>
-      </div>
-      <div class="lab-ingredient" data-ingredient="sanqi">
-        <div class="ingredient-icon">🌿</div>
-        <div class="ingredient-name">三七</div>
-      </div>
-      <div class="lab-ingredient" data-ingredient="strontium">
-        <div class="ingredient-icon">💎</div>
-        <div class="ingredient-name">氯化锶</div>
+      <div class="cause-text">
+        <h3>细菌侵蚀</h3>
+        <p>菌斑如藤蔓般沿牙面攀爬蔓延</p>
       </div>
     </div>
-    <div class="lab-result hidden" id="labResult">
-      <img src="tube-120g.png" alt="纳爱斯牙膏" class="lab-result-product" id="labResultProduct">
-      <div class="lab-result-title">完美配方解锁</div>
-      <div class="lab-result-desc">四效协同 · 根源修护</div>
-    </div>
-  </div>
-  <div class="page-indicator">7 / 15</div>
-</div>
-
-<!-- ===== Screen 8: Clinical Data ===== -->
-<div class="page page-data" data-index="7">
-  <div class="data-content">
-    <div class="section-title anim-up">临床验证数据</div>
-    <div class="section-subtitle anim-up anim-d1">点击卡片查看实验详情</div>
-    <div class="data-grid anim-up anim-d2">
-      <div class="data-card-v2" data-card="0" data-target="86" data-color="var(--mint)">
-        <div class="dcv2-flipper">
-          <div class="dcv2-front">
-            <div class="dcv2-ring"><span class="dcv2-num">0%</span></div>
-            <div class="dcv2-label">牙龈修护率</div>
-          </div>
-          <div class="dcv2-back">
-            <div class="dcv2-back-title">牙龈修护率</div>
-            <div class="dcv2-back-num">86%</div>
-            <div class="dcv2-back-detail">实验编号: NICE-GUM-2023-01<br>样本量: 200人<br>测试周期: 28天<br>对照组: 普通牙膏</div>
-          </div>
-        </div>
+    <div class="cause-act cause-act-3" data-act="3">
+      <div class="cause-visual">
+        <svg viewBox="0 0 200 160" class="cause-svg">
+          <rect x="70" y="30" width="60" height="90" rx="10" fill="#FFF" stroke="#eee" class="cause-tooth"/>
+          <g class="sensitivity-wave" id="sensitivityWave">
+            <path d="M80,50 Q90,45 100,50 Q110,55 120,50" stroke="#42A5F5" stroke-width="2" fill="none"/>
+            <path d="M80,65 Q90,58 100,65 Q110,72 120,65" stroke="#42A5F5" stroke-width="2" fill="none"/>
+            <path d="M80,80 Q90,73 100,80 Q110,87 120,80" stroke="#42A5F5" stroke-width="2" fill="none"/>
+            <path d="M80,95 Q90,88 100,95 Q110,102 120,95" stroke="#42A5F5" stroke-width="2" fill="none"/>
+          </g>
+        </svg>
       </div>
-      <div class="data-card-v2" data-card="1" data-target="92" data-color="var(--spring)">
-        <div class="dcv2-flipper">
-          <div class="dcv2-front">
-            <div class="dcv2-ring"><span class="dcv2-num">0%</span></div>
-            <div class="dcv2-label">牙根强固率</div>
-          </div>
-          <div class="dcv2-back">
-            <div class="dcv2-back-title">牙根强固率</div>
-            <div class="dcv2-back-num">92%</div>
-            <div class="dcv2-back-detail">实验编号: NICE-GUM-2023-02<br>样本量: 180人<br>测试周期: 28天<br>对照组: 普通牙膏</div>
-          </div>
-        </div>
-      </div>
-      <div class="data-card-v2" data-card="2" data-target="99.7" data-color="#FF6B35">
-        <div class="dcv2-flipper">
-          <div class="dcv2-front">
-            <div class="dcv2-ring"><span class="dcv2-num">0%</span></div>
-            <div class="dcv2-label">抑菌率</div>
-          </div>
-          <div class="dcv2-back">
-            <div class="dcv2-back-title">抑菌率</div>
-            <div class="dcv2-back-num">99.7%</div>
-            <div class="dcv2-back-detail">实验编号: NICE-GUM-2023-03<br>样本量: 150人<br>测试周期: 14天<br>对照组: 普通牙膏</div>
-          </div>
-        </div>
-      </div>
-      <div class="data-card-v2" data-card="3" data-target="96.8" data-color="#e85d75">
-        <div class="dcv2-flipper">
-          <div class="dcv2-front">
-            <div class="dcv2-ring"><span class="dcv2-num">0%</span></div>
-            <div class="dcv2-label">用户满意度</div>
-          </div>
-          <div class="dcv2-back">
-            <div class="dcv2-back-title">用户满意度</div>
-            <div class="dcv2-back-num">96.8%</div>
-            <div class="dcv2-back-detail">数据来源: 纳爱斯用户调研2024<br>样本量: 5000+<br>覆盖城市: 30+<br>持续跟踪: 6个月</div>
-          </div>
-        </div>
+      <div class="cause-text">
+        <h3>牙本质敏感</h3>
+        <p>管道内液体剧烈晃动，冷热刺激直达神经</p>
       </div>
     </div>
-    <div class="data-source anim-fade anim-d3">*数据来源：纳爱斯研发中心内部测试</div>
-  </div>
-  <div class="page-indicator">8 / 15</div>
-</div>
-
-<!-- ===== Screen 9: Brushing ===== -->
-<div class="page page-brush" data-index="8">
-  <div class="data-content">
-    <div class="section-title anim-up">刷牙模拟</div>
-    <div class="section-subtitle anim-up anim-d1">在牙齿区域滑动模拟刷牙</div>
-    <div class="brush-area" id="brushArea">
-      <div class="brush-gum" id="brushGum"></div>
-      <div class="brush-teeth">
-        <div class="brush-tooth" data-tooth="1">🦷</div>
-        <div class="brush-tooth" data-tooth="2">🦷</div>
-        <div class="brush-tooth" data-tooth="3">🦷</div>
-        <div class="brush-tooth" data-tooth="4">🦷</div>
-        <div class="brush-tooth" data-tooth="5">🦷</div>
-        <div class="brush-tooth" data-tooth="6">🦷</div>
+    <div class="cause-act cause-act-4" data-act="4">
+      <div class="cause-visual">
+        <svg viewBox="0 0 200 160" class="cause-svg">
+          <rect x="70" y="30" width="60" height="90" rx="10" fill="#FFF" stroke="#eee" class="cause-tooth"/>
+          <g class="bone-loss" id="boneLossGroup">
+            <circle cx="80" cy="110" r="3" fill="#9E9E9E" class="bone-particle"/>
+            <circle cx="95" cy="115" r="2.5" fill="#9E9E9E" class="bone-particle"/>
+            <circle cx="110" cy="112" r="3" fill="#9E9E9E" class="bone-particle"/>
+            <circle cx="120" cy="118" r="2" fill="#9E9E9E" class="bone-particle"/>
+            <circle cx="85" cy="125" r="2" fill="#9E9E9E" class="bone-particle"/>
+            <circle cx="105" cy="128" r="2.5" fill="#9E9E9E" class="bone-particle"/>
+          </g>
+        </svg>
       </div>
-      <div class="brush-foam"></div>
-    </div>
-    <div class="brush-progress anim-up anim-d2">
-      <div class="brush-progress-bar"><div class="brush-progress-fill" id="brushProgress"></div></div>
-      <div class="brush-progress-text" id="brushProgressText">清洁度 0%</div>
-    </div>
-    <div class="brush-tip anim-fade anim-d3">纳爱斯建议：每次刷牙至少2分钟</div>
-  </div>
-  <div class="page-indicator">9 / 15</div>
-</div>
-
-<!-- ===== Screen 10: Whitening Compare ===== -->
-<div class="page page-compare" data-index="9">
-  <div class="data-content">
-    <div class="section-title anim-up">平行世界</div>
-    <div class="section-subtitle anim-up anim-d1">同一个场景，不同的结局</div>
-    <div class="parallel-world anim-scale anim-d2" id="parallelWorld">
-      <div class="parallel-side parallel-bad" id="parallelBad">
-        <div class="parallel-label">没有纳爱斯</div>
-        <div class="parallel-scene">
-          <div class="parallel-teeth">
-            <span class="parallel-tooth bad">🦷</span>
-            <span class="parallel-tooth bad">🦷</span>
-            <span class="parallel-tooth bad">🦷</span>
-          </div>
-          <div class="parallel-gum-bad"></div>
-          <div class="parallel-effects">
-            <span class="parallel-effect bad-effect">🩸 出血</span>
-            <span class="parallel-effect bad-effect">🔥 发炎</span>
-            <span class="parallel-effect bad-effect">💨 异味</span>
-          </div>
-        </div>
-      </div>
-      <div class="parallel-divider" id="parallelDivider">
-        <div class="parallel-divider-line"></div>
-        <div class="parallel-divider-handle" id="parallelHandle">◀▶</div>
-      </div>
-      <div class="parallel-side parallel-good" id="parallelGood">
-        <div class="parallel-label">使用纳爱斯</div>
-        <div class="parallel-scene">
-          <div class="parallel-teeth">
-            <span class="parallel-tooth good">🦷</span>
-            <span class="parallel-tooth good">🦷</span>
-            <span class="parallel-tooth good">🦷</span>
-          </div>
-          <div class="parallel-gum-good"></div>
-          <div class="parallel-effects">
-            <span class="parallel-effect good-effect">✅ 健康</span>
-            <span class="parallel-effect good-effect">🌿 清新</span>
-            <span class="parallel-effect good-effect">💎 强固</span>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="parallel-hint anim-up anim-d3">左右拖动中间分割线对比</div>
-    <div class="parallel-verdict anim-up anim-d4">根源修护，笑容自信</div>
-  </div>
-  <div class="page-indicator">10 / 15</div>
-</div>
-
-<!-- ===== Screen 11: Product Family ===== -->
-<div class="page page-family" data-index="10">
-  <div class="data-content">
-    <div class="section-title anim-up">产品家族</div>
-    <div class="section-subtitle anim-up anim-d1">左右滑动浏览</div>
-    <div class="family-slider" id="familySlider">
-      <div class="family-card active">
-        <img src="product-120g.png" alt="清火护龈" class="family-product-img">
-        <div class="family-name">清火护龈</div>
-        <div class="family-spec">120g</div>
-        <div class="family-tags">
-          <span class="family-tag">🌶️ 火锅族</span>
-          <span class="family-tag">🌿 金银花精粹</span>
-        </div>
-      </div>
-      <div class="family-card">
-        <img src="product-140g.png" alt="抗敏护龈" class="family-product-img">
-        <div class="family-name">抗敏护龈</div>
-        <div class="family-spec">140g</div>
-        <div class="family-tags">
-          <span class="family-tag">🧊 冷饮族</span>
-          <span class="family-tag">💎 氯化锶抗敏</span>
-        </div>
-      </div>
-    </div>
-    <div class="family-dots" id="familyDots">
-      <div class="family-dot active"></div>
-      <div class="family-dot"></div>
-    </div>
-  </div>
-  <div class="page-indicator">11 / 15</div>
-</div>
-
-<!-- ===== Screen 12: Smile Stories ===== -->
-<div class="page page-stories" data-index="11">
-  <div class="data-content">
-    <div class="section-title anim-up">笑容的故事</div>
-    <div class="section-subtitle anim-up anim-d1">每一个笑容背后，都有根源修护的力量</div>
-    <div class="stories-list anim-up anim-d2">
-      <div class="story-card">
-        <div class="story-emoji">🌶️</div>
-        <div class="story-info">
-          <div class="story-title">火锅自由</div>
-          <div class="story-quote">以前牙龈出血，不敢碰辣。用了纳爱斯一个月，现在火锅随便涮！</div>
-          <div class="story-author">— 小辣，成都</div>
-        </div>
-      </div>
-      <div class="story-card">
-        <div class="story-emoji">🧊</div>
-        <div class="story-info">
-          <div class="story-title">告别冰镇恐惧</div>
-          <div class="story-quote">喝冰可乐就牙酸，根源修护后终于能痛快喝冰饮了！</div>
-          <div class="story-author">— 阿冰，广州</div>
-        </div>
-      </div>
-      <div class="story-card">
-        <div class="story-emoji">😊</div>
-        <div class="story-info">
-          <div class="story-title">笑容自由</div>
-          <div class="story-quote">牙龈红肿时不敢大笑，现在笑得最开心的就是我！</div>
-          <div class="story-author">— 大笑哥，杭州</div>
-        </div>
-      </div>
-    </div>
-    <div class="stories-slogan anim-up anim-d3">养龈健齿，笑纳百味</div>
-  </div>
-  <div class="page-indicator">12 / 15</div>
-</div>
-
-<!-- ===== Screen 13: Reviews ===== -->
-<div class="page page-reviews" data-index="12">
-  <div class="data-content">
-    <div class="section-title anim-up">口碑见证</div>
-    <div class="reviews-rate anim-up anim-d1">
-      <span class="reviews-rate-num">98.6%</span>
-      <span class="reviews-rate-label">好评率</span>
-    </div>
-    <div class="reviews-carousel anim-up anim-d2" id="reviewsCarousel">
-      <div class="review-card">
-        <div class="review-stars">⭐⭐⭐⭐⭐</div>
-        <div class="review-text">用了两周牙龈就不出血了，真的太惊喜了！</div>
-        <div class="review-user">— 王女士，使用28天</div>
-      </div>
-      <div class="review-card">
-        <div class="review-stars">⭐⭐⭐⭐⭐</div>
-        <div class="review-text">以前刷牙总出血，现在完全好了，强烈推荐！</div>
-        <div class="review-user">— 李先生，使用14天</div>
-      </div>
-      <div class="review-card">
-        <div class="review-stars">⭐⭐⭐⭐⭐</div>
-        <div class="review-text">薄荷味很清新，刷完牙口气持久清新</div>
-        <div class="review-user">— 张同学，使用7天</div>
-      </div>
-    </div>
-    <div class="cert-tags anim-up anim-d3">
-      <span class="cert-tag">🛡️ 国家专利</span>
-      <span class="cert-tag">🌿 草本配方</span>
-      <span class="cert-tag">✅ 品质保证</span>
-    </div>
-  </div>
-  <div class="page-indicator">13 / 15</div>
-</div>
-
-<!-- ===== Screen 14: Brand Power ===== -->
-<div class="page page-brand" data-index="13">
-  <div class="data-content">
-    <div class="section-title anim-up">品牌力量</div>
-    <div class="section-subtitle anim-up anim-d1">40年国民品牌，值得信赖</div>
-    <div class="brand-stats anim-up anim-d2">
-      <div class="brand-stat">
-        <div class="brand-stat-icon">🏭</div>
-        <div><span class="brand-stat-num" data-target="40">0</span><span class="brand-stat-unit">年</span></div>
-        <div class="brand-stat-label">国民品牌</div>
-      </div>
-      <div class="brand-stat">
-        <div class="brand-stat-icon">👥</div>
-        <div><span class="brand-stat-num" data-target="1000">0</span><span class="brand-stat-unit">万+</span></div>
-        <div class="brand-stat-label">用户选择</div>
-      </div>
-      <div class="brand-stat">
-        <div class="brand-stat-icon">🔬</div>
-        <div><span class="brand-stat-num" data-target="86">0</span><span class="brand-stat-unit">项</span></div>
-        <div class="brand-stat-label">专利技术</div>
-      </div>
-    </div>
-    <div class="brand-timeline anim-up anim-d3">
-      <div class="brand-timeline-item">
-        <span class="brand-timeline-year">1984</span>
-        <span class="brand-timeline-event">品牌创立</span>
-      </div>
-      <div class="brand-timeline-item">
-        <span class="brand-timeline-year">2000</span>
-        <span class="brand-timeline-event">牙膏系列上市</span>
-      </div>
-      <div class="brand-timeline-item">
-        <span class="brand-timeline-year">2015</span>
-        <span class="brand-timeline-event">GUM科技研发</span>
-      </div>
-      <div class="brand-timeline-item">
-        <span class="brand-timeline-year">2024</span>
-        <span class="brand-timeline-event">GUM4X全新升级</span>
+      <div class="cause-text">
+        <h3>牙槽骨吸收</h3>
+        <p>骨质如沙化般颗粒脱落，根基动摇</p>
       </div>
     </div>
   </div>
-  <div class="page-indicator">14 / 15</div>
-</div>
-
-<!-- ===== Screen 15: CTA ===== -->
-<div class="page page-cta" data-index="14">
-  <div class="data-content">
-    <img src="logo.png" alt="纳爱斯" class="cta-logo anim-scale anim-d1">
-    <div class="cta-slogan anim-up anim-d2">
-      根源修护力<br>笑容超元气
-    </div>
-    <div class="cta-ripple-area anim-scale anim-d3" id="ctaRippleArea">
-      <div class="cta-ripple-hint">点一下</div>
-      <div class="cta-ripple-circle c1"></div>
-      <div class="cta-ripple-circle c2"></div>
-      <div class="cta-ripple-circle c3"></div>
-    </div>
-    <div class="cta-values anim-up anim-d4">
-      <div class="cta-value-card">
-        <div class="cta-value-icon">🛡️</div>
-        <div class="cta-value-title">研发实力</div>
-        <div class="cta-value-desc">86项专利</div>
-      </div>
-      <div class="cta-value-card">
-        <div class="cta-value-icon">🌿</div>
-        <div class="cta-value-title">天然安心</div>
-        <div class="cta-value-desc">草本配方</div>
-      </div>
-      <div class="cta-value-card">
-        <div class="cta-value-icon">✅</div>
-        <div class="cta-value-title">严苛品控</div>
-        <div class="cta-value-desc">国标认证</div>
-      </div>
-    </div>
-    <div class="cta-tagline anim-up anim-d5">养龈健齿 笑纳百味</div>
+  <div class="causes-nav">
+    <button class="cause-dot active" data-act="1"></button>
+    <button class="cause-dot" data-act="2"></button>
+    <button class="cause-dot" data-act="3"></button>
+    <button class="cause-dot" data-act="4"></button>
   </div>
-  <div class="page-indicator">15 / 15</div>
-</div>
+  <div class="causes-pause-hint">按住画面暂停动画</div>
+</section>
+
+<!-- 节点5：根源解码 -->
+<section class="page page-chain" id="page-chain">
+  <h2 class="section-title">病因链</h2>
+  <div class="chain-container" id="chainContainer">
+    <div class="chain-track">
+      <div class="chain-node" data-step="1">
+        <div class="chain-icon"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="none" stroke="#4ECDC4" stroke-width="2"/><path d="M12,20 Q20,12 28,20 Q20,28 12,20" fill="#4ECDC4" opacity="0.3"/></svg></div>
+        <span class="chain-label">外部刺激</span>
+      </div>
+      <div class="chain-connector"><div class="chain-line"></div></div>
+      <div class="chain-node" data-step="2">
+        <div class="chain-icon"><svg viewBox="0 0 40 40"><path d="M10,30 Q20,5 30,30" fill="none" stroke="#D32F2F" stroke-width="2"/><ellipse cx="20" cy="32" rx="10" ry="4" fill="#E8A0A0" opacity="0.5"/></svg></div>
+        <span class="chain-label">牙龈受损</span>
+      </div>
+      <div class="chain-connector"><div class="chain-line"></div></div>
+      <div class="chain-node" data-step="3">
+        <div class="chain-icon"><svg viewBox="0 0 40 40"><rect x="10" y="5" width="20" height="25" rx="5" fill="none" stroke="#FF6B35" stroke-width="2"/><line x1="15" y1="30" x2="15" y2="38" stroke="#9E9E9E" stroke-width="1.5"/><line x1="20" y1="30" x2="20" y2="36" stroke="#9E9E9E" stroke-width="1.5"/><line x1="25" y1="30" x2="25" y2="38" stroke="#9E9E9E" stroke-width="1.5"/></svg></div>
+        <span class="chain-label">牙根暴露</span>
+      </div>
+      <div class="chain-connector"><div class="chain-line"></div></div>
+      <div class="chain-node" data-step="4">
+        <div class="chain-icon"><svg viewBox="0 0 40 40"><circle cx="20" cy="18" r="8" fill="#C4A000" opacity="0.6"/><circle cx="15" cy="22" r="4" fill="#C4A000" opacity="0.4"/><circle cx="25" cy="15" r="3" fill="#C4A000" opacity="0.4"/></svg></div>
+        <span class="chain-label">细菌入侵</span>
+      </div>
+      <div class="chain-connector"><div class="chain-line chain-line-break"></div></div>
+      <div class="chain-node chain-node-end" data-step="5">
+        <div class="chain-icon"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="none" stroke="#D32F2F" stroke-width="2" stroke-dasharray="3,3"/></svg></div>
+        <span class="chain-label">骨质流失</span>
+      </div>
+    </div>
+    <div class="chain-reverse-hint">← 拖动链条反向回溯 →</div>
+  </div>
+  <div class="chain-conclusion">
+    <p>需要一个从根源开始的修复</p>
+  </div>
+</section>
+
+<!-- ============ 第三幕：修复 ============ -->
+
+<!-- 节点6：产品降临 -->
+<section class="page page-descent" id="page-descent">
+  <div class="descent-bg"></div>
+  <div class="descent-product" id="descentProduct">
+    <img src="product-120g.png" alt="纳爱斯牙膏" class="descent-tube">
+  </div>
+  <div class="descent-paste" id="descentPaste">
+    <div class="paste-ribbon"></div>
+  </div>
+  <div class="descent-cracks" id="descentCracks">
+    <svg viewBox="0 0 300 200" class="cracks-svg">
+      <path d="M50,30 L70,60 L55,90 L80,130" stroke="#ccc" stroke-width="1.5" fill="none" class="crack-line"/>
+      <path d="M150,20 L140,55 L160,80 L145,120" stroke="#ccc" stroke-width="1.5" fill="none" class="crack-line"/>
+      <path d="M230,40 L250,70 L235,100 L260,140" stroke="#ccc" stroke-width="1.5" fill="none" class="crack-line"/>
+    </svg>
+  </div>
+  <div class="descent-ingredients">
+    <span class="descent-ing" style="animation-delay:0s">芦荟精华</span>
+    <span class="descent-ing" style="animation-delay:0.3s">甘草提取物</span>
+    <span class="descent-ing" style="animation-delay:0.6s">氟化钠</span>
+  </div>
+  <div class="descent-hint">沿膏体方向滑动加速修复</div>
+</section>
+
+<!-- 节点7：修复可视化 -->
+<section class="page page-repair" id="page-repair">
+  <h2 class="section-title">根源修护</h2>
+  <div class="repair-layers" id="repairLayers">
+    <div class="repair-layer rl-1 active" data-layer="1">
+      <div class="rl-visual rl-enamel">
+        <svg viewBox="0 0 200 120">
+          <rect x="40" y="10" width="120" height="100" rx="12" fill="none" stroke="#42A5F5" stroke-width="1.5" opacity="0.6"/>
+          <polygon points="60,30 70,20 80,30 70,40" fill="#42A5F5" opacity="0.3" class="hex-cell"/>
+          <polygon points="80,30 90,20 100,30 90,40" fill="#42A5F5" opacity="0.3" class="hex-cell"/>
+          <polygon points="100,30 110,20 120,30 110,40" fill="#42A5F5" opacity="0.3" class="hex-cell"/>
+          <polygon points="70,47 80,37 90,47 80,57" fill="#42A5F5" opacity="0.3" class="hex-cell"/>
+          <polygon points="90,47 100,37 110,47 100,57" fill="#42A5F5" opacity="0.3" class="hex-cell"/>
+          <polygon points="60,64 70,54 80,64 70,74" fill="#42A5F5" opacity="0.3" class="hex-cell"/>
+          <polygon points="80,64 90,54 100,64 90,74" fill="#42A5F5" opacity="0.3" class="hex-cell"/>
+          <polygon points="100,64 110,54 120,64 110,74" fill="#42A5F5" opacity="0.3" class="hex-cell"/>
+        </svg>
+      </div>
+      <span class="rl-name">牙釉质修复</span>
+      <div class="rl-progress"><div class="rl-bar" id="rlBar1"></div></div>
+    </div>
+    <div class="repair-layer rl-2" data-layer="2">
+      <div class="rl-visual rl-dentin">
+        <svg viewBox="0 0 200 120">
+          <rect x="40" y="10" width="120" height="100" rx="12" fill="none" stroke="#F9A825" stroke-width="1.5" opacity="0.6"/>
+          <circle cx="65" cy="35" r="8" fill="none" stroke="#F9A825" stroke-width="1" class="tube-circle"/>
+          <circle cx="90" cy="35" r="8" fill="none" stroke="#F9A825" stroke-width="1" class="tube-circle"/>
+          <circle cx="115" cy="35" r="8" fill="none" stroke="#F9A825" stroke-width="1" class="tube-circle"/>
+          <circle cx="75" cy="60" r="8" fill="none" stroke="#F9A825" stroke-width="1" class="tube-circle"/>
+          <circle cx="100" cy="60" r="8" fill="none" stroke="#F9A825" stroke-width="1" class="tube-circle"/>
+          <circle cx="125" cy="60" r="8" fill="none" stroke="#F9A825" stroke-width="1" class="tube-circle"/>
+          <circle cx="65" cy="85" r="8" fill="none" stroke="#F9A825" stroke-width="1" class="tube-circle"/>
+          <circle cx="90" cy="85" r="8" fill="none" stroke="#F9A825" stroke-width="1" class="tube-circle"/>
+        </svg>
+      </div>
+      <span class="rl-name">牙本质填充</span>
+      <div class="rl-progress"><div class="rl-bar" id="rlBar2"></div></div>
+    </div>
+    <div class="repair-layer rl-3" data-layer="3">
+      <div class="rl-visual rl-pulp">
+        <svg viewBox="0 0 200 120">
+          <rect x="40" y="10" width="120" height="100" rx="12" fill="none" stroke="#E57373" stroke-width="1.5" opacity="0.6"/>
+          <path d="M70,30 Q80,50 75,70 Q70,90 80,100" stroke="#E57373" stroke-width="1.5" fill="none" class="vessel-path"/>
+          <path d="M100,25 Q95,45 105,65 Q110,85 100,100" stroke="#E57373" stroke-width="1.5" fill="none" class="vessel-path"/>
+          <path d="M130,35 Q125,55 130,75 Q135,90 128,100" stroke="#E57373" stroke-width="1" fill="none" class="vessel-path"/>
+        </svg>
+      </div>
+      <span class="rl-name">牙髓恢复</span>
+      <div class="rl-progress"><div class="rl-bar" id="rlBar3"></div></div>
+    </div>
+    <div class="repair-layer rl-4" data-layer="4">
+      <div class="rl-visual rl-bone">
+        <svg viewBox="0 0 200 120">
+          <rect x="40" y="10" width="120" height="100" rx="12" fill="none" stroke="#78909C" stroke-width="1.5" opacity="0.6"/>
+          <circle cx="70" cy="40" r="6" fill="#78909C" opacity="0.3" class="pore"/>
+          <circle cx="100" cy="35" r="8" fill="#78909C" opacity="0.3" class="pore"/>
+          <circle cx="130" cy="42" r="5" fill="#78909C" opacity="0.3" class="pore"/>
+          <circle cx="80" cy="70" r="7" fill="#78909C" opacity="0.3" class="pore"/>
+          <circle cx="110" cy="75" r="6" fill="#78909C" opacity="0.3" class="pore"/>
+          <circle cx="60" cy="90" r="5" fill="#78909C" opacity="0.3" class="pore"/>
+          <circle cx="90" cy="95" r="7" fill="#78909C" opacity="0.3" class="pore"/>
+          <circle cx="120" cy="88" r="5" fill="#78909C" opacity="0.3" class="pore"/>
+        </svg>
+      </div>
+      <span class="rl-name">骨质重建</span>
+      <div class="rl-progress"><div class="rl-bar" id="rlBar4"></div></div>
+    </div>
+  </div>
+  <div class="repair-glow" id="repairGlow"></div>
+  <div class="repair-hint">双指张开加速修复</div>
+  <div class="repair-complete" id="repairComplete">
+    <span>根源修护完成</span>
+  </div>
+</section>
+
+<!-- 节点8：3D数据立体墙 -->
+<section class="page page-data" id="page-data">
+  <h2 class="section-title">临床实证</h2>
+  <div class="data-wall" id="dataWall">
+    <div class="data-card-v3" data-target="96" data-unit="%" data-desc="牙龈健康改善率 | 实验#NG-2024-01 | 样本320人 | 周期8周">
+      <div class="dc3-front">
+        <div class="dc3-counter"><span class="dc3-digit">0</span></div>
+        <div class="dc3-unit">%</div>
+        <div class="dc3-label">牙龈健康改善</div>
+      </div>
+      <div class="dc3-back">
+        <p>牙龈健康改善率</p>
+        <p class="dc3-detail">实验编号: NG-2024-01</p>
+        <p class="dc3-detail">样本量: 320人</p>
+        <p class="dc3-detail">实验周期: 8周</p>
+      </div>
+    </div>
+    <div class="data-card-v3" data-target="89" data-unit="%" data-desc="牙本质敏感缓解率 | 实验#NG-2024-02 | 样本280人 | 周期6周">
+      <div class="dc3-front">
+        <div class="dc3-counter"><span class="dc3-digit">0</span></div>
+        <div class="dc3-unit">%</div>
+        <div class="dc3-label">敏感缓解</div>
+      </div>
+      <div class="dc3-back">
+        <p>牙本质敏感缓解率</p>
+        <p class="dc3-detail">实验编号: NG-2024-02</p>
+        <p class="dc3-detail">样本量: 280人</p>
+        <p class="dc3-detail">实验周期: 6周</p>
+      </div>
+    </div>
+    <div class="data-card-v3" data-target="92" data-unit="%" data-desc="牙菌斑减少率 | 实验#NG-2024-03 | 样本350人 | 周期4周">
+      <div class="dc3-front">
+        <div class="dc3-counter"><span class="dc3-digit">0</span></div>
+        <div class="dc3-unit">%</div>
+        <div class="dc3-label">菌斑减少</div>
+      </div>
+      <div class="dc3-back">
+        <p>牙菌斑减少率</p>
+        <p class="dc3-detail">实验编号: NG-2024-03</p>
+        <p class="dc3-detail">样本量: 350人</p>
+        <p class="dc3-detail">实验周期: 4周</p>
+      </div>
+    </div>
+    <div class="data-card-v3" data-target="95" data-unit="%" data-desc="口气清新持久率 | 实验#NG-2024-04 | 样本300人 | 周期12周">
+      <div class="dc3-front">
+        <div class="dc3-counter"><span class="dc3-digit">0</span></div>
+        <div class="dc3-unit">%</div>
+        <div class="dc3-label">口气清新</div>
+      </div>
+      <div class="dc3-back">
+        <p>口气清新持久率</p>
+        <p class="dc3-detail">实验编号: NG-2024-04</p>
+        <p class="dc3-detail">样本量: 300人</p>
+        <p class="dc3-detail">实验周期: 12周</p>
+      </div>
+    </div>
+  </div>
+  <p class="data-source">数据来源：纳爱斯实验室临床报告</p>
+</section>
+
+<!-- 节点9：牙菌斑防御战 -->
+<section class="page page-battle" id="page-battle">
+  <h2 class="section-title">牙菌斑防御战</h2>
+  <div class="battle-header">
+    <div class="battle-score">修复: <span id="battleScore">0</span></div>
+    <div class="battle-timer"><span id="battleTimer">25</span>s</div>
+    <div class="battle-wave-status" id="waveStatus"></div>
+  </div>
+  <div class="battle-grid" id="battleGrid"></div>
+  <button class="battle-start-btn" id="battleStartBtn">开始防御</button>
+  <div class="battle-result" id="battleResult" style="display:none">
+    <div class="br-score"></div>
+    <div class="br-eval"></div>
+    <button class="br-retry">再来一次</button>
+  </div>
+  <div class="wave-cooldown" id="waveCooldown" style="display:none">修复波冷却中 <span id="cdTime">8</span>s</div>
+</section>
+
+<!-- ============ 第四幕：绽放 ============ -->
+
+<!-- 节点10：刷牙实验室 -->
+<section class="page page-brush" id="page-brush">
+  <h2 class="section-title">刷牙实验室</h2>
+  <div class="brush-area" id="brushArea">
+    <div class="brush-tooth-svg">
+      <svg viewBox="0 0 300 400" class="big-tooth-svg">
+        <path d="M150,20 C110,20 70,50 65,100 C60,150 75,200 85,260 C95,310 115,360 150,370 C185,360 205,310 215,260 C225,200 240,150 235,100 C230,50 190,20 150,20 Z" fill="#FFF5E1" stroke="#E0D5C0" stroke-width="1.5" class="big-tooth-path" id="bigToothPath"/>
+        <path d="M90,50 Q150,30 210,50" fill="#E8A0A0" opacity="0.6" class="big-gum-path" id="bigGumPath"/>
+      </svg>
+    </div>
+    <canvas class="brush-foam-canvas" id="brushFoamCanvas"></canvas>
+    <div class="brush-clean-mask" id="brushCleanMask"></div>
+  </div>
+  <div class="brush-progress">
+    <span>清洁度</span>
+    <div class="brush-prog-bar"><div class="brush-prog-fill" id="brushProgFill"></div></div>
+    <span id="brushPercent">0%</span>
+  </div>
+  <div class="brush-hint">在牙齿上滑动刷牙</div>
+</section>
+
+<!-- 节点11：平行世界 -->
+<section class="page page-parallel" id="page-parallel">
+  <div class="parallel-container">
+    <div class="parallel-left">
+      <div class="pl-label">没有纳爱斯</div>
+      <div class="pl-scene pl-bad">
+        <svg viewBox="0 0 200 280" class="pl-tooth-svg">
+          <path d="M100,15 C70,15 40,45 37,95 C34,145 47,195 57,245 C67,280 87,310 100,315 C113,310 133,280 143,245 C153,195 166,145 163,95 C160,45 130,15 100,15 Z" fill="#E8D5A0" stroke="#C4A000" stroke-width="1"/>
+          <path d="M55,40 Q100,22 145,40" fill="#D32F2F" opacity="0.7"/>
+          <line x1="70" y1="80" x2="65" y2="140" stroke="#8B4513" stroke-width="1" opacity="0.5"/>
+          <line x1="130" y1="90" x2="135" y2="150" stroke="#8B4513" stroke-width="1" opacity="0.5"/>
+        </svg>
+        <div class="pl-issues">
+          <span>牙龈出血</span><span>牙齿泛黄</span><span>敏感酸痛</span><span>口气异味</span>
+        </div>
+      </div>
+    </div>
+    <div class="parallel-divider" id="parallelDivider">
+      <div class="pd-handle" id="parallelHandle"></div>
+    </div>
+    <div class="parallel-right">
+      <div class="pr-label">使用纳爱斯</div>
+      <div class="pr-scene pr-good">
+        <svg viewBox="0 0 200 280" class="pl-tooth-svg">
+          <path d="M100,15 C70,15 40,45 37,95 C34,145 47,195 57,245 C67,280 87,310 100,315 C113,310 133,280 143,245 C153,195 166,145 163,95 C160,45 130,15 100,15 Z" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="1"/>
+          <path d="M55,42 Q100,26 145,42" fill="#F8BBD0" opacity="0.5"/>
+        </svg>
+        <div class="pr-benefits">
+          <span>牙龈健康</span><span>牙齿洁白</span><span>无惧冷热</span><span>清新持久</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="parallel-slogan">同一口，两种人生</p>
+</section>
+
+<!-- 节点12：笑容涟漪 -->
+<section class="page page-smile" id="page-smile">
+  <div class="smile-silhouette">
+    <svg viewBox="0 0 300 100" class="smile-svg" id="smileSvg">
+      <path d="M50,50 Q150,100 250,50" stroke="rgba(255,255,255,0.15)" stroke-width="4" fill="none" class="smile-arc" id="smileArc"/>
+    </svg>
+  </div>
+  <div class="smile-canvas" id="smileCanvas"></div>
+  <div class="smile-brand" id="smileBrand" style="opacity:0">
+    <img src="logo.png" alt="纳爱斯" class="smile-logo">
+    <h2 class="smile-slogan">根源修护力 笑容超元气</h2>
+    <img src="product-120g.png" alt="纳爱斯牙膏" class="smile-product">
+  </div>
+  <p class="smile-hint">点击释放笑容涟漪</p>
+</section>
+
+<!-- 全局氛围粒子 -->
+<canvas class="ambient-canvas" id="ambientCanvas"></canvas>
+
+<!-- 页面导航 -->
+<nav class="page-nav" id="pageNav"></nav>
 
 <script src="scripts/main.js"></script>
 </body>

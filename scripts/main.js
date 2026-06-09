@@ -1,103 +1,733 @@
-(function() {
+/* ========================================
+   纳爱斯·根源修护力 · 全新交互逻辑
+   ======================================== */
+(function(){
   'use strict';
 
-  // ===== Page Navigation =====
-  const pages = document.querySelectorAll('.page');
-  const totalPages = pages.length;
+  /* ===== 全局状态 ===== */
+  const PAGES = document.querySelectorAll('.page');
+  const TOTAL = PAGES.length;
   let currentPage = 0;
-  let isAnimating = false;
+  let isTransitioning = false;
 
-  // Nav dots
-  const navDots = document.getElementById('navDots');
-  for (let i = 0; i < totalPages; i++) {
-    const dot = document.createElement('div');
+  /* ===== 页面滑动切换 ===== */
+  let touchStartY = 0, touchStartX = 0, touchStartTime = 0;
+
+  function goToPage(idx) {
+    if (idx < 0 || idx >= TOTAL || idx === currentPage || isTransitioning) return;
+    isTransitioning = true;
+    PAGES[currentPage].classList.remove('active');
+    PAGES[idx].classList.add('active');
+    currentPage = idx;
+    updateNav();
+    triggerPageEnter(idx);
+    setTimeout(() => { isTransitioning = false; }, 900);
+  }
+
+  function updateNav() {
+    document.querySelectorAll('.nav-dot').forEach((d,i) => {
+      d.classList.toggle('active', i === currentPage);
+    });
+  }
+
+  // 创建导航
+  const nav = document.getElementById('pageNav');
+  for (let i = 0; i < TOTAL; i++) {
+    const dot = document.createElement('button');
     dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
     dot.addEventListener('click', () => goToPage(i));
-    navDots.appendChild(dot);
+    nav.appendChild(dot);
   }
 
-  function goToPage(index) {
-    if (isAnimating || index === currentPage || index < 0 || index >= totalPages) return;
-    isAnimating = true;
-    pages[currentPage].classList.remove('active');
-    currentPage = index;
-    pages[currentPage].classList.add('active');
-    updateNavDots();
-    triggerPageEffects(currentPage);
-    setTimeout(() => { isAnimating = false; }, 500);
-  }
-
-  function updateNavDots() {
-    const dots = navDots.querySelectorAll('.nav-dot');
-    dots.forEach((d, i) => d.classList.toggle('active', i === currentPage));
-  }
-
-  // Touch swipe
-  let startY = 0, startX = 0, startTime = 0;
-  const excludeSelectors = ['.brush-area', '.battle-grid', '.family-slider', '.root-zoom-area', '.parallel-world'];
-
-  function isExcluded(el) {
-    return excludeSelectors.some(sel => el.closest(sel));
-  }
-
-  document.addEventListener('touchstart', (e) => {
+  // 触摸滑动
+  document.addEventListener('touchstart', e => {
     if (isExcluded(e.target)) return;
-    startY = e.touches[0].clientY;
-    startX = e.touches[0].clientX;
-    startTime = Date.now();
+    touchStartY = e.touches[0].clientY;
+    touchStartX = e.touches[0].clientX;
+    touchStartTime = Date.now();
   }, { passive: true });
 
-  document.addEventListener('touchend', (e) => {
+  document.addEventListener('touchend', e => {
     if (isExcluded(e.target)) return;
-    const dy = e.changedTouches[0].clientY - startY;
-    const dx = e.changedTouches[0].clientX - startX;
-    const dt = Date.now() - startTime;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dt = Date.now() - touchStartTime;
     const absDy = Math.abs(dy), absDx = Math.abs(dx);
-
-    if (absDy > 30 && absDy > absDx * 0.6 && dt < 1200) {
-      dy < 0 ? goToPage(currentPage + 1) : goToPage(currentPage - 1);
-    } else if (absDy > 80 && absDy > absDx * 0.6) {
-      dy < 0 ? goToPage(currentPage + 1) : goToPage(currentPage - 1);
+    if (absDx > absDy * 1.2) return; // 横向手势不翻页
+    if ((absDy > 30 && dt < 1200) || absDy > 80) {
+      if (dy < 0) goToPage(currentPage + 1);
+      else goToPage(currentPage - 1);
     }
   }, { passive: true });
 
-  // Mouse wheel
-  let wheelTimer = null;
-  document.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    if (wheelTimer) return;
-    wheelTimer = setTimeout(() => { wheelTimer = null; }, 800);
-    e.deltaY > 0 ? goToPage(currentPage + 1) : goToPage(currentPage - 1);
-  }, { passive: false });
+  // 滚轮
+  let wheelCooldown = false;
+  document.addEventListener('wheel', e => {
+    if (wheelCooldown || isExcluded(e.target)) return;
+    wheelCooldown = true;
+    setTimeout(() => wheelCooldown = false, 1200);
+    if (e.deltaY > 20) goToPage(currentPage + 1);
+    else if (e.deltaY < -20) goToPage(currentPage - 1);
+  }, { passive: true });
 
-  // Keyboard
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown' || e.key === ' ') goToPage(currentPage + 1);
-    if (e.key === 'ArrowUp') goToPage(currentPage - 1);
-  });
-
-  // ===== Page Effects =====
-  const brandAnimated = new Set();
-
-  function triggerPageEffects(index) {
-    // Data cards number animation (page index 7 = Screen 8)
-    if (index === 7 && !brandAnimated.has(7)) {
-      brandAnimated.add(7);
-      animateDataCards();
+  // 排除交互区域
+  function isExcluded(el) {
+    const ids = ['battleGrid','endoscopeScene','brushArea','parallelHandle','chainContainer','battleResult'];
+    let node = el;
+    while (node && node !== document) {
+      if (ids.includes(node.id) || node.classList.contains('battle-cell') || node.classList.contains('battle-start-btn') || node.classList.contains('br-retry') || node.classList.contains('cause-dot')) return true;
+      node = node.parentElement;
     }
-    // Brand numbers animation (page index 13 = Screen 14)
-    if (index === 13 && !brandAnimated.has(13)) {
-      brandAnimated.add(13);
-      animateBrandNumbers();
+    return false;
+  }
+
+  /* ===== 页面入场触发 ===== */
+  const pageEntered = new Set();
+  function triggerPageEnter(idx) {
+    if (pageEntered.has(idx)) return;
+    pageEntered.add(idx);
+    switch(idx) {
+      case 0: initOpening(); break;
+      case 1: initEndoscope(); break;
+      case 4: initCauses(); break;
+      case 5: initChain(); break;
+      case 7: animateDataCards(); break;
     }
   }
 
-  // ===== Opening Canvas - Falling Leaves =====
-  const canvas = document.getElementById('leafCanvas');
-  if (canvas) {
+  /* ========================================
+     节点1：呼吸开屏
+     ======================================== */
+  function initOpening() {
+    const opening = document.getElementById('page-opening');
+    let pressed = false;
+    opening.addEventListener('pointerdown', () => {
+      if (currentPage !== 0) return;
+      pressed = true;
+      opening.classList.add('pressing');
+    });
+    opening.addEventListener('pointerup', () => {
+      if (pressed && currentPage === 0) {
+        pressed = false;
+        goToPage(1);
+      }
+    });
+  }
+
+  /* ========================================
+     节点2：口腔内窥镜
+     ======================================== */
+  function initEndoscope() {
+    const scene = document.getElementById('endoscopeScene');
+    const hiValue = document.getElementById('healthIndex');
+    let healthIdx = 100;
+    let foundProblems = new Set();
+    let sceneX = 0, sceneY = 0;
+    let dragging = false, dragStartX = 0, dragStartY = 0, sceneStartX = 0, sceneStartY = 0;
+
+    // 拖动内窥镜探头
+    scene.addEventListener('pointerdown', e => {
+      dragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      const t = scene.style.transform.match(/translate\((.+?)px,\s*(.+?)px\)/);
+      sceneStartX = t ? parseFloat(t[1]) : 0;
+      sceneStartY = t ? parseFloat(t[2]) : 0;
+      scene.setPointerCapture(e.pointerId);
+    });
+    scene.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      const nx = Math.max(-100, Math.min(100, sceneStartX + dx));
+      const ny = Math.max(-100, Math.min(100, sceneStartY + dy));
+      scene.style.transform = `translate(${nx}px, ${ny}px)`;
+      sceneX = nx; sceneY = ny;
+      checkProblems(nx, ny);
+    });
+    scene.addEventListener('pointerup', () => { dragging = false; });
+
+    function checkProblems(x, y) {
+      // 牙龈问题区
+      if (x < -30 && y > 10 && !foundProblems.has('gum')) {
+        revealProblem('gum', -20, 20);
+      }
+      // 菌斑区
+      if (Math.abs(x) < 30 && y > 0 && !foundProblems.has('plaque')) {
+        revealProblem('plaque', 10, -10);
+      }
+      // 牙根区
+      if (x > 30 && y > 5 && !foundProblems.has('root')) {
+        revealProblem('root', 40, 15);
+      }
+    }
+
+    function revealProblem(name, offX, offY) {
+      foundProblems.add(name);
+      const fx = document.getElementById('fx' + name.charAt(0).toUpperCase() + name.slice(1));
+      if (fx) {
+        fx.style.left = `calc(50% + ${offX}px)`;
+        fx.style.top = `calc(50% + ${offY}px)`;
+        fx.classList.add('revealed');
+      }
+      healthIdx -= 25;
+      hiValue.textContent = healthIdx;
+      hiValue.className = 'hi-value' + (healthIdx <= 50 ? ' danger' : healthIdx <= 75 ? ' warning' : '');
+      if (foundProblems.size === 3) {
+        setTimeout(() => goToPage(2), 1500);
+      }
+    }
+  }
+
+  /* ========================================
+     节点3：深潜牙根
+     ======================================== */
+  (function initDeepdive() {
+    const layers = document.querySelectorAll('.dd-layer');
+    const fill = document.getElementById('ddDepthFill');
+    let currentDepth = 0;
+    const maxDepth = 3; // 0-3 四层
+    let lastPinchDist = 0;
+
+    function setDepth(d) {
+      d = Math.max(0, Math.min(3, d));
+      if (d === currentDepth) return;
+      layers[currentDepth].classList.remove('active');
+      layers[d].classList.add('active');
+      currentDepth = d;
+      fill.style.height = (d / 3 * 100) + '%';
+      if (d === 3) {
+        const reveal = layers[3].querySelector('.dd-root-reveal');
+        if (reveal) reveal.style.opacity = '1';
+        setTimeout(() => goToPage(3), 2500);
+      }
+    }
+
+    // 双指捏合
+    document.getElementById('page-deepdive').addEventListener('touchstart', e => {
+      if (e.touches.length === 2) {
+        lastPinchDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+      }
+    }, { passive: true });
+
+    document.getElementById('page-deepdive').addEventListener('touchmove', e => {
+      if (e.touches.length === 2) {
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        if (lastPinchDist > 0) {
+          const delta = lastPinchDist - dist;
+          if (delta > 30) { setDepth(currentDepth + 1); lastPinchDist = dist; }
+        }
+        lastPinchDist = dist;
+      }
+    }, { passive: true });
+
+    // 滚轮
+    document.getElementById('page-deepdive').addEventListener('wheel', e => {
+      if (e.deltaY > 15) setDepth(currentDepth + 1);
+    }, { passive: true });
+
+    // 双击
+    document.getElementById('page-deepdive').addEventListener('dblclick', () => {
+      setDepth(currentDepth + 1);
+    });
+  })();
+
+  /* ========================================
+     节点4：病因剧场
+     ======================================== */
+  function initCauses() {
+    const acts = document.querySelectorAll('.cause-act');
+    const dots = document.querySelectorAll('.cause-dot');
+    let currentAct = 0;
+    let autoTimer = null;
+    let isPaused = false;
+
+    function showAct(idx) {
+      acts.forEach(a => a.classList.remove('active'));
+      dots.forEach(d => d.classList.remove('active'));
+      acts[idx].classList.add('active');
+      dots[idx].classList.add('active');
+      currentAct = idx;
+    }
+
+    dots.forEach(d => {
+      d.addEventListener('click', () => {
+        clearInterval(autoTimer);
+        showAct(parseInt(d.dataset.act) - 1);
+        startAuto();
+      });
+    });
+
+    // 按住暂停
+    const stage = document.getElementById('causesStage');
+    stage.addEventListener('pointerdown', () => { isPaused = true; });
+    stage.addEventListener('pointerup', () => { isPaused = false; });
+
+    function startAuto() {
+      clearInterval(autoTimer);
+      autoTimer = setInterval(() => {
+        if (isPaused) return;
+        const next = (currentAct + 1) % 4;
+        showAct(next);
+        if (next === 0) {
+          clearInterval(autoTimer);
+          setTimeout(() => goToPage(4), 2000);
+        }
+      }, 3500);
+    }
+    startAuto();
+  }
+
+  /* ========================================
+     节点5：根源解码链
+     ======================================== */
+  function initChain() {
+    const nodes = document.querySelectorAll('.chain-node');
+    const lines = document.querySelectorAll('.chain-line');
+    const conclusion = document.querySelector('.chain-conclusion');
+    let currentStep = 0;
+
+    function lightStep(step) {
+      if (step >= nodes.length) {
+        conclusion.classList.add('show');
+        setTimeout(() => goToPage(5), 2000);
+        return;
+      }
+      nodes[step].classList.add('lit');
+      if (step > 0) lines[step - 1].classList.add('lit');
+      currentStep = step;
+    }
+
+    // 自动播放
+    let step = 0;
+    const chainTimer = setInterval(() => {
+      lightStep(step);
+      step++;
+      if (step > nodes.length) clearInterval(chainTimer);
+    }, 1200);
+
+    // 反向拖动（简单实现：点击已亮节点取消后面的）
+    nodes.forEach((n, i) => {
+      n.addEventListener('click', () => {
+        if (!n.classList.contains('lit')) return;
+        for (let j = i + 1; j < nodes.length; j++) {
+          nodes[j].classList.remove('lit');
+        }
+        for (let j = i; j < lines.length; j++) {
+          lines[j].classList.remove('lit');
+        }
+        conclusion.classList.remove('show');
+        currentStep = i;
+        // 重新自动播放
+        clearInterval(chainTimer);
+        let s = i + 1;
+        const reTimer = setInterval(() => {
+          lightStep(s);
+          s++;
+          if (s > nodes.length) clearInterval(reTimer);
+        }, 1200);
+      });
+    });
+  }
+
+  /* ========================================
+     节点6：产品降临
+     ======================================== */
+  (function initDescent() {
+    const product = document.getElementById('descentProduct');
+    const paste = document.getElementById('descentPaste');
+    const cracks = document.getElementById('descentCracks');
+    let descended = false;
+
+    // 当进入此页时触发降临
+    const observer = new MutationObserver(() => {
+      if (document.getElementById('page-descent').classList.contains('active') && !descended) {
+        descended = true;
+        setTimeout(() => {
+          product.classList.add('descended');
+          setTimeout(() => paste.classList.add('flowing'), 2000);
+          setTimeout(() => cracks.classList.add('healing'), 3000);
+        }, 500);
+      }
+    });
+    observer.observe(document.getElementById('page-descent'), { attributes: true, attributeFilter: ['class'] });
+
+    // 手指滑动加速
+    let slideProgress = 0;
+    document.getElementById('page-descent').addEventListener('touchmove', e => {
+      const touch = e.touches[0];
+      if (touch.clientY < window.innerHeight * 0.5) {
+        slideProgress = Math.min(1, slideProgress + 0.05);
+        if (slideProgress >= 1) cracks.classList.add('healing');
+      }
+    }, { passive: true });
+  })();
+
+  /* ========================================
+     节点7：修复可视化
+     ======================================== */
+  (function initRepair() {
+    const layers = document.querySelectorAll('.repair-layer');
+    const glow = document.getElementById('repairGlow');
+    const complete = document.getElementById('repairComplete');
+    let currentLayer = 0;
+    let repairDone = false;
+
+    function repairLayer(idx) {
+      if (idx >= layers.length) return;
+      layers[idx].classList.add('active');
+      const bar = document.getElementById('rlBar' + (idx + 1));
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += 2;
+        if (bar) bar.style.width = progress + '%';
+        if (progress >= 100) {
+          clearInterval(interval);
+          layers[idx].classList.add('repaired');
+          currentLayer = idx + 1;
+          if (currentLayer < layers.length) {
+            setTimeout(() => repairLayer(currentLayer), 600);
+          } else {
+            // 全部修复完成
+            glow.classList.add('complete');
+            complete.classList.add('show');
+            repairDone = true;
+            setTimeout(() => goToPage(7), 2500);
+          }
+        }
+      }, 40);
+    }
+
+    // 双指张开加速修复
+    let lastSpreadDist = 0;
+    document.getElementById('page-repair').addEventListener('touchstart', e => {
+      if (e.touches.length === 2) {
+        lastSpreadDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+      }
+    }, { passive: true });
+
+    document.getElementById('page-repair').addEventListener('touchmove', e => {
+      if (e.touches.length === 2) {
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        if (dist - lastSpreadDist > 20 && !repairDone) {
+          // 加速：直接完成当前层
+          const bar = document.getElementById('rlBar' + (currentLayer + 1));
+          if (bar) bar.style.width = '100%';
+        }
+        lastSpreadDist = dist;
+      }
+    }, { passive: true });
+
+    // 进入修复页时启动
+    const observer = new MutationObserver(() => {
+      if (document.getElementById('page-repair').classList.contains('active') && !repairDone) {
+        setTimeout(() => repairLayer(0), 800);
+      }
+    });
+    observer.observe(document.getElementById('page-repair'), { attributes: true, attributeFilter: ['class'] });
+  })();
+
+  /* ========================================
+     节点8：3D数据立体墙
+     ======================================== */
+  function animateDataCards() {
+    const cards = document.querySelectorAll('.data-card-v3');
+    cards.forEach(card => {
+      const target = parseInt(card.dataset.target);
+      const digit = card.querySelector('.dc3-digit');
+      let current = 0;
+      const duration = 2000;
+      const start = Date.now();
+      const tick = () => {
+        const elapsed = Date.now() - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        current = Math.round(eased * target);
+        digit.textContent = current;
+        if (progress < 1) requestAnimationFrame(tick);
+      };
+      setTimeout(tick, 300);
+
+      // 翻转
+      card.addEventListener('click', () => {
+        card.classList.toggle('flipped');
+      });
+    });
+  }
+
+  /* ========================================
+     节点9：牙菌斑防御战
+     ======================================== */
+  (function initBattle() {
+    const grid = document.getElementById('battleGrid');
+    const scoreEl = document.getElementById('battleScore');
+    const timerEl = document.getElementById('battleTimer');
+    const startBtn = document.getElementById('battleStartBtn');
+    const resultEl = document.getElementById('battleResult');
+    const waveStatus = document.getElementById('waveStatus');
+    const waveCooldownEl = document.getElementById('waveCooldown');
+    const cdTimeEl = document.getElementById('cdTime');
+
+    let score = 0, timeLeft = 25, gameActive = false, timer = null;
+    let waveCooldown = false, waveCpTimer = null;
+
+    // 3种菌斑SVG（不规则有机形状）
+    const plaqueSVGs = [
+      `<svg viewBox="0 0 40 40"><path d="M12,8 Q18,4 24,8 Q30,6 32,14 Q36,20 30,26 Q28,34 20,32 Q12,36 8,28 Q4,20 8,14 Z" fill="#C4A000" opacity="0.8"/></svg>`,
+      `<svg viewBox="0 0 40 40"><path d="M10,10 Q16,4 22,10 Q30,8 32,16 Q36,24 28,28 Q22,34 14,30 Q6,26 8,18 Z" fill="#8B6914" opacity="0.8"/></svg>`,
+      `<svg viewBox="0 0 40 40"><path d="M14,6 Q22,2 28,10 Q34,16 30,24 Q28,34 18,32 Q8,30 6,20 Q4,12 10,8 Z" fill="#D4A017" opacity="0.8"/></svg>`
+    ];
+
+    // 牙齿SVG
+    const toothSVG = `<svg viewBox="0 0 40 50"><path d="M20,4 C14,4 8,10 7,18 C6,26 9,32 11,38 C13,42 16,46 20,46 C24,46 27,42 29,38 C31,32 34,26 33,18 C32,10 26,4 20,4 Z" fill="#FFF" stroke="#E0E0E0" stroke-width="0.5"/></svg>`;
+
+    // 构建3x3网格
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'battle-cell';
+      cell.innerHTML = `<div class="cell-tooth">${toothSVG}</div><div class="plaque-shape"></div>`;
+      cell.addEventListener('click', () => onCellClick(cell));
+      cell.addEventListener('pointerdown', () => onCellHold(cell));
+      grid.appendChild(cell);
+    }
+
+    function spawnPlaque() {
+      if (!gameActive) return;
+      const empty = [...grid.children].filter(c => !c.classList.contains('has-plaque'));
+      if (empty.length === 0) return;
+      const cell = empty[Math.floor(Math.random() * empty.length)];
+      const plaque = cell.querySelector('.plaque-shape');
+      plaque.innerHTML = plaqueSVGs[Math.floor(Math.random() * plaqueSVGs.length)];
+      cell.classList.add('has-plaque');
+    }
+
+    function onCellClick(cell) {
+      if (!gameActive || !cell.classList.contains('has-plaque')) return;
+      cell.classList.remove('has-plaque');
+      cell.classList.add('repairing');
+      setTimeout(() => cell.classList.remove('repairing'), 400);
+      score++;
+      scoreEl.textContent = score;
+    }
+
+    let holdTimer = null;
+    function onCellHold(cell) {
+      if (!gameActive || waveCooldown) return;
+      holdTimer = setTimeout(() => {
+        // 释放修复波：消灭所有菌斑
+        if (!gameActive) return;
+        [...grid.children].forEach(c => {
+          if (c.classList.contains('has-plaque')) {
+            c.classList.remove('has-plaque');
+            c.classList.add('repairing');
+            setTimeout(() => c.classList.remove('repairing'), 400);
+            score++;
+          }
+        });
+        scoreEl.textContent = score;
+        waveCooldown = true;
+        waveStatus.textContent = '修复波已释放';
+        let cd = 8;
+        waveCooldownEl.style.display = 'block';
+        cdTimeEl.textContent = cd;
+        waveCpTimer = setInterval(() => {
+          cd--;
+          cdTimeEl.textContent = cd;
+          if (cd <= 0) {
+            clearInterval(waveCpTimer);
+            waveCooldown = false;
+            waveStatus.textContent = '';
+            waveCooldownEl.style.display = 'none';
+          }
+        }, 1000);
+      }, 800);
+    }
+
+    document.addEventListener('pointerup', () => {
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    });
+
+    startBtn.addEventListener('click', startGame);
+
+    function startGame() {
+      score = 0; timeLeft = 25; gameActive = true;
+      scoreEl.textContent = '0';
+      timerEl.textContent = '25';
+      startBtn.style.display = 'none';
+      resultEl.style.display = 'none';
+      [...grid.children].forEach(c => c.classList.remove('has-plaque','repairing'));
+
+      timer = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = timeLeft;
+        if (timeLeft <= 0) endGame();
+      }, 1000);
+
+      // 菌斑生成
+      const spawnTimer = setInterval(() => {
+        if (!gameActive) { clearInterval(spawnTimer); return; }
+        spawnPlaque();
+        if (Math.random() > 0.5) spawnPlaque();
+      }, 1200);
+    }
+
+    function endGame() {
+      gameActive = false;
+      clearInterval(timer);
+      resultEl.style.display = 'flex';
+      resultEl.querySelector('.br-score').textContent = '修复 ' + score + ' 处';
+      const evalText = score >= 10 ? '口腔卫士！' : score >= 6 ? '不错的防御！' : '还需努力！';
+      resultEl.querySelector('.br-eval').textContent = evalText;
+    }
+
+    resultEl.querySelector('.br-retry').addEventListener('click', () => {
+      resultEl.style.display = 'none';
+      startBtn.style.display = 'inline-block';
+    });
+  })();
+
+  /* ========================================
+     节点10：刷牙实验室
+     ======================================== */
+  (function initBrush() {
+    const area = document.getElementById('brushArea');
+    const canvas = document.getElementById('brushFoamCanvas');
+    const progFill = document.getElementById('brushProgFill');
+    const percentEl = document.getElementById('brushPercent');
+    const toothPath = document.getElementById('bigToothPath');
+    const gumPath = document.getElementById('bigGumPath');
     const ctx = canvas.getContext('2d');
-    let leaves = [];
-    let sparkles = [];
+    let cleanPercent = 0;
+    let foams = [];
+
+    function resizeCanvas() {
+      canvas.width = area.offsetWidth;
+      canvas.height = area.offsetHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // 泡沫粒子
+    class Foam {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.r = Math.random() * 8 + 4;
+        this.life = 1;
+        this.decay = 0.01 + Math.random() * 0.02;
+        this.vx = (Math.random() - 0.5) * 2;
+        this.vy = (Math.random() - 0.5) * 2;
+      }
+      update() {
+        this.life -= this.decay;
+        this.x += this.vx;
+        this.y += this.vy;
+        this.r *= 0.995;
+      }
+      draw(c) {
+        c.beginPath();
+        c.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        c.fillStyle = `rgba(255,255,255,${this.life * 0.6})`;
+        c.fill();
+      }
+    }
+
+    function animFoam() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      foams = foams.filter(f => f.life > 0);
+      foams.forEach(f => { f.update(); f.draw(ctx); });
+      requestAnimationFrame(animFoam);
+    }
+    animFoam();
+
+    function onBrushMove(x, y) {
+      const rect = area.getBoundingClientRect();
+      const cx = x - rect.left;
+      const cy = y - rect.top;
+      // 生成泡沫
+      for (let i = 0; i < 3; i++) {
+        foams.push(new Foam(cx + (Math.random()-0.5)*20, cy + (Math.random()-0.5)*20));
+      }
+      // 增加清洁度
+      cleanPercent = Math.min(100, cleanPercent + 0.5);
+      progFill.style.width = cleanPercent + '%';
+      percentEl.textContent = Math.round(cleanPercent) + '%';
+
+      // 牙齿颜色变化
+      const yellow = Math.max(0, 1 - cleanPercent / 100);
+      const g = Math.round(245 - yellow * 30);
+      const b = Math.round(225 - yellow * 90);
+      toothPath.setAttribute('fill', `rgb(255,${g},${b})`);
+
+      // 牙龈颜色变化
+      const redFade = Math.max(0.3, 1 - cleanPercent / 150);
+      gumPath.setAttribute('fill', `rgba(${Math.round(232*redFade)},${Math.round(160 + (100-cleanPercent)*0.3)},${Math.round(160 + (100-cleanPercent)*0.5)},0.6)`);
+
+      if (cleanPercent >= 80) {
+        toothPath.style.filter = 'drop-shadow(0 0 8px rgba(45,184,123,.4))';
+      }
+    }
+
+    area.addEventListener('touchmove', e => {
+      e.preventDefault();
+      onBrushMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+    area.addEventListener('mousemove', e => {
+      if (e.buttons) onBrushMove(e.clientX, e.clientY);
+    });
+  })();
+
+  /* ========================================
+     节点11：平行世界
+     ======================================== */
+  (function initParallel() {
+    const container = document.querySelector('.parallel-container');
+    const divider = document.getElementById('parallelDivider');
+    let dragging = false;
+
+    function setSplit(percent) {
+      percent = Math.max(20, Math.min(80, percent));
+      divider.style.left = percent + '%';
+      container.querySelector('.parallel-left').style.width = percent + '%';
+      container.querySelector('.parallel-right').style.width = (100 - percent) + '%';
+    }
+
+    divider.addEventListener('pointerdown', e => {
+      dragging = true;
+      divider.setPointerCapture(e.pointerId);
+    });
+    divider.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const rect = container.getBoundingClientRect();
+      setSplit((e.clientX - rect.left) / rect.width * 100);
+    });
+    divider.addEventListener('pointerup', () => { dragging = false; });
+  })();
+
+  /* ========================================
+     节点12：笑容涟漪
+     ======================================== */
+  (function initSmile() {
+    const canvas = document.getElementById('smileCanvas');
+    const arc = document.getElementById('smileArc');
+    const brand = document.getElementById('smileBrand');
+    const smilePage = document.getElementById('page-smile');
+    let ripples = [];
+    let clickCount = 0;
+    let brandShown = false;
+
     function resizeCanvas() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
@@ -105,879 +735,113 @@
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    // Leaves with gradient colors
-    for (let i = 0; i < 14; i++) {
-      leaves.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height - canvas.height,
-        size: 6 + Math.random() * 14,
-        speed: 0.3 + Math.random() * 1.2,
-        sway: Math.random() * 2 - 1,
-        rotation: Math.random() * 360,
-        opacity: 0.12 + Math.random() * 0.2,
-        hue: Math.random() > 0.5 ? '#2DB87B' : '#4ECDC4',
-        rotSpeed: 0.5 + Math.random() * 1.5,
-        swayPhase: Math.random() * Math.PI * 2
-      });
+    class Ripple {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.r = 0;
+        this.maxR = 120;
+        this.life = 1;
+      }
+      update() {
+        this.r += 2;
+        this.life = 1 - this.r / this.maxR;
+      }
+      draw(c) {
+        c.beginPath();
+        c.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        c.strokeStyle = `rgba(45,184,123,${this.life * 0.5})`;
+        c.lineWidth = 2;
+        c.stroke();
+      }
     }
 
-    // Sparkles
-    for (let i = 0; i < 20; i++) {
-      sparkles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        size: 1 + Math.random() * 2.5,
-        opacity: 0,
-        maxOpacity: 0.3 + Math.random() * 0.5,
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.02 + Math.random() * 0.03
-      });
-    }
-
-    let frameCount = 0;
-    function drawLeaves() {
+    function animRipples() {
+      const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      frameCount++;
-
-      // Draw sparkles
-      sparkles.forEach(s => {
-        s.phase += s.speed;
-        s.opacity = s.maxOpacity * Math.abs(Math.sin(s.phase));
-        ctx.save();
-        ctx.globalAlpha = s.opacity;
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      });
-
-      // Draw leaves
-      leaves.forEach(leaf => {
-        ctx.save();
-        ctx.translate(leaf.x, leaf.y);
-        ctx.rotate(leaf.rotation * Math.PI / 180);
-        ctx.globalAlpha = leaf.opacity;
-
-        // Leaf shape with gradient
-        const grad = ctx.createLinearGradient(-leaf.size * 0.4, -leaf.size, leaf.size * 0.4, leaf.size);
-        grad.addColorStop(0, leaf.hue);
-        grad.addColorStop(1, leaf.hue === '#2DB87B' ? '#1A9B63' : '#3BB5AC');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, leaf.size * 0.35, leaf.size, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Leaf vein
-        ctx.strokeStyle = 'rgba(255,255,255,0.3)';
-        ctx.lineWidth = 0.5;
-        ctx.beginPath();
-        ctx.moveTo(0, -leaf.size * 0.8);
-        ctx.lineTo(0, leaf.size * 0.8);
-        ctx.stroke();
-        ctx.restore();
-
-        leaf.y += leaf.speed;
-        leaf.swayPhase += 0.02;
-        leaf.x += Math.sin(leaf.swayPhase) * 0.8;
-        leaf.rotation += leaf.rotSpeed;
-        if (leaf.y > canvas.height + 20) {
-          leaf.y = -20;
-          leaf.x = Math.random() * canvas.width;
-        }
-      });
-      requestAnimationFrame(drawLeaves);
+      ripples = ripples.filter(r => r.life > 0);
+      ripples.forEach(r => { r.update(); r.draw(ctx); });
+      requestAnimationFrame(animRipples);
     }
-    drawLeaves();
-  }
+    animRipples();
 
-  // ===== Screen 2: Oral Checkup =====
-  let healthScore = 100;
-  let checkedZones = new Set();
-  const breathMistContainer = document.getElementById('breathMistContainer');
-  const breathProblem = document.getElementById('breathProblem');
-  const blowStartBtn = document.getElementById('blowStartBtn');
-  const mistOverlay = document.getElementById('mistOverlay');
-  const blowHintText = document.getElementById('blowHintText');
-  let blowAudioCtx = null;
-  let blowAnalyser = null;
-  let blowStream = null;
-  let mistOpacity = 1;
-
-  document.querySelectorAll('.checkup-zone').forEach(zone => {
-    const zoneName = zone.dataset.zone;
-
-    if (zoneName === 'breath') {
-      // Special handling for breath zone: show mist + blow interaction
-      zone.addEventListener('click', () => {
-        if (checkedZones.has('breath')) return;
-        // Show mist container instead of immediately revealing problem
-        if (breathMistContainer) {
-          breathMistContainer.classList.remove('hidden');
-        }
-        // Mark as partially checked (problem not yet revealed)
-        zone.classList.add('checked');
-        healthScore -= 5;
-        const scoreEl = document.getElementById('healthScore');
-        if (scoreEl) scoreEl.textContent = Math.max(0, healthScore);
-      });
-    } else {
-      // Normal zone click
-      zone.addEventListener('click', () => {
-        if (checkedZones.has(zoneName)) return;
-        checkedZones.add(zoneName);
-
-        zone.classList.add('checked');
-        const problem = zone.querySelector('.zone-problem');
-        if (problem) problem.classList.remove('hidden');
-
-        healthScore -= 15;
-        const scoreEl = document.getElementById('healthScore');
-        if (scoreEl) {
-          scoreEl.textContent = Math.max(0, healthScore);
-          if (healthScore <= 55) scoreEl.style.color = 'var(--orange)';
-        }
-      });
-    }
-  });
-
-  // Blow to dispel mist
-  if (blowStartBtn) {
-    blowStartBtn.addEventListener('click', async () => {
-      try {
-        blowStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        blowAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const source = blowAudioCtx.createMediaStreamSource(blowStream);
-        blowAnalyser = blowAudioCtx.createAnalyser();
-        blowAnalyser.fftSize = 256;
-        source.connect(blowAnalyser);
-
-        blowStartBtn.textContent = '吹气中...';
-        blowStartBtn.style.pointerEvents = 'none';
-        blowStartBtn.style.opacity = '0.7';
-        if (blowHintText) blowHintText.textContent = '持续吹气...';
-
-        detectBlow();
-      } catch(err) {
-        // Mic not available, fallback: tap to clear
-        if (blowHintText) blowHintText.textContent = '点击按钮清除雾气';
-        blowStartBtn.textContent = '点击清除';
-        blowStartBtn.addEventListener('click', () => {
-          clearMist();
-        }, { once: true });
+    smilePage.addEventListener('click', e => {
+      if (currentPage !== 11) return;
+      const rect = smilePage.getBoundingClientRect();
+      ripples.push(new Ripple(e.clientX - rect.left, e.clientY - rect.top));
+      clickCount++;
+      // 逐渐点亮笑容弧线
+      const brightness = Math.min(1, clickCount / 8);
+      arc.style.stroke = `rgba(255,215,0,${0.15 + brightness * 0.85})`;
+      arc.style.strokeWidth = (4 + brightness * 3) + 'px';
+      if (brightness >= 0.5) arc.classList.add('lit');
+      // 完全点亮后展示品牌
+      if (clickCount >= 10 && !brandShown) {
+        brandShown = true;
+        brand.style.opacity = '1';
+        arc.style.stroke = 'rgba(255,215,0,1)';
+        arc.style.filter = 'drop-shadow(0 0 15px rgba(255,215,0,.6))';
       }
     });
-  }
+  })();
 
-  function detectBlow() {
-    if (!blowAnalyser) return;
-    const data = new Uint8Array(blowAnalyser.frequencyBinCount);
+  /* ========================================
+     全局氛围粒子
+     ======================================== */
+  (function initAmbient() {
+    const canvas = document.getElementById('ambientCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
 
-    function check() {
-      blowAnalyser.getByteFrequencyData(data);
-      let sum = 0;
-      for (let i = 0; i < data.length; i++) sum += data[i];
-      const avg = sum / data.length;
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
 
-      // Detect blowing (higher volume)
-      if (avg > 25) {
-        mistOpacity -= 0.015;
-        if (mistOpacity < 0) mistOpacity = 0;
-        if (mistOverlay) mistOverlay.style.opacity = mistOpacity.toString();
+    class Particle {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height + 10;
+        this.r = Math.random() * 2 + 1;
+        this.speed = Math.random() * 0.5 + 0.2;
+        this.opacity = Math.random() * 0.3 + 0.1;
+        this.drift = (Math.random() - 0.5) * 0.5;
       }
-
-      if (mistOpacity > 0) {
-        requestAnimationFrame(check);
-      } else {
-        clearMist();
+      update() {
+        this.y -= this.speed;
+        this.x += Math.sin(this.y * 0.01) * this.drift;
+        if (this.y < -10) this.reset();
       }
-    }
-    check();
-  }
-
-  function clearMist() {
-    if (mistOverlay) mistOverlay.style.opacity = '0';
-    mistOpacity = 0;
-    if (breathProblem) breathProblem.classList.remove('hidden');
-    checkedZones.add('breath');
-    if (blowStartBtn) {
-      blowStartBtn.textContent = '✓ 已检测';
-      blowStartBtn.style.opacity = '0.5';
-      blowStartBtn.style.pointerEvents = 'none';
-    }
-    if (blowHintText) blowHintText.textContent = '雾气已散去';
-    // Update health score for full reveal
-    healthScore -= 10;
-    const scoreEl = document.getElementById('healthScore');
-    if (scoreEl) {
-      scoreEl.textContent = Math.max(0, healthScore);
-      if (healthScore <= 55) scoreEl.style.color = 'var(--orange)';
-    }
-    // Clean up audio
-    if (blowStream) {
-      blowStream.getTracks().forEach(t => t.stop());
-    }
-    if (blowAudioCtx) {
-      blowAudioCtx.close().catch(() => {});
-    }
-  }
-
-  // ===== Screen 3: Root Exploration (Pinch to Zoom) =====
-  const rootZoomArea = document.getElementById('rootZoomArea');
-  const rootDepthFill = document.getElementById('rootDepthFill');
-  const rootDepthLabel = document.getElementById('rootDepthLabel');
-  const rootLayers = document.querySelectorAll('.root-layer');
-  const rootResultNew = document.getElementById('rootResultNew');
-  const rootZoomHint = document.getElementById('rootZoomHint');
-  let rootPinchStartDist = 0;
-  let rootZoomLevel = 1; // 1 = surface, 4 = deepest
-  let rootPinchActive = false;
-
-  function getPinchDistance(touches) {
-    const dx = touches[0].clientX - touches[1].clientX;
-    const dy = touches[0].clientY - touches[1].clientY;
-    return Math.sqrt(dx * dx + dy * dy);
-  }
-
-  function updateRootZoom() {
-    const depth = Math.min(100, ((rootZoomLevel - 1) / 3) * 100);
-    if (rootDepthFill) rootDepthFill.style.width = depth + '%';
-
-    // Activate layer labels
-    const activeLayer = Math.min(4, Math.floor(depth / 25) + 1);
-    rootLayers.forEach((l, i) => l.classList.toggle('active', i < activeLayer));
-
-    // Update depth label text
-    const depthLabels = ['表层', '微血管', '神经根', '牙槽骨'];
-    if (rootDepthLabel) {
-      const idx = Math.min(3, Math.floor(depth / 25));
-      rootDepthLabel.textContent = depthLabels[idx];
-    }
-
-    // Reveal visual layers
-    const visualLayers = document.querySelectorAll('.root-visual-layer');
-    visualLayers.forEach((layer, i) => {
-      const threshold = (i) * 25; // layer 0 always shown, layer 1 at 25%, etc.
-      if (depth >= threshold) {
-        layer.classList.add('revealed');
-      }
-    });
-
-    // Hide hint after first interaction
-    if (depth > 5 && rootZoomHint) rootZoomHint.style.opacity = '0';
-
-    // Show result when fully zoomed
-    if (depth >= 95 && rootResultNew) {
-      rootResultNew.classList.remove('hidden');
-    }
-  }
-
-  if (rootZoomArea) {
-    // Touch pinch
-    rootZoomArea.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 2) {
-        e.preventDefault();
-        rootPinchStartDist = getPinchDistance(e.touches);
-        rootPinchActive = true;
-      }
-    }, { passive: false });
-
-    rootZoomArea.addEventListener('touchmove', (e) => {
-      if (e.touches.length === 2 && rootPinchActive) {
-        e.preventDefault();
-        const currentDist = getPinchDistance(e.touches);
-        const scale = currentDist / rootPinchStartDist;
-        const newLevel = Math.max(1, Math.min(4, rootZoomLevel * (scale < 1 ? 1 - (1 - scale) * 0.5 : 1 + (scale - 1) * 0.3)));
-        rootZoomLevel = newLevel;
-        rootPinchStartDist = currentDist;
-        updateRootZoom();
-      }
-    }, { passive: false });
-
-    rootZoomArea.addEventListener('touchend', () => {
-      rootPinchActive = false;
-    });
-
-    // Mouse wheel fallback for desktop
-    rootZoomArea.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      rootZoomLevel += e.deltaY < 0 ? 0.2 : -0.2;
-      rootZoomLevel = Math.max(1, Math.min(4, rootZoomLevel));
-      updateRootZoom();
-    }, { passive: false });
-
-    // Double-tap to quickly zoom in (mobile)
-    let lastTap = 0;
-    rootZoomArea.addEventListener('touchend', (e) => {
-      const now = Date.now();
-      if (now - lastTap < 300 && e.changedTouches.length === 1) {
-        rootZoomLevel = Math.min(4, rootZoomLevel + 1);
-        updateRootZoom();
-      }
-      lastTap = now;
-    });
-  }
-
-  // ===== Screen 5: Plaque Battle =====
-  const battleGrid = document.getElementById('battleGrid');
-  const battleScoreEl = document.getElementById('battleScore');
-  const battleLivesEl = document.getElementById('battleLives');
-  const battleTimerEl = document.getElementById('battleTimer');
-  const battleStartBtn = document.getElementById('battleStartBtn');
-  const battleResult = document.getElementById('battleResult');
-  const battleRetryBtn = document.getElementById('battleRetryBtn');
-
-  let battleActive = false;
-  let battleScore = 0;
-  let battleLives = 5;
-  let battleTimeLeft = 25;
-  let battleInterval = null;
-  let battleSpawnInterval = null;
-  const plaqueTypes = [
-    { emoji: '🦠', hits: 1, score: 1, name: '小菌斑' },
-    { emoji: '👾', hits: 2, score: 3, name: '大菌斑' },
-    { emoji: '👑', hits: 1, score: 5, name: '金色菌斑' },
-  ];
-  let cellStates = new Array(9).fill(null);
-
-  function resetBattle() {
-    battleActive = false;
-    battleScore = 0;
-    battleLives = 5;
-    battleTimeLeft = 25;
-    cellStates = new Array(9).fill(null);
-    if (battleScoreEl) battleScoreEl.textContent = '0';
-    if (battleLivesEl) battleLivesEl.textContent = '5';
-    if (battleTimerEl) battleTimerEl.textContent = '25s';
-    if (battleResult) battleResult.classList.add('hidden');
-    if (battleStartBtn) { battleStartBtn.classList.remove('hidden'); battleStartBtn.style.display = ''; }
-    document.querySelectorAll('.battle-cell').forEach(cell => { cell.textContent = '🦷'; cell.style.background = ''; });
-  }
-
-  function startBattle() {
-    battleActive = true;
-    battleScore = 0;
-    battleLives = 5;
-    battleTimeLeft = 25;
-    cellStates = new Array(9).fill(null);
-    if (battleScoreEl) battleScoreEl.textContent = '0';
-    if (battleLivesEl) battleLivesEl.textContent = '5';
-    if (battleResult) battleResult.classList.add('hidden');
-    if (battleStartBtn) { battleStartBtn.classList.add('hidden'); battleStartBtn.style.display = 'none'; }
-    document.querySelectorAll('.battle-cell').forEach(cell => { cell.textContent = '🦷'; cell.style.background = ''; });
-
-    battleInterval = setInterval(() => {
-      battleTimeLeft--;
-      if (battleTimerEl) battleTimerEl.textContent = battleTimeLeft + 's';
-      if (battleTimeLeft <= 0) endBattle();
-    }, 1000);
-
-    // Spawn plaque
-    const spawnRate = () => Math.max(600, 1500 - battleScore * 30);
-    function spawnLoop() {
-      if (!battleActive) return;
-      spawnPlaque();
-      battleSpawnInterval = setTimeout(spawnLoop, spawnRate());
-    }
-    spawnLoop();
-  }
-
-  function spawnPlaque() {
-    const emptyCells = [];
-    for (let i = 0; i < 9; i++) {
-      if (!cellStates[i]) emptyCells.push(i);
-    }
-    if (emptyCells.length === 0) return;
-    const idx = emptyCells[Math.floor(Math.random() * emptyCells.length)];
-    const type = plaqueTypes[Math.random() < 0.15 ? 2 : (Math.random() < 0.4 ? 1 : 0)];
-    cellStates[idx] = { type, hitsLeft: type.hits, timer: null };
-
-    const cell = document.querySelector(`.battle-cell[data-cell="${idx}"]`);
-    if (cell) {
-      cell.textContent = type.emoji;
-      cell.style.background = 'rgba(255,200,200,0.3)';
-    }
-
-    // Auto expire
-    const expireTime = type.name === '金色菌斑' ? 1500 : 3000;
-    cellStates[idx].timer = setTimeout(() => {
-      if (cellStates[idx] && cellStates[idx].type === type) {
-        cellStates[idx] = null;
-        if (cell) { cell.textContent = '🦷'; cell.style.background = ''; }
-        if (battleActive) {
-          battleLives--;
-          if (battleLivesEl) battleLivesEl.textContent = battleLives;
-          if (battleLives <= 0) endBattle();
-        }
-      }
-    }, expireTime);
-  }
-
-  function endBattle() {
-    battleActive = false;
-    if (battleInterval) clearInterval(battleInterval);
-    if (battleSpawnInterval) clearTimeout(battleSpawnInterval);
-    // Clear all cell timers
-    cellStates.forEach((state, i) => {
-      if (state && state.timer) clearTimeout(state.timer);
-    });
-    cellStates = new Array(9).fill(null);
-    document.querySelectorAll('.battle-cell').forEach(cell => { cell.textContent = '🦷'; cell.style.background = ''; });
-
-    if (battleResult) battleResult.classList.remove('hidden');
-    const resultTitle = document.getElementById('battleResultTitle');
-    const resultScore = document.getElementById('battleResultScore');
-    if (resultScore) resultScore.textContent = `消灭 ${battleScore} 个牙菌斑`;
-    if (resultTitle) {
-      if (battleScore >= 15) resultTitle.textContent = '🏆 口腔守护神!';
-      else if (battleScore >= 8) resultTitle.textContent = '🥈 口腔卫士!';
-      else resultTitle.textContent = '🥉 继续加油!';
-    }
-  }
-
-  // Battle cell click
-  document.querySelectorAll('.battle-cell').forEach(cell => {
-    cell.addEventListener('click', () => {
-      if (!battleActive) return;
-      const idx = parseInt(cell.dataset.cell);
-      const state = cellStates[idx];
-      if (!state) return;
-
-      state.hitsLeft--;
-      if (state.hitsLeft <= 0) {
-        battleScore += state.type.score;
-        if (battleScoreEl) battleScoreEl.textContent = battleScore;
-        if (state.timer) clearTimeout(state.timer);
-        cellStates[idx] = null;
-        cell.textContent = '🦷';
-        cell.style.background = '';
-        // Brief green flash
-        cell.style.background = 'rgba(45,184,123,0.2)';
-        setTimeout(() => { cell.style.background = ''; }, 300);
-      }
-    });
-  });
-
-  if (battleStartBtn) battleStartBtn.addEventListener('click', startBattle);
-  if (battleRetryBtn) battleRetryBtn.addEventListener('click', () => { resetBattle(); startBattle(); });
-
-  // ===== Screen 6: GUM4X Tech =====
-  const techDetails = {
-    repair: {
-      title: '修护牙龈微损伤',
-      desc: '重建牙龈保护屏障，从根源修复牙龈微损伤',
-      num: '86%'
-    },
-    strengthen: {
-      title: '强固牙根附着',
-      desc: '提升牙齿稳固度，强固牙根与牙龈连接',
-      num: '92%'
-    },
-    antibac: {
-      title: '深层抑菌',
-      desc: '减少99.7%口腔有害菌，抑制厌氧菌深层滋生',
-      num: '99.7%'
-    },
-    soothe: {
-      title: '清火舒缓',
-      desc: '金银花+薄荷草本配方，清火降燥舒缓牙龈',
-      num: '94%'
-    }
-  };
-
-  document.querySelectorAll('.tech-item').forEach(item => {
-    item.addEventListener('click', () => {
-      const tech = item.dataset.tech;
-      document.querySelectorAll('.tech-item').forEach(i => i.classList.remove('active'));
-      item.classList.add('active');
-
-      const detail = techDetails[tech];
-      const detailEl = document.getElementById('techDetail');
-      if (detailEl && detail) {
-        detailEl.innerHTML = `
-          <div class="tech-detail-content">
-            <div class="tech-detail-num">${detail.num}</div>
-            <div class="tech-detail-text">${detail.title}</div>
-            <div class="tech-detail-text" style="color:var(--gray);font-size:12px">${detail.desc}</div>
-          </div>
-        `;
-      }
-    });
-  });
-
-  // ===== Screen 7: Ingredient Lab =====
-  let addedIngredients = new Set();
-  const labBowlInner = document.getElementById('labBowlInner');
-  const labBowlHint = document.getElementById('labBowlHint');
-  const labProgressEl = document.getElementById('labProgress');
-  const labBowl = document.getElementById('labBowl');
-  const labResult = document.getElementById('labResult');
-
-  const ingredientInfo = {
-    honeysuckle: { name: '金银花', effect: '清火降燥' },
-    mint: { name: '薄荷', effect: '清新口气' },
-    sanqi: { name: '三七', effect: '修护止血' },
-    strontium: { name: '氯化锶', effect: '抗敏舒缓' }
-  };
-
-  document.querySelectorAll('.lab-ingredient').forEach(ing => {
-    ing.addEventListener('click', () => {
-      const key = ing.dataset.ingredient;
-      if (addedIngredients.has(key)) return;
-      addedIngredients.add(key);
-      ing.classList.add('added');
-
-      const info = ingredientInfo[key];
-      if (labBowlHint) labBowlHint.textContent = '';
-      if (labBowlInner) {
-        const tag = document.createElement('div');
-        tag.style.cssText = 'font-size:12px;color:var(--mint-dark);margin:2px 0;';
-        tag.textContent = `✓ ${info.name} · ${info.effect}`;
-        labBowlInner.appendChild(tag);
-      }
-
-      const count = addedIngredients.size;
-      if (labProgressEl) labProgressEl.textContent = `${count} / 4`;
-      if (labBowl && count >= 3) labBowl.classList.add('filled');
-
-      if (count >= 4 && labResult) {
-        labResult.classList.remove('hidden');
-      }
-    });
-  });
-
-  // ===== Screen 8: Clinical Data Cards (flip + animate) =====
-  let dataCardsAnimated = false;
-  function animateDataCards() {
-    if (dataCardsAnimated) return;
-    dataCardsAnimated = true;
-    const targets = [86, 92, 99.7, 96.8];
-    const nums = document.querySelectorAll('.dcv2-num');
-    const cards = document.querySelectorAll('.data-card-v2');
-    cards.forEach((card, i) => {
-      setTimeout(() => {
-        card.classList.add('animated');
-        let current = 0;
-        const target = targets[i];
-        const isDecimal = target % 1 !== 0;
-        const step = target / 30;
-        const interval = setInterval(() => {
-          current += step;
-          if (current >= target) {
-            current = target;
-            clearInterval(interval);
-          }
-          nums[i].textContent = isDecimal ? current.toFixed(1) + '%' : Math.round(current) + '%';
-        }, 30);
-      }, i * 200);
-    });
-  }
-  document.querySelectorAll('.data-card-v2').forEach(card => {
-    card.addEventListener('click', () => {
-      card.classList.toggle('flipped');
-    });
-  });
-
-  // ===== Screen 9: Brushing =====
-  const brushArea = document.getElementById('brushArea');
-  const brushProgress = document.getElementById('brushProgress');
-  const brushProgressText = document.getElementById('brushProgressText');
-  const brushGum = document.getElementById('brushGum');
-  let brushCleaned = new Set();
-  let brushMoveCount = 0;
-
-  if (brushArea) {
-    function handleBrushMove(clientX, clientY) {
-      const rect = brushArea.getBoundingClientRect();
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
-
-      document.querySelectorAll('.brush-tooth').forEach(tooth => {
-        const tr = tooth.getBoundingClientRect();
-        const tx = tr.left + tr.width / 2 - rect.left;
-        const ty = tr.top + tr.height / 2 - rect.top;
-        const dist = Math.sqrt((x - tx) ** 2 + (y - ty) ** 2);
-        if (dist < 30) {
-          const id = tooth.dataset.tooth;
-          if (!brushCleaned.has(id)) {
-            brushCleaned.add(id);
-            tooth.classList.add('cleaned');
-          }
-          // Add foam
-          addBrushFoam(x, y, rect);
-        }
-      });
-
-      // Update progress
-      const totalTeeth = 6;
-      const cleaned = brushCleaned.size;
-      const pct = Math.round((cleaned / totalTeeth) * 100);
-      if (brushProgress) brushProgress.style.width = pct + '%';
-      if (brushProgressText) brushProgressText.textContent = `清洁度 ${pct}%`;
-
-      // Gum health
-      if (brushGum && cleaned >= 4) {
-        brushGum.classList.add('healthy');
+      draw(c) {
+        const gradient = c.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.r * 3);
+        gradient.addColorStop(0, `rgba(45,184,123,${this.opacity})`);
+        gradient.addColorStop(1, 'rgba(45,184,123,0)');
+        c.beginPath();
+        c.arc(this.x, this.y, this.r * 3, 0, Math.PI * 2);
+        c.fillStyle = gradient;
+        c.fill();
       }
     }
 
-    function addBrushFoam(x, y, rect) {
-      brushMoveCount++;
-      if (brushMoveCount % 3 !== 0) return;
-      const foam = document.createElement('div');
-      foam.style.cssText = `
-        position:absolute; left:${x - 4}px; top:${y - 4}px;
-        width:8px; height:8px; border-radius:50%;
-        background:rgba(255,255,255,0.8);
-        pointer-events:none; z-index:4;
-        animation:brushFoamFade 1s ease forwards;
-      `;
-      brushArea.appendChild(foam);
-      setTimeout(() => foam.remove(), 1000);
+    for (let i = 0; i < 20; i++) {
+      const p = new Particle();
+      p.y = Math.random() * canvas.height; // 初始分散
+      particles.push(p);
     }
 
-    // Add foam animation
-    const style = document.createElement('style');
-    style.textContent = `@keyframes brushFoamFade{0%{opacity:0.8;transform:scale(1)}100%{opacity:0;transform:scale(2)}}`;
-    document.head.appendChild(style);
-
-    brushArea.addEventListener('touchmove', (e) => {
-      e.preventDefault();
-      const touch = e.touches[0];
-      handleBrushMove(touch.clientX, touch.clientY);
-    }, { passive: false });
-
-    brushArea.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      const touch = e.touches[0];
-      handleBrushMove(touch.clientX, touch.clientY);
-    }, { passive: false });
-
-    // Mouse support
-    let mouseDown = false;
-    brushArea.addEventListener('mousedown', (e) => { mouseDown = true; handleBrushMove(e.clientX, e.clientY); });
-    brushArea.addEventListener('mousemove', (e) => { if (mouseDown) handleBrushMove(e.clientX, e.clientY); });
-    brushArea.addEventListener('mouseup', () => { mouseDown = false; });
-    brushArea.addEventListener('mouseleave', () => { mouseDown = false; });
-  }
-
-  // ===== Screen 10: Parallel World Split =====
-  const parallelWorld = document.getElementById('parallelWorld');
-  const parallelDivider = document.getElementById('parallelDivider');
-  const parallelBad = document.getElementById('parallelBad');
-  const parallelGood = document.getElementById('parallelGood');
-
-  if (parallelWorld && parallelDivider) {
-    let isDragging = false;
-    let dividerPos = 50; // percentage
-
-    function updateDividerPos(clientX) {
-      const rect = parallelWorld.getBoundingClientRect();
-      let pos = ((clientX - rect.left) / rect.width) * 100;
-      pos = Math.max(20, Math.min(80, pos));
-      dividerPos = pos;
-
-      parallelBad.style.flex = 'none';
-      parallelGood.style.flex = 'none';
-      parallelBad.style.width = pos + '%';
-      parallelGood.style.width = (100 - pos) + '%';
-      parallelDivider.style.left = pos + '%';
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => { p.update(); p.draw(ctx); });
+      requestAnimationFrame(animate);
     }
+    animate();
+  })();
 
-    // Touch drag
-    parallelDivider.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      isDragging = true;
-    }, { passive: false });
-
-    document.addEventListener('touchmove', (e) => {
-      if (!isDragging) return;
-      updateDividerPos(e.touches[0].clientX);
-    }, { passive: true });
-
-    document.addEventListener('touchend', () => {
-      isDragging = false;
-    });
-
-    // Mouse drag
-    parallelDivider.addEventListener('mousedown', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      isDragging = true;
-    });
-
-    document.addEventListener('mousemove', (e) => {
-      if (!isDragging) return;
-      updateDividerPos(e.clientX);
-    });
-
-    document.addEventListener('mouseup', () => {
-      isDragging = false;
-    });
-  }
-
-  // ===== Screen 11: Product Family =====
-  const familySlider = document.getElementById('familySlider');
-  const familyDots = document.getElementById('familyDots');
-  let currentFamily = 0;
-
-  function showFamilyCard(index) {
-    const cards = familySlider.querySelectorAll('.family-card');
-    const dots = familyDots.querySelectorAll('.family-dot');
-    cards.forEach((c, i) => c.classList.toggle('active', i === index));
-    dots.forEach((d, i) => d.classList.toggle('active', i === index));
-    currentFamily = index;
-  }
-
-  if (familySlider) {
-    let familyStartX = 0;
-    familySlider.addEventListener('touchstart', (e) => {
-      familyStartX = e.touches[0].clientX;
-    });
-    familySlider.addEventListener('touchend', (e) => {
-      const dx = e.changedTouches[0].clientX - familyStartX;
-      if (Math.abs(dx) > 40) {
-        if (dx < 0 && currentFamily < 2) showFamilyCard(currentFamily + 1);
-        if (dx > 0 && currentFamily > 0) showFamilyCard(currentFamily - 1);
-      }
-    });
-  }
-  if (familyDots) {
-    familyDots.querySelectorAll('.family-dot').forEach((dot, i) => {
-      dot.addEventListener('click', () => showFamilyCard(i));
-    });
-  }
-
-  // ===== Screen 13: Reviews Carousel =====
-  const reviewsCarousel = document.getElementById('reviewsCarousel');
-  let reviewIndex = 0;
-  let reviewAutoTimer = null;
-
-  function showReview(index) {
-    if (!reviewsCarousel) return;
-    const cards = reviewsCarousel.querySelectorAll('.review-card');
-    cards.forEach((c, i) => {
-      c.style.display = i === index ? 'block' : 'none';
-    });
-    reviewIndex = index;
-  }
-
-  function startReviewAuto() {
-    if (reviewAutoTimer) clearInterval(reviewAutoTimer);
-    reviewAutoTimer = setInterval(() => {
-      const cards = reviewsCarousel ? reviewsCarousel.querySelectorAll('.review-card') : [];
-      const next = (reviewIndex + 1) % cards.length;
-      showReview(next);
-    }, 3000);
-  }
-
-  if (reviewsCarousel) {
-    showReview(0);
-    startReviewAuto();
-  }
-
-  // ===== Screen 14: Brand Power - Number Animation =====
-  function animateBrandNumbers() {
-    document.querySelectorAll('.brand-stat-num').forEach(el => {
-      const target = parseInt(el.dataset.target);
-      if (!target) return;
-      let current = 0;
-      const step = Math.max(1, Math.floor(target / 40));
-      const timer = setInterval(() => {
-        current += step;
-        if (current >= target) {
-          current = target;
-          clearInterval(timer);
-        }
-        el.textContent = current;
-      }, 40);
-    });
-  }
-
-  // ===== Screen 15: CTA Ripple =====
-  const ctaRippleArea = document.getElementById('ctaRippleArea');
-  if (ctaRippleArea) {
-    ctaRippleArea.addEventListener('click', (e) => {
-      const smiley = document.createElement('div');
-      const emojis = ['😊', '😁', '😄', '🥰', '💚'];
-      smiley.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-      smiley.style.cssText = `
-        position:fixed; left:${e.clientX}px; top:${e.clientY}px;
-        font-size:28px; pointer-events:none; z-index:999;
-        animation:ctaSmileUp 1.5s ease forwards;
-      `;
-      document.body.appendChild(smiley);
-      setTimeout(() => smiley.remove(), 1500);
-    });
-  }
-
-  // Add smile animation
-  const smileStyle = document.createElement('style');
-  smileStyle.textContent = `@keyframes ctaSmileUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(1.5)}}`;
-  document.head.appendChild(smileStyle);
-
-  // ===== Global Ambient Particles =====
-  const ambientCanvas = document.createElement('canvas');
-  ambientCanvas.style.cssText = 'position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.5;';
-  document.body.appendChild(ambientCanvas);
-  const actx = ambientCanvas.getContext('2d');
-  let ambientParticles = [];
-
-  function resizeAmbient() {
-    ambientCanvas.width = window.innerWidth;
-    ambientCanvas.height = window.innerHeight;
-  }
-  resizeAmbient();
-  window.addEventListener('resize', resizeAmbient);
-
-  // Create floating particles
-  for (let i = 0; i < 25; i++) {
-    ambientParticles.push({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight,
-      size: 1 + Math.random() * 3,
-      speedX: (Math.random() - 0.5) * 0.3,
-      speedY: -0.2 - Math.random() * 0.4,
-      opacity: 0.1 + Math.random() * 0.25,
-      phase: Math.random() * Math.PI * 2
-    });
-  }
-
-  function drawAmbient() {
-    actx.clearRect(0, 0, ambientCanvas.width, ambientCanvas.height);
-    ambientParticles.forEach(p => {
-      p.phase += 0.015;
-      p.x += p.speedX + Math.sin(p.phase) * 0.3;
-      p.y += p.speedY;
-      
-      // Wrap around
-      if (p.y < -10) { p.y = ambientCanvas.height + 10; p.x = Math.random() * ambientCanvas.width; }
-      if (p.x < -10) p.x = ambientCanvas.width + 10;
-      if (p.x > ambientCanvas.width + 10) p.x = -10;
-
-      const op = p.opacity * (0.5 + 0.5 * Math.sin(p.phase));
-      actx.save();
-      actx.globalAlpha = op;
-      // Soft glow circle
-      const grad = actx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 3);
-      grad.addColorStop(0, 'rgba(45,184,123,0.6)');
-      grad.addColorStop(0.5, 'rgba(78,205,196,0.2)');
-      grad.addColorStop(1, 'rgba(45,184,123,0)');
-      actx.fillStyle = grad;
-      actx.beginPath();
-      actx.arc(p.x, p.y, p.size * 3, 0, Math.PI * 2);
-      actx.fill();
-      // Core dot
-      actx.fillStyle = 'rgba(255,255,255,0.8)';
-      actx.beginPath();
-      actx.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2);
-      actx.fill();
-      actx.restore();
-    });
-    requestAnimationFrame(drawAmbient);
-  }
-  drawAmbient();
+  /* ===== 初始化 ===== */
+  PAGES[0].classList.add('active');
+  triggerPageEnter(0);
 
 })();
