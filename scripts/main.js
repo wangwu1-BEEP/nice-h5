@@ -89,16 +89,132 @@ document.addEventListener('DOMContentLoaded', function(){
     if (pageEntered.has(idx)) return;
     pageEntered.add(idx);
     switch(idx) {
-      case 0: initOpening(); break;
-      case 1: initEndoscope(); break;
+      case 0: initHome(); break;
+      case 1: initOpening(); break;
+      case 2: initEndoscope(); break;
       case 4: initCauses(); break;
       case 5: initChain(); break;
-      case 7: animateDataCards(); break;
+      case 9: animateDataCards(); break;
     }
   }
 
   /* ===== 工具函数 ===== */
   function safeInit(name, fn) { try { fn(); } catch(e) { console.error('[init]', name, e); } }
+
+  /* ========================================
+     节点0：品牌首页
+     ======================================== */
+  function initHome() {
+    const canvas = document.getElementById('homeLeafCanvas');
+    if (!canvas) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width || window.innerWidth;
+    canvas.height = rect.height || window.innerHeight;
+    const ctx = canvas.getContext('2d');
+
+    const leaves = [];
+    for (let i = 0; i < 12; i++) {
+      leaves.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        size: 6 + Math.random() * 10,
+        speed: 0.3 + Math.random() * 0.6,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: 0.01 + Math.random() * 0.02,
+        opacity: 0.2 + Math.random() * 0.4,
+        rotation: Math.random() * 360,
+        rotSpeed: (Math.random() - 0.5) * 2
+      });
+    }
+
+    function drawLeaf(leaf) {
+      ctx.save();
+      ctx.translate(leaf.x, leaf.y);
+      ctx.rotate(leaf.rotation * Math.PI / 180);
+      ctx.globalAlpha = leaf.opacity;
+      ctx.fillStyle = '#2DB87B';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, leaf.size * 0.35, leaf.size, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // leaf vein
+      ctx.strokeStyle = 'rgba(255,255,255,.15)';
+      ctx.lineWidth = 0.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -leaf.size);
+      ctx.lineTo(0, leaf.size);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function animLeaves() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      leaves.forEach(l => {
+        l.y += l.speed;
+        l.sway += l.swaySpeed;
+        l.x += Math.sin(l.sway) * 0.5;
+        l.rotation += l.rotSpeed;
+        if (l.y > canvas.height + 20) {
+          l.y = -20;
+          l.x = Math.random() * canvas.width;
+        }
+        drawLeaf(l);
+      });
+      requestAnimationFrame(animLeaves);
+    }
+    animLeaves();
+  }
+
+  /* ========================================
+     节点7：成分实验室
+     ======================================== */
+  function initLab() {
+    const bottles = document.querySelectorAll('.lab-bottle');
+    const result = document.getElementById('labResult');
+    const counter = document.getElementById('labCounter');
+    let unlocked = 0;
+
+    bottles.forEach(b => {
+      b.addEventListener('click', () => {
+        if (b.classList.contains('unlocked')) return;
+        b.classList.add('unlocked');
+        // Fill the liquid
+        const liquid = b.querySelector('.lab-bottle-liquid');
+        if (liquid) liquid.style.height = '70%';
+        unlocked++;
+        if (counter) counter.textContent = unlocked + ' / 4 已解锁';
+        if (unlocked >= 4 && result) {
+          setTimeout(() => {
+            result.classList.add('show');
+          }, 600);
+        }
+      });
+    });
+  }
+
+  /* ========================================
+     节点13：产品家族（静态展示，无需额外交互）
+     ======================================== */
+  function initFamily() {
+    // Pure display, hover handled by CSS
+  }
+
+  /* ========================================
+     节点14：品牌实力 - 数字滚动
+     ======================================== */
+  function initBrand() {
+    const nums = document.querySelectorAll('.brand-stat-num');
+    nums.forEach(el => {
+      const target = parseInt(el.dataset.target) || 0;
+      const suffix = el.dataset.suffix || '';
+      let current = 0;
+      const step = Math.ceil(target / 60);
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) { current = target; clearInterval(timer); }
+        el.textContent = current + suffix;
+      }, 30);
+    });
+  }
 
   /* ========================================
      节点1：呼吸开屏
@@ -107,14 +223,14 @@ document.addEventListener('DOMContentLoaded', function(){
     const opening = document.getElementById('page-opening');
     let pressed = false;
     opening.addEventListener('pointerdown', () => {
-      if (currentPage !== 0) return;
+      if (currentPage !== 1) return;
       pressed = true;
       opening.classList.add('pressing');
     });
     opening.addEventListener('pointerup', () => {
-      if (pressed && currentPage === 0) {
+      if (pressed && currentPage === 1) {
         pressed = false;
-        goToPage(1);
+        goToPage(2);
       }
     });
   }
@@ -179,7 +295,7 @@ document.addEventListener('DOMContentLoaded', function(){
       hiValue.textContent = healthIdx;
       hiValue.className = 'hi-value' + (healthIdx <= 50 ? ' danger' : healthIdx <= 75 ? ' warning' : '');
       if (foundProblems.size === 3) {
-        setTimeout(() => goToPage(2), 1500);
+        setTimeout(() => goToPage(3), 1500);
       }
     }
   }
@@ -225,7 +341,7 @@ document.addEventListener('DOMContentLoaded', function(){
         showAct(next);
         if (next === 0) {
           clearInterval(autoTimer);
-          setTimeout(() => goToPage(4), 2000);
+          setTimeout(() => goToPage(5), 2000);
         }
       }, 3500);
     }
@@ -245,7 +361,7 @@ document.addEventListener('DOMContentLoaded', function(){
     function lightStep(step) {
       if (step >= nodes.length) {
         if (conclusion) conclusion.classList.add('show');
-        setTimeout(() => goToPage(5), 2000);
+        setTimeout(() => goToPage(6), 2000);
         return;
       }
       nodes[step].classList.add('lit');
@@ -328,7 +444,7 @@ document.addEventListener('DOMContentLoaded', function(){
       if (d === 3) {
         const reveal = layers[3] ? layers[3].querySelector('.dd-root-reveal') : null;
         if (reveal) reveal.style.opacity = '1';
-        setTimeout(() => goToPage(3), 2500);
+        setTimeout(() => goToPage(4), 2500);
       }
     }
 
@@ -421,7 +537,7 @@ document.addEventListener('DOMContentLoaded', function(){
             if (glow) glow.classList.add('complete');
             if (complete) complete.classList.add('show');
             repairDone = true;
-            setTimeout(() => goToPage(7), 2500);
+            setTimeout(() => goToPage(9), 2500);
           }
         }
       }, 40);

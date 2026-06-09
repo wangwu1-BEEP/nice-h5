@@ -14,6 +14,25 @@
 
 <!-- ============ 第一幕：发现 ============ -->
 
+<!-- 节点0：品牌首页 -->
+<section class="page page-home" id="page-home">
+  <div class="home-bg-pulse"></div>
+  <canvas class="home-leaf-canvas" id="homeLeafCanvas"></canvas>
+  <div class="home-content">
+    <img class="home-logo" src="logo.png" alt="纳爱斯">
+    <h1 class="home-title">根源修护力 <span class="home-title-accent">笑容超元气</span></h1>
+    <div class="home-product-wrap">
+      <img class="home-product" src="product-120g.png" alt="纳爱斯养龈健齿牙膏">
+      <div class="home-product-shadow"></div>
+    </div>
+    <p class="home-subtitle">养龈健齿 · 清火护龈</p>
+  </div>
+  <div class="home-scroll-hint">
+    <span class="home-scroll-text">上滑探索</span>
+    <svg class="home-scroll-arrow" width="20" height="20" viewBox="0 0 20 20"><path d="M10,4 L10,16 M4,10 L10,16 L16,10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+  </div>
+</section>
+
 <!-- 节点1：呼吸开屏 -->
 <section class="page page-opening" id="page-opening">
   <div class="opening-bg-pulse"></div>
@@ -268,7 +287,62 @@
   <div class="descent-hint">沿膏体方向滑动加速修复</div>
 </section>
 
-<!-- 节点7：修复可视化 -->
+<!-- 节点7：成分实验室 -->
+<section class="page page-lab" id="page-lab">
+  <h2 class="section-title">成分实验室</h2>
+  <p class="section-subtitle">点击解锁核心修护成分</p>
+  <div class="lab-bottles" id="labBottles">
+    <div class="lab-bottle" data-idx="0" data-name="芦荟精华" data-effect="舒缓牙龈炎症，修复受损组织">
+      <svg viewBox="0 0 60 90" class="bottle-svg">
+        <rect x="18" y="5" width="24" height="8" rx="3" fill="#4CAF50" opacity="0.8"/>
+        <rect x="12" y="13" width="36" height="60" rx="6" fill="rgba(76,175,80,0.15)" stroke="#4CAF50" stroke-width="1.5"/>
+        <path d="M20,35 Q30,25 40,35 Q30,45 20,35" fill="#4CAF50" opacity="0.3"/>
+        <circle cx="30" cy="55" r="4" fill="#4CAF50" opacity="0.4"/>
+      </svg>
+      <span class="bottle-name">芦荟精华</span>
+      <div class="bottle-check">✓</div>
+    </div>
+    <div class="lab-bottle" data-idx="1" data-name="甘草提取物" data-effect="清热降火，抑制口腔细菌滋生">
+      <svg viewBox="0 0 60 90" class="bottle-svg">
+        <rect x="18" y="5" width="24" height="8" rx="3" fill="#FF9800" opacity="0.8"/>
+        <rect x="12" y="13" width="36" height="60" rx="6" fill="rgba(255,152,0,0.15)" stroke="#FF9800" stroke-width="1.5"/>
+        <path d="M25,30 L30,20 L35,30 L30,40 Z" fill="#FF9800" opacity="0.3"/>
+        <circle cx="30" cy="55" r="4" fill="#FF9800" opacity="0.4"/>
+      </svg>
+      <span class="bottle-name">甘草提取物</span>
+      <div class="bottle-check">✓</div>
+    </div>
+    <div class="lab-bottle" data-idx="2" data-name="氟化钠" data-effect="强化牙釉质，预防龋齿发生">
+      <svg viewBox="0 0 60 90" class="bottle-svg">
+        <rect x="18" y="5" width="24" height="8" rx="3" fill="#2196F3" opacity="0.8"/>
+        <rect x="12" y="13" width="36" height="60" rx="6" fill="rgba(33,150,243,0.15)" stroke="#2196F3" stroke-width="1.5"/>
+        <polygon points="30,28 36,38 30,48 24,38" fill="#2196F3" opacity="0.3"/>
+        <circle cx="30" cy="55" r="4" fill="#2196F3" opacity="0.4"/>
+      </svg>
+      <span class="bottle-name">氟化钠</span>
+      <div class="bottle-check">✓</div>
+    </div>
+    <div class="lab-bottle" data-idx="3" data-name="薄荷醇" data-effect="长效清新口气，持久凉爽舒适">
+      <svg viewBox="0 0 60 90" class="bottle-svg">
+        <rect x="18" y="5" width="24" height="8" rx="3" fill="#00BCD4" opacity="0.8"/>
+        <rect x="12" y="13" width="36" height="60" rx="6" fill="rgba(0,188,212,0.15)" stroke="#00BCD4" stroke-width="1.5"/>
+        <circle cx="30" cy="38" r="8" fill="none" stroke="#00BCD4" stroke-width="1.5" opacity="0.4"/>
+        <circle cx="30" cy="38" r="3" fill="#00BCD4" opacity="0.3"/>
+        <circle cx="30" cy="55" r="4" fill="#00BCD4" opacity="0.4"/>
+      </svg>
+      <span class="bottle-name">薄荷醇</span>
+      <div class="bottle-check">✓</div>
+    </div>
+  </div>
+  <div class="lab-progress">已解锁 <span id="labCount">0</span>/4</div>
+  <div class="lab-detail" id="labDetail"></div>
+  <div class="lab-result" id="labResult" style="opacity:0">
+    <img src="product-120g.png" alt="纳爱斯牙膏" class="lab-result-img">
+    <p class="lab-result-text">四效合一，根源修护</p>
+  </div>
+</section>
+
+<!-- 节点8：修复可视化 -->
 <section class="page page-repair" id="page-repair">
   <h2 class="section-title">根源修护</h2>
   <div class="repair-layers" id="repairLayers">
@@ -343,7 +417,7 @@
   </div>
 </section>
 
-<!-- 节点8：3D数据立体墙 -->
+<!-- 节点9：3D数据立体墙 -->
 <section class="page page-data" id="page-data">
   <h2 class="section-title">临床实证</h2>
   <div class="data-wall" id="dataWall">
@@ -403,7 +477,7 @@
   <p class="data-source">数据来源：纳爱斯实验室临床报告</p>
 </section>
 
-<!-- 节点9：牙菌斑防御战 -->
+<!-- 节点10：牙菌斑防御战 -->
 <section class="page page-battle" id="page-battle">
   <h2 class="section-title">牙菌斑防御战</h2>
   <div class="battle-header">
@@ -423,7 +497,7 @@
 
 <!-- ============ 第四幕：绽放 ============ -->
 
-<!-- 节点10：刷牙实验室 -->
+<!-- 节点11：刷牙实验室 -->
 <section class="page page-brush" id="page-brush">
   <h2 class="section-title">刷牙实验室</h2>
   <div class="brush-area" id="brushArea">
@@ -444,7 +518,7 @@
   <div class="brush-hint">在牙齿上滑动刷牙</div>
 </section>
 
-<!-- 节点11：平行世界 -->
+<!-- 节点12：平行世界 -->
 <section class="page page-parallel" id="page-parallel">
   <div class="parallel-container">
     <div class="parallel-left">
@@ -480,7 +554,68 @@
   <p class="parallel-slogan">同一口，两种人生</p>
 </section>
 
-<!-- 节点12：笑容涟漪 -->
+<!-- 节点13：产品家族 -->
+<section class="page page-family" id="page-family">
+  <h2 class="section-title">纳爱斯护龈家族</h2>
+  <div class="family-products" id="familyProducts">
+    <div class="family-product active" data-idx="0">
+      <img src="product-120g.png" alt="清火护龈" class="fp-img">
+      <div class="fp-info">
+        <h3 class="fp-name">养龈健齿·清火护龈</h3>
+        <p class="fp-spec">120g</p>
+        <p class="fp-desc">芦荟精华+甘草提取物，清热降火，舒缓牙龈红肿出血</p>
+      </div>
+    </div>
+    <div class="family-product" data-idx="1">
+      <img src="product-140g.png" alt="抗敏护龈" class="fp-img">
+      <div class="fp-info">
+        <h3 class="fp-name">养龈健齿·抗敏护龈</h3>
+        <p class="fp-spec">140g</p>
+        <p class="fp-desc">氟化钠+钾离子，强化牙釉质，缓解冷热酸甜敏感</p>
+      </div>
+    </div>
+  </div>
+  <div class="family-dots" id="familyDots">
+    <span class="fd active" data-idx="0"></span>
+    <span class="fd" data-idx="1"></span>
+  </div>
+  <p class="family-hint">左右滑动切换产品</p>
+</section>
+
+<!-- 节点14：品牌实力 -->
+<section class="page page-brand" id="page-brand">
+  <h2 class="section-title">品牌实力</h2>
+  <div class="brand-timeline">
+    <div class="brand-item" data-target="40">
+      <div class="bi-icon">
+        <svg viewBox="0 0 50 50"><path d="M15,10 Q25,5 35,10 Q40,20 35,30 L25,42 L15,30 Q10,20 15,10" fill="none" stroke="#2DB87B" stroke-width="2"/><path d="M20,18 Q25,14 30,18 Q25,22 20,18" fill="#2DB87B" opacity="0.3"/></svg>
+      </div>
+      <div class="bi-num"><span class="brand-digit">0</span>+</div>
+      <div class="bi-unit">年</div>
+      <div class="bi-label">专注口腔护理</div>
+    </div>
+    <div class="brand-item" data-target="1000">
+      <div class="bi-icon">
+        <svg viewBox="0 0 50 50"><path d="M25,8 L25,35 M18,15 L25,8 L32,15" fill="none" stroke="#4ECDC4" stroke-width="2"/><rect x="12" y="35" width="26" height="8" rx="2" fill="#4ECDC4" opacity="0.3"/></svg>
+      </div>
+      <div class="bi-num"><span class="brand-digit">0</span>+</div>
+      <div class="bi-unit">万</div>
+      <div class="bi-label">用户信赖选择</div>
+    </div>
+    <div class="brand-item" data-target="86">
+      <div class="bi-icon">
+        <svg viewBox="0 0 50 50"><rect x="10" y="15" width="30" height="25" rx="3" fill="none" stroke="#FF6B35" stroke-width="2"/><path d="M10,15 L10,10 Q25,5 40,10 L40,15" fill="none" stroke="#FF6B35" stroke-width="1.5"/><line x1="20" y1="22" x2="20" y2="35" stroke="#FF6B35" stroke-width="1" opacity="0.5"/><line x1="30" y1="22" x2="30" y2="35" stroke="#FF6B35" stroke-width="1" opacity="0.5"/></svg>
+      </div>
+      <div class="bi-num"><span class="brand-digit">0</span></div>
+      <div class="bi-unit">项</div>
+      <div class="bi-label">核心专利技术</div>
+    </div>
+  </div>
+  <div class="brand-line"></div>
+  <p class="brand-motto">根源修护，国民之选</p>
+</section>
+
+<!-- 节点15：笑容涟漪 -->
 <section class="page page-smile" id="page-smile">
   <div class="smile-silhouette">
     <svg viewBox="0 0 300 100" class="smile-svg" id="smileSvg">
