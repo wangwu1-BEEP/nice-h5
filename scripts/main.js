@@ -1,756 +1,652 @@
-(function(){
+(function() {
   'use strict';
 
-  var totalPages = 15;
-  var currentPage = 0;
-  var isAnimating = false;
-
   // ===== Page Navigation =====
-  var wrapper = document.getElementById('pagesWrapper');
-  var pages = document.querySelectorAll('.page');
-  var navDotsContainer = document.getElementById('navDots');
-  var pageIndicator = document.getElementById('pageIndicator');
+  const pages = document.querySelectorAll('.page');
+  const totalPages = pages.length;
+  let currentPage = 0;
+  let isAnimating = false;
 
-  // Create nav dots
-  for (var i = 0; i < totalPages; i++) {
-    var dot = document.createElement('button');
+  // Nav dots
+  const navDots = document.getElementById('navDots');
+  for (let i = 0; i < totalPages; i++) {
+    const dot = document.createElement('div');
     dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
-    dot.setAttribute('data-page', i);
-    navDotsContainer.appendChild(dot);
+    dot.addEventListener('click', () => goToPage(i));
+    navDots.appendChild(dot);
   }
-  var navDots = document.querySelectorAll('.nav-dot');
 
   function goToPage(index) {
-    if (index < 0 || index >= totalPages || isAnimating) return;
+    if (isAnimating || index === currentPage || index < 0 || index >= totalPages) return;
     isAnimating = true;
+    pages[currentPage].classList.remove('active');
     currentPage = index;
-    wrapper.style.transform = 'translateY(-' + (index * 100) + 'vh)';
-    pageIndicator.textContent = (index + 1) + ' / ' + totalPages;
-
-    navDots.forEach(function(d, idx) {
-      d.classList.toggle('active', idx === index);
-    });
-
-    triggerPageAnimations(index);
-    // Brand number animation
-    if (index === 13) animateBrandNumbers();
-
-    setTimeout(function() { isAnimating = false; }, 650);
+    pages[currentPage].classList.add('active');
+    updateNavDots();
+    triggerPageEffects(currentPage);
+    setTimeout(() => { isAnimating = false; }, 500);
   }
 
-  function triggerPageAnimations(index) {
-    pages.forEach(function(p, idx) {
-      if (idx === index) {
-        p.classList.add('active');
-      } else {
-        p.classList.remove('active');
-      }
-    });
+  function updateNavDots() {
+    const dots = navDots.querySelectorAll('.nav-dot');
+    dots.forEach((d, i) => d.classList.toggle('active', i === currentPage));
   }
 
-  // Nav dot click
-  navDotsContainer.addEventListener('click', function(e) {
-    var dot = e.target.closest('.nav-dot');
-    if (!dot) return;
-    goToPage(parseInt(dot.getAttribute('data-page')));
-  });
+  // Touch swipe
+  let startY = 0, startX = 0, startTime = 0;
+  const excludeSelectors = ['.brush-area', '.battle-grid', '.family-slider', '.compare-timeline'];
 
-  // ===== Touch & Mouse Swipe =====
-  var touchStartY = 0, touchStartX = 0, touchStartTime = 0;
-  var interactiveSelectors = '.battle-grid,.compare-slider,.family-scroll,.reviews-carousel,.lab-ingredients,.stories-scroll,.tooth-area,.checkup-viewport';
+  function isExcluded(el) {
+    return excludeSelectors.some(sel => el.closest(sel));
+  }
 
-  document.addEventListener('touchstart', function(e) {
-    if (e.target.closest(interactiveSelectors)) return;
-    touchStartY = e.touches[0].clientY;
-    touchStartX = e.touches[0].clientX;
-    touchStartTime = Date.now();
+  document.addEventListener('touchstart', (e) => {
+    if (isExcluded(e.target)) return;
+    startY = e.touches[0].clientY;
+    startX = e.touches[0].clientX;
+    startTime = Date.now();
   }, { passive: true });
 
-  document.addEventListener('touchend', function(e) {
-    if (e.target.closest(interactiveSelectors)) return;
-    var dy = touchStartY - e.changedTouches[0].clientY;
-    var dx = touchStartX - e.changedTouches[0].clientX;
-    var dt = Date.now() - touchStartTime;
-    var absDy = Math.abs(dy), absDx = Math.abs(dx);
+  document.addEventListener('touchend', (e) => {
+    if (isExcluded(e.target)) return;
+    const dy = e.changedTouches[0].clientY - startY;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dt = Date.now() - startTime;
+    const absDy = Math.abs(dy), absDx = Math.abs(dx);
 
-    if (absDy < 30) return;
-    if (absDx / absDy > 0.6) return;
-
-    // Quick swipe
-    if (dt < 1200 && absDy > 30) {
-      goToPage(currentPage + (dy > 0 ? 1 : -1));
-    }
-    // Slow drag
-    else if (absDy > 80) {
-      goToPage(currentPage + (dy > 0 ? 1 : -1));
+    if (absDy > 30 && absDy > absDx * 0.6 && dt < 1200) {
+      dy < 0 ? goToPage(currentPage + 1) : goToPage(currentPage - 1);
+    } else if (absDy > 80 && absDy > absDx * 0.6) {
+      dy < 0 ? goToPage(currentPage + 1) : goToPage(currentPage - 1);
     }
   }, { passive: true });
 
   // Mouse wheel
-  var wheelTimer;
-  document.addEventListener('wheel', function(e) {
-    clearTimeout(wheelTimer);
-    wheelTimer = setTimeout(function() {
-      if (Math.abs(e.deltaY) > 30) {
-        goToPage(currentPage + (e.deltaY > 0 ? 1 : -1));
-      }
-    }, 80);
-  }, { passive: true });
+  let wheelTimer = null;
+  document.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (wheelTimer) return;
+    wheelTimer = setTimeout(() => { wheelTimer = null; }, 800);
+    e.deltaY > 0 ? goToPage(currentPage + 1) : goToPage(currentPage - 1);
+  }, { passive: false });
 
-  // ===== Screen 1: Opening Leaves =====
-  function createLeaves() {
-    var opening = document.querySelector('.page-opening');
-    var leafEmojis = ['🍃', '🌿', '☘️'];
-    for (var i = 0; i < 8; i++) {
-      var leaf = document.createElement('div');
-      leaf.className = 'leaf-particle';
-      leaf.textContent = leafEmojis[Math.floor(Math.random() * leafEmojis.length)];
-      leaf.style.left = Math.random() * 100 + '%';
-      leaf.style.fontSize = (16 + Math.random() * 16) + 'px';
-      leaf.style.animationDuration = (6 + Math.random() * 6) + 's';
-      leaf.style.animationDelay = (Math.random() * 8) + 's';
-      opening.appendChild(leaf);
-    }
-  }
-  createLeaves();
-
-  // ===== Screen 2: 口腔自检 =====
-  var checkupScore = 100;
-  var checkupZones = document.querySelectorAll('.checkup-zone');
-  checkupZones.forEach(function(zone) {
-    zone.addEventListener('click', function() {
-      if (zone.classList.contains('revealed')) return;
-      zone.classList.add('revealed');
-      checkupScore -= 20;
-      var scoreEl = document.getElementById('checkupScore');
-      scoreEl.textContent = Math.max(checkupScore, 20);
-      if (checkupScore <= 60) scoreEl.classList.add('warning');
-    });
+  // Keyboard
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === ' ') goToPage(currentPage + 1);
+    if (e.key === 'ArrowUp') goToPage(currentPage - 1);
   });
 
-  // ===== Screen 3: Root Cause =====
-  var pressArea = document.getElementById('rootPressArea');
-  var depthBar = document.getElementById('rootDepthBar');
-  var rootReveal = document.getElementById('rootReveal');
-  var pressTimer = null;
-  var pressDepth = 0;
-  var rootRevealed = false;
+  // ===== Page Effects =====
+  const brandAnimated = new Set();
 
-  function startPress() {
-    if (rootRevealed) return;
-    pressArea.classList.add('pressing');
-    pressDepth = 0;
-    pressTimer = setInterval(function() {
-      pressDepth += 2;
-      if (pressDepth > 100) pressDepth = 100;
-      pressArea.style.setProperty('--depth', pressDepth + '%');
-      if (pressDepth >= 100) {
-        clearInterval(pressTimer);
-        endPress();
-      }
-    }, 40);
-  }
-  function endPress() {
-    clearInterval(pressTimer);
-    if (pressDepth >= 100 && !rootRevealed) {
-      rootRevealed = true;
-      rootReveal.classList.add('show');
-      // Animate the tree healing
-      var heals = rootReveal.querySelectorAll('.root-heal');
-      heals.forEach(function(h) { h.classList.add('root-heal-active'); });
-      var crownHeal = rootReveal.querySelector('.root-crown-heal');
-      if (crownHeal) crownHeal.style.opacity = '1';
-    } else {
-      pressArea.classList.remove('pressing');
-      pressArea.style.setProperty('--depth', '0%');
+  function triggerPageEffects(index) {
+    // Brand numbers animation
+    if (index === 13 && !brandAnimated.has(13)) {
+      brandAnimated.add(13);
+      animateBrandNumbers();
     }
   }
-  pressArea.addEventListener('mousedown', startPress);
-  pressArea.addEventListener('mouseup', endPress);
-  pressArea.addEventListener('mouseleave', function() { if (pressTimer) endPress(); });
-  pressArea.addEventListener('touchstart', function(e) { e.stopPropagation(); startPress(); }, { passive: true });
-  pressArea.addEventListener('touchend', function(e) { e.stopPropagation(); endPress(); }, { passive: true });
 
-  // ===== Screen 5: GUM4X Tech =====
-  var techBtns = document.querySelectorAll('.tech-node-btn');
-  var techPanels = document.querySelectorAll('.tech-demo-panel');
-  techBtns.forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var tech = btn.getAttribute('data-tech');
-      techBtns.forEach(function(b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      techPanels.forEach(function(p) {
-        p.classList.toggle('active', p.getAttribute('data-panel') === tech);
+  // ===== Opening Canvas - Falling Leaves =====
+  const canvas = document.getElementById('leafCanvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    let leaves = [];
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    for (let i = 0; i < 12; i++) {
+      leaves.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        size: 8 + Math.random() * 12,
+        speed: 0.5 + Math.random() * 1.5,
+        sway: Math.random() * 2 - 1,
+        rotation: Math.random() * 360,
+        opacity: 0.15 + Math.random() * 0.25
       });
-    });
-  });
-
-  // ===== Screen 6: 成分实验室 =====
-  var labBottles = document.querySelectorAll('.lab-bottle');
-  var labMixer = document.getElementById('labMixer');
-  var labPaste = document.getElementById('labPaste');
-  var labMixerLabel = document.getElementById('labMixerLabel');
-  var labCountEl = document.getElementById('labCount');
-  var labEffect = document.getElementById('labEffect');
-  var labComplete = document.getElementById('labComplete');
-  var labIngredients = document.getElementById('labIngredients');
-  var labAdded = 0;
-  var ingredientEffects = {
-    honeysuckle: { name: '金银花', effect: '清热解毒，减少牙龈红肿', color: 'rgba(255,179,71,0.15)' },
-    mint: { name: '薄荷', effect: '清凉舒缓，消除口腔异味', color: 'rgba(45,184,123,0.2)' },
-    notoginseng: { name: '三七', effect: '活血化瘀，修护牙龈微损伤', color: 'rgba(78,205,196,0.15)' },
-    strontium: { name: '氯化锶', effect: '封闭牙本质小管，根源抗敏', color: 'rgba(100,149,237,0.15)' }
-  };
-
-  labBottles.forEach(function(bottle) {
-    bottle.addEventListener('click', function() {
-      if (bottle.classList.contains('used')) return;
-      var ing = bottle.getAttribute('data-ingredient');
-      bottle.classList.add('used');
-      labAdded++;
-      labMixer.classList.add('has-ingredient', 'has-' + labAdded);
-      labMixerLabel.textContent = ingredientEffects[ing].name + '已加入';
-      labCountEl.textContent = labAdded + '/4';
-      labEffect.innerHTML = '<strong>' + ingredientEffects[ing].name + '</strong>：' + ingredientEffects[ing].effect;
-
-      if (labAdded >= 4) {
-        setTimeout(function() {
-          labComplete.classList.add('show');
-        }, 600);
-      }
-    });
-
-    // Touch drag support
-    bottle.addEventListener('touchstart', function(e) {
-      e.stopPropagation();
-    }, { passive: true });
-  });
-
-  // ===== Screen 7: Data Cards =====
-  var dataCards = document.querySelectorAll('.data-card');
-  dataCards.forEach(function(card) {
-    card.addEventListener('click', function() {
-      // Calculate height for flip
-      var front = card.querySelector('.data-card-front');
-      var back = card.querySelector('.data-card-back');
-      var h = Math.max(front.scrollHeight, back.scrollHeight);
-      card.querySelector('.data-card-inner').style.height = h + 'px';
-      card.classList.toggle('flipped');
-    });
-  });
-  // Set initial heights
-  function fixDataCardHeights() {
-    dataCards.forEach(function(card) {
-      var front = card.querySelector('.data-card-front');
-      var back = card.querySelector('.data-card-back');
-      var h = Math.max(front.scrollHeight, back.scrollHeight);
-      card.querySelector('.data-card-inner').style.height = h + 'px';
-    });
-  }
-  setTimeout(fixDataCardHeights, 100);
-
-  // ===== Screen 8: 牙菌斑大战 =====
-  var battleRunning = false;
-  var battleScore = 0;
-  var battleLives = 5;
-  var activePlagues = {};
-  var battleTimerVal = null;
-  var battleSpawnTimer = null;
-  var waveCooldown = false;
-  var plagueTypes = [
-    { type: 'small', emoji: '🦠', hp: 1, score: 1, class: 'small' },
-    { type: 'big', emoji: '👾', hp: 2, score: 3, class: 'big' },
-    { type: 'golden', emoji: '👑', hp: 1, score: 5, class: 'golden' }
-  ];
-
-  function spawnPlague() {
-    var available = [];
-    for (var i = 0; i < 9; i++) {
-      if (!activePlagues[i]) available.push(i);
     }
-    if (available.length === 0) return;
-    var cellIdx = available[Math.floor(Math.random() * available.length)];
-    var typeIdx = Math.random() < 0.1 ? 2 : (Math.random() < 0.3 ? 1 : 0);
-    var plague = plagueTypes[typeIdx];
-    activePlagues[cellIdx] = { type: plague.type, hp: plague.hp, score: plague.score };
 
-    var cell = document.querySelector('.battle-cell[data-cell="' + cellIdx + '"]');
-    cell.classList.add('has-plague');
-    var plagueEl = document.createElement('div');
-    plagueEl.className = 'battle-plague ' + plague.class;
-    plagueEl.textContent = plague.emoji;
-    cell.appendChild(plagueEl);
+    function drawLeaves() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      leaves.forEach(leaf => {
+        ctx.save();
+        ctx.translate(leaf.x, leaf.y);
+        ctx.rotate(leaf.rotation * Math.PI / 180);
+        ctx.globalAlpha = leaf.opacity;
+        ctx.fillStyle = '#2DB87B';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, leaf.size * 0.4, leaf.size, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
 
-    // Auto disappear
-    var timeout = plague.type === 'golden' ? 2000 : (plague.type === 'big' ? 3500 : 3000);
-    setTimeout(function() {
-      if (activePlagues[cellIdx] && activePlagues[cellIdx].type === plague.type) {
-        removePlague(cellIdx, true);
-      }
-    }, timeout);
-  }
-
-  function removePlague(idx, damaged) {
-    var cell = document.querySelector('.battle-cell[data-cell="' + idx + '"]');
-    if (!cell) return;
-    var plagueEl = cell.querySelector('.battle-plague');
-    if (plagueEl) plagueEl.remove();
-    cell.classList.remove('has-plague');
-    delete activePlagues[idx];
-
-    if (damaged && battleRunning) {
-      battleLives--;
-      document.getElementById('battleLives').textContent = battleLives;
-      cell.classList.add('damaged');
-      setTimeout(function() { cell.classList.remove('damaged'); }, 500);
-      if (battleLives <= 0) endBattle();
-    }
-  }
-
-  function hitPlague(idx) {
-    var plague = activePlagues[idx];
-    if (!plague) return;
-    plague.hp--;
-    var cell = document.querySelector('.battle-cell[data-cell="' + idx + '"]');
-    cell.classList.add('hit');
-    setTimeout(function() { cell.classList.remove('hit'); }, 300);
-
-    if (plague.hp <= 0) {
-      battleScore += plague.score;
-      document.getElementById('battleScore').textContent = battleScore;
-      removePlague(idx, false);
-    }
-  }
-
-  function triggerWave(cellIdx) {
-    if (waveCooldown || !battleRunning) return;
-    waveCooldown = true;
-    var cooldownEl = document.getElementById('battleCooldown');
-    cooldownEl.textContent = '冷却中...';
-    cooldownEl.classList.add('cooling');
-
-    // Get adjacent cells (3x3 grid)
-    var row = Math.floor(cellIdx / 3);
-    var col = cellIdx % 3;
-    var targets = [];
-    for (var r = row - 1; r <= row + 1; r++) {
-      for (var c = col - 1; c <= col + 1; c++) {
-        if (r >= 0 && r < 3 && c >= 0 && c < 3) {
-          targets.push(r * 3 + c);
+        leaf.y += leaf.speed;
+        leaf.x += leaf.sway * 0.3;
+        leaf.rotation += 1;
+        if (leaf.y > canvas.height + 20) {
+          leaf.y = -20;
+          leaf.x = Math.random() * canvas.width;
         }
-      }
+      });
+      requestAnimationFrame(drawLeaves);
     }
-
-    targets.forEach(function(t) {
-      var cell = document.querySelector('.battle-cell[data-cell="' + t + '"]');
-      cell.classList.add('wave-hit');
-      setTimeout(function() { cell.classList.remove('wave-hit'); }, 500);
-      if (activePlagues[t]) {
-        battleScore += activePlagues[t].score;
-        removePlague(t, false);
-      }
-    });
-    document.getElementById('battleScore').textContent = battleScore;
-
-    setTimeout(function() {
-      waveCooldown = false;
-      cooldownEl.textContent = '冲击波就绪';
-      cooldownEl.classList.remove('cooling');
-    }, 8000);
+    drawLeaves();
   }
 
-  var longPressCell = null;
-  var longPressTimer = null;
+  // ===== Screen 2: Oral Checkup =====
+  let healthScore = 100;
+  let checkedZones = new Set();
 
-  function endBattle() {
-    battleRunning = false;
-    clearInterval(battleTimerVal);
-    clearTimeout(battleSpawnTimer);
-    // Clear all plagues
-    document.querySelectorAll('.battle-cell').forEach(function(c) {
-      c.classList.remove('has-plague', 'damaged');
-      var p = c.querySelector('.battle-plague');
-      if (p) p.remove();
+  document.querySelectorAll('.checkup-zone').forEach(zone => {
+    zone.addEventListener('click', () => {
+      const zoneName = zone.dataset.zone;
+      if (checkedZones.has(zoneName)) return;
+      checkedZones.add(zoneName);
+
+      zone.classList.add('checked');
+      const problem = zone.querySelector('.zone-problem');
+      if (problem) problem.classList.remove('hidden');
+
+      healthScore -= 15;
+      const scoreEl = document.getElementById('healthScore');
+      if (scoreEl) {
+        scoreEl.textContent = Math.max(0, healthScore);
+        if (healthScore <= 55) scoreEl.style.color = 'var(--orange)';
+      }
     });
-    activePlagues = {};
-    document.getElementById('battleResultScore').textContent = battleScore;
-    var resultText = '';
-    if (battleScore >= 25) resultText = '🎉 口腔卫士！牙菌斑闻风丧胆！';
-    else if (battleScore >= 15) resultText = '💪 修护达人！继续保持！';
-    else if (battleScore >= 8) resultText = '🌱 初露锋芒，再来一次？';
-    else resultText = '😂 牙菌斑太狡猾了，再试试？';
-    document.getElementById('battleResultText').textContent = resultText;
-    document.getElementById('battleResult').classList.add('show');
+  });
+
+  // ===== Screen 3: Root Exploration =====
+  const rootExplore = document.querySelector('.root-explore');
+  const rootProgress = document.getElementById('rootProgress');
+  const rootResult = document.getElementById('rootResult');
+  const rootLayers = document.querySelectorAll('.root-layer');
+  let rootPressing = false;
+  let rootDepth = 0;
+  let rootTimer = null;
+
+  function startRootExplore() {
+    rootPressing = true;
+    rootDepth = 0;
+    rootTimer = setInterval(() => {
+      if (!rootPressing) return;
+      rootDepth += 2;
+      if (rootDepth > 100) rootDepth = 100;
+      if (rootProgress) rootProgress.style.width = rootDepth + '%';
+
+      // Activate layers
+      const activeLayer = Math.min(4, Math.floor(rootDepth / 25) + 1);
+      rootLayers.forEach((l, i) => l.classList.toggle('active', i < activeLayer));
+
+      if (rootDepth >= 100) {
+        clearInterval(rootTimer);
+        if (rootExplore) rootExplore.style.display = 'none';
+        if (rootResult) rootResult.classList.remove('hidden');
+      }
+    }, 50);
   }
 
-  function initBattleGame() {
-    var grid = document.getElementById('battleGrid');
+  function stopRootExplore() {
+    rootPressing = false;
+    if (rootTimer) clearInterval(rootTimer);
+  }
 
-    grid.addEventListener('click', function(e) {
-      var cell = e.target.closest('.battle-cell');
-      if (!cell || !battleRunning) return;
-      var idx = parseInt(cell.getAttribute('data-cell'));
-      if (activePlagues[idx]) {
-        hitPlague(idx);
-      }
-    });
+  if (rootExplore) {
+    rootExplore.addEventListener('mousedown', startRootExplore);
+    rootExplore.addEventListener('mouseup', stopRootExplore);
+    rootExplore.addEventListener('mouseleave', stopRootExplore);
+    rootExplore.addEventListener('touchstart', (e) => { e.preventDefault(); startRootExplore(); });
+    rootExplore.addEventListener('touchend', stopRootExplore);
+    rootExplore.addEventListener('touchcancel', stopRootExplore);
+  }
 
-    // Long press for wave
-    grid.addEventListener('touchstart', function(e) {
-      var cell = e.target.closest('.battle-cell');
-      if (!cell || !battleRunning) return;
-      e.stopPropagation();
-      longPressCell = parseInt(cell.getAttribute('data-cell'));
-      longPressTimer = setTimeout(function() {
-        triggerWave(longPressCell);
-        longPressCell = null;
-      }, 800);
-    }, { passive: true });
+  // ===== Screen 5: Plaque Battle =====
+  const battleGrid = document.getElementById('battleGrid');
+  const battleScoreEl = document.getElementById('battleScore');
+  const battleLivesEl = document.getElementById('battleLives');
+  const battleTimerEl = document.getElementById('battleTimer');
+  const battleStartBtn = document.getElementById('battleStartBtn');
+  const battleResult = document.getElementById('battleResult');
+  const battleRetryBtn = document.getElementById('battleRetryBtn');
 
-    grid.addEventListener('touchend', function(e) {
-      clearTimeout(longPressTimer);
-      var cell = e.target.closest('.battle-cell');
-      if (!cell || !battleRunning) return;
-      e.stopPropagation();
-      var idx = parseInt(cell.getAttribute('data-cell'));
-      if (activePlagues[idx] && longPressCell === idx) {
-        hitPlague(idx);
-      }
-      longPressCell = null;
-    }, { passive: true });
+  let battleActive = false;
+  let battleScore = 0;
+  let battleLives = 5;
+  let battleTimeLeft = 25;
+  let battleInterval = null;
+  let battleSpawnInterval = null;
+  const plaqueTypes = [
+    { emoji: '🦠', hits: 1, score: 1, name: '小菌斑' },
+    { emoji: '👾', hits: 2, score: 3, name: '大菌斑' },
+    { emoji: '👑', hits: 1, score: 5, name: '金色菌斑' },
+  ];
+  let cellStates = new Array(9).fill(null);
 
-    grid.addEventListener('touchmove', function() {
-      clearTimeout(longPressTimer);
-      longPressCell = null;
-    }, { passive: true });
-
-    // Start button
-    document.getElementById('battleStartBtn').addEventListener('click', startBattle);
-    document.getElementById('battleRestartBtn').addEventListener('click', function() {
-      document.getElementById('battleResult').classList.remove('show');
-      startBattle();
-    });
+  function resetBattle() {
+    battleActive = false;
+    battleScore = 0;
+    battleLives = 5;
+    battleTimeLeft = 25;
+    cellStates = new Array(9).fill(null);
+    if (battleScoreEl) battleScoreEl.textContent = '0';
+    if (battleLivesEl) battleLivesEl.textContent = '5';
+    if (battleTimerEl) battleTimerEl.textContent = '25s';
+    if (battleResult) battleResult.classList.add('hidden');
+    if (battleStartBtn) { battleStartBtn.classList.remove('hidden'); battleStartBtn.style.display = ''; }
+    document.querySelectorAll('.battle-cell').forEach(cell => { cell.textContent = '🦷'; cell.style.background = ''; });
   }
 
   function startBattle() {
-    if (battleRunning) return;
-    battleRunning = true;
+    battleActive = true;
     battleScore = 0;
     battleLives = 5;
-    activePlagues = {};
-    waveCooldown = false;
-    var timeLeft = 25;
-    document.getElementById('battleStartBtn').style.display = 'none';
-    document.getElementById('battleResult').classList.remove('show');
-    document.getElementById('battleScore').textContent = '0';
-    document.getElementById('battleLives').textContent = '5';
-    document.getElementById('battleTimer').textContent = '25';
-    document.getElementById('battleCooldown').textContent = '冲击波就绪';
-    document.getElementById('battleCooldown').classList.remove('cooling');
+    battleTimeLeft = 25;
+    cellStates = new Array(9).fill(null);
+    if (battleScoreEl) battleScoreEl.textContent = '0';
+    if (battleLivesEl) battleLivesEl.textContent = '5';
+    if (battleResult) battleResult.classList.add('hidden');
+    if (battleStartBtn) { battleStartBtn.classList.add('hidden'); battleStartBtn.style.display = 'none'; }
+    document.querySelectorAll('.battle-cell').forEach(cell => { cell.textContent = '🦷'; cell.style.background = ''; });
 
-    document.querySelectorAll('.battle-cell').forEach(function(c) {
-      c.className = 'battle-cell';
-      c.querySelector('.battle-tooth').style.filter = '';
-    });
-
-    battleTimerVal = setInterval(function() {
-      timeLeft--;
-      document.getElementById('battleTimer').textContent = timeLeft;
-      if (timeLeft <= 0) endBattle();
+    battleInterval = setInterval(() => {
+      battleTimeLeft--;
+      if (battleTimerEl) battleTimerEl.textContent = battleTimeLeft + 's';
+      if (battleTimeLeft <= 0) endBattle();
     }, 1000);
 
-    var spawnRate = 1400;
-    function scheduleSpawn() {
-      if (!battleRunning) return;
-      spawnPlague();
-      var elapsed = 25 - parseInt(document.getElementById('battleTimer').textContent);
-      spawnRate = Math.max(600, 1400 - elapsed * 40);
-      battleSpawnTimer = setTimeout(scheduleSpawn, spawnRate);
+    // Spawn plaque
+    const spawnRate = () => Math.max(600, 1500 - battleScore * 30);
+    function spawnLoop() {
+      if (!battleActive) return;
+      spawnPlaque();
+      battleSpawnInterval = setTimeout(spawnLoop, spawnRate());
     }
-    scheduleSpawn();
+    spawnLoop();
   }
+
+  function spawnPlaque() {
+    const emptyCells = [];
+    for (let i = 0; i < 9; i++) {
+      if (!cellStates[i]) emptyCells.push(i);
+    }
+    if (emptyCells.length === 0) return;
+    const idx = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+    const type = plaqueTypes[Math.random() < 0.15 ? 2 : (Math.random() < 0.4 ? 1 : 0)];
+    cellStates[idx] = { type, hitsLeft: type.hits, timer: null };
+
+    const cell = document.querySelector(`.battle-cell[data-cell="${idx}"]`);
+    if (cell) {
+      cell.textContent = type.emoji;
+      cell.style.background = 'rgba(255,200,200,0.3)';
+    }
+
+    // Auto expire
+    const expireTime = type.name === '金色菌斑' ? 1500 : 3000;
+    cellStates[idx].timer = setTimeout(() => {
+      if (cellStates[idx] && cellStates[idx].type === type) {
+        cellStates[idx] = null;
+        if (cell) { cell.textContent = '🦷'; cell.style.background = ''; }
+        if (battleActive) {
+          battleLives--;
+          if (battleLivesEl) battleLivesEl.textContent = battleLives;
+          if (battleLives <= 0) endBattle();
+        }
+      }
+    }, expireTime);
+  }
+
+  function endBattle() {
+    battleActive = false;
+    if (battleInterval) clearInterval(battleInterval);
+    if (battleSpawnInterval) clearTimeout(battleSpawnInterval);
+    // Clear all cell timers
+    cellStates.forEach((state, i) => {
+      if (state && state.timer) clearTimeout(state.timer);
+    });
+    cellStates = new Array(9).fill(null);
+    document.querySelectorAll('.battle-cell').forEach(cell => { cell.textContent = '🦷'; cell.style.background = ''; });
+
+    if (battleResult) battleResult.classList.remove('hidden');
+    const resultTitle = document.getElementById('battleResultTitle');
+    const resultScore = document.getElementById('battleResultScore');
+    if (resultScore) resultScore.textContent = `消灭 ${battleScore} 个牙菌斑`;
+    if (resultTitle) {
+      if (battleScore >= 15) resultTitle.textContent = '🏆 口腔守护神!';
+      else if (battleScore >= 8) resultTitle.textContent = '🥈 口腔卫士!';
+      else resultTitle.textContent = '🥉 继续加油!';
+    }
+  }
+
+  // Battle cell click
+  document.querySelectorAll('.battle-cell').forEach(cell => {
+    cell.addEventListener('click', () => {
+      if (!battleActive) return;
+      const idx = parseInt(cell.dataset.cell);
+      const state = cellStates[idx];
+      if (!state) return;
+
+      state.hitsLeft--;
+      if (state.hitsLeft <= 0) {
+        battleScore += state.type.score;
+        if (battleScoreEl) battleScoreEl.textContent = battleScore;
+        if (state.timer) clearTimeout(state.timer);
+        cellStates[idx] = null;
+        cell.textContent = '🦷';
+        cell.style.background = '';
+        // Brief green flash
+        cell.style.background = 'rgba(45,184,123,0.2)';
+        setTimeout(() => { cell.style.background = ''; }, 300);
+      }
+    });
+  });
+
+  if (battleStartBtn) battleStartBtn.addEventListener('click', startBattle);
+  if (battleRetryBtn) battleRetryBtn.addEventListener('click', () => { resetBattle(); startBattle(); });
+
+  // ===== Screen 6: GUM4X Tech =====
+  const techDetails = {
+    repair: {
+      title: '修护牙龈微损伤',
+      desc: '重建牙龈保护屏障，从根源修复牙龈微损伤',
+      num: '86%'
+    },
+    strengthen: {
+      title: '强固牙根附着',
+      desc: '提升牙齿稳固度，强固牙根与牙龈连接',
+      num: '92%'
+    },
+    antibac: {
+      title: '深层抑菌',
+      desc: '减少99.7%口腔有害菌，抑制厌氧菌深层滋生',
+      num: '99.7%'
+    },
+    soothe: {
+      title: '清火舒缓',
+      desc: '金银花+薄荷草本配方，清火降燥舒缓牙龈',
+      num: '94%'
+    }
+  };
+
+  document.querySelectorAll('.tech-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const tech = item.dataset.tech;
+      document.querySelectorAll('.tech-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+
+      const detail = techDetails[tech];
+      const detailEl = document.getElementById('techDetail');
+      if (detailEl && detail) {
+        detailEl.innerHTML = `
+          <div class="tech-detail-content">
+            <div class="tech-detail-num">${detail.num}</div>
+            <div class="tech-detail-text">${detail.title}</div>
+            <div class="tech-detail-text" style="color:var(--gray);font-size:12px">${detail.desc}</div>
+          </div>
+        `;
+      }
+    });
+  });
+
+  // ===== Screen 7: Ingredient Lab =====
+  let addedIngredients = new Set();
+  const labBowlInner = document.getElementById('labBowlInner');
+  const labBowlHint = document.getElementById('labBowlHint');
+  const labProgressEl = document.getElementById('labProgress');
+  const labBowl = document.getElementById('labBowl');
+  const labResult = document.getElementById('labResult');
+
+  const ingredientInfo = {
+    honeysuckle: { name: '金银花', effect: '清火降燥' },
+    mint: { name: '薄荷', effect: '清新口气' },
+    sanqi: { name: '三七', effect: '修护止血' },
+    strontium: { name: '氯化锶', effect: '抗敏舒缓' }
+  };
+
+  document.querySelectorAll('.lab-ingredient').forEach(ing => {
+    ing.addEventListener('click', () => {
+      const key = ing.dataset.ingredient;
+      if (addedIngredients.has(key)) return;
+      addedIngredients.add(key);
+      ing.classList.add('added');
+
+      const info = ingredientInfo[key];
+      if (labBowlHint) labBowlHint.textContent = '';
+      if (labBowlInner) {
+        const tag = document.createElement('div');
+        tag.style.cssText = 'font-size:12px;color:var(--mint-dark);margin:2px 0;';
+        tag.textContent = `✓ ${info.name} · ${info.effect}`;
+        labBowlInner.appendChild(tag);
+      }
+
+      const count = addedIngredients.size;
+      if (labProgressEl) labProgressEl.textContent = `${count} / 4`;
+      if (labBowl && count >= 3) labBowl.classList.add('filled');
+
+      if (count >= 4 && labResult) {
+        labResult.classList.remove('hidden');
+      }
+    });
+  });
+
+  // ===== Screen 8: Clinical Data Cards =====
+  document.querySelectorAll('.data-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const detail = card.querySelector('.data-card-detail');
+      if (detail) detail.classList.toggle('hidden');
+    });
+  });
 
   // ===== Screen 9: Brushing =====
-  function initBrushing() {
-    var toothArea = document.getElementById('toothArea');
-    var progressBar = document.getElementById('brushProgressBar');
-    var directionEl = document.getElementById('brushDirection');
-    var directions = [
-      { arrow: '⬆️', text: '上下刷' },
-      { arrow: '⬇️', text: '内侧刷' },
-      { arrow: '🔄', text: '咬合面刷' }
-    ];
-    var dirIdx = 0;
-    var brushProgress = 0;
-    var teeth = toothArea.querySelectorAll('.tooth');
-    var gums = toothArea.querySelectorAll('.tooth-gum');
-    var cleaned = 0;
-    var total = teeth.length;
+  const brushArea = document.getElementById('brushArea');
+  const brushProgress = document.getElementById('brushProgress');
+  const brushProgressText = document.getElementById('brushProgressText');
+  const brushGum = document.getElementById('brushGum');
+  let brushCleaned = new Set();
+  let brushMoveCount = 0;
 
-    toothArea.addEventListener('touchstart', function(e) { e.stopPropagation(); }, { passive: true });
-    toothArea.addEventListener('touchmove', function(e) {
-      e.stopPropagation();
-      e.preventDefault();
-      var touch = e.touches[0];
-      var el = document.elementFromPoint(touch.clientX, touch.clientY);
-      if (!el) return;
-      var tooth = el.closest('.tooth') || (el.classList.contains('tooth') ? el : null);
-      if (tooth && tooth.classList.contains('dirty')) {
-        tooth.classList.remove('dirty');
-        tooth.classList.add('clean');
-        cleaned++;
-        brushProgress = (cleaned / total) * 100;
-        progressBar.style.width = brushProgress + '%';
+  if (brushArea) {
+    function handleBrushMove(clientX, clientY) {
+      const rect = brushArea.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
 
-        // Foam particle
-        var foam = document.createElement('div');
-        foam.className = 'foam-particle';
-        foam.style.left = (Math.random() * 80 + 10) + '%';
-        foam.style.top = (Math.random() * 80 + 10) + '%';
-        foam.style.width = foam.style.height = (8 + Math.random() * 12) + 'px';
-        foam.style.pointerEvents = 'none';
-        toothArea.appendChild(foam);
-        setTimeout(function() { foam.remove(); }, 800);
-
-        // Change direction hint
-        if (cleaned % 5 === 0 && dirIdx < directions.length - 1) {
-          dirIdx++;
-          directionEl.innerHTML = '<span class="brush-arrow">' + directions[dirIdx].arrow + '</span> ' + directions[dirIdx].text;
+      document.querySelectorAll('.brush-tooth').forEach(tooth => {
+        const tr = tooth.getBoundingClientRect();
+        const tx = tr.left + tr.width / 2 - rect.left;
+        const ty = tr.top + tr.height / 2 - rect.top;
+        const dist = Math.sqrt((x - tx) ** 2 + (y - ty) ** 2);
+        if (dist < 30) {
+          const id = tooth.dataset.tooth;
+          if (!brushCleaned.has(id)) {
+            brushCleaned.add(id);
+            tooth.classList.add('cleaned');
+          }
+          // Add foam
+          addBrushFoam(x, y, rect);
         }
+      });
 
-        // Heal gums when enough teeth cleaned
-        if (brushProgress >= 60) {
-          gums.forEach(function(g) {
-            g.classList.remove('inflamed');
-            g.classList.add('healthy');
-          });
-        }
+      // Update progress
+      const totalTeeth = 6;
+      const cleaned = brushCleaned.size;
+      const pct = Math.round((cleaned / totalTeeth) * 100);
+      if (brushProgress) brushProgress.style.width = pct + '%';
+      if (brushProgressText) brushProgressText.textContent = `清洁度 ${pct}%`;
+
+      // Gum health
+      if (brushGum && cleaned >= 4) {
+        brushGum.classList.add('healthy');
       }
-    });
-
-    // Mouse support
-    var mouseDown = false;
-    toothArea.addEventListener('mousedown', function() { mouseDown = true; });
-    document.addEventListener('mouseup', function() { mouseDown = false; });
-    toothArea.addEventListener('mousemove', function(e) {
-      if (!mouseDown) return;
-      var el = document.elementFromPoint(e.clientX, e.clientY);
-      var tooth = el ? el.closest('.tooth') : null;
-      if (tooth && tooth.classList.contains('dirty')) {
-        tooth.classList.remove('dirty');
-        tooth.classList.add('clean');
-        cleaned++;
-        brushProgress = (cleaned / total) * 100;
-        progressBar.style.width = brushProgress + '%';
-        if (brushProgress >= 60) {
-          gums.forEach(function(g) { g.classList.remove('inflamed'); g.classList.add('healthy'); });
-        }
-      }
-    });
-  }
-
-  // ===== Screen 10: Before/After =====
-  function initCompareSlider() {
-    var container = document.querySelector('.compare-container');
-    var slider = document.getElementById('compareSlider');
-    var afterEl = document.getElementById('compareAfter');
-    var feelingEl = document.getElementById('compareFeeling');
-    var isDragging = false;
-    var days = document.querySelectorAll('.compare-day');
-    var feelings = {
-      0: '刚开始使用，坚持就是胜利',
-      7: '第7天，牙龈开始舒适',
-      14: '第14天，牙齿逐渐亮白',
-      28: '第28天，笑容自信绽放！'
-    };
-
-    function updateSlider(x) {
-      var rect = container.getBoundingClientRect();
-      var pos = Math.max(0, Math.min(1, (x - rect.left) / rect.width));
-      slider.style.left = (pos * 100) + '%';
-      afterEl.style.clipPath = 'inset(0 ' + ((1 - pos) * 100) + '% 0 0)';
     }
 
-    slider.addEventListener('touchstart', function(e) { e.stopPropagation(); isDragging = true; }, { passive: true });
-    document.addEventListener('touchmove', function(e) {
-      if (!isDragging) return;
-      updateSlider(e.touches[0].clientX);
-    }, { passive: true });
-    document.addEventListener('touchend', function() { isDragging = false; });
+    function addBrushFoam(x, y, rect) {
+      brushMoveCount++;
+      if (brushMoveCount % 3 !== 0) return;
+      const foam = document.createElement('div');
+      foam.style.cssText = `
+        position:absolute; left:${x - 4}px; top:${y - 4}px;
+        width:8px; height:8px; border-radius:50%;
+        background:rgba(255,255,255,0.8);
+        pointer-events:none; z-index:4;
+        animation:brushFoamFade 1s ease forwards;
+      `;
+      brushArea.appendChild(foam);
+      setTimeout(() => foam.remove(), 1000);
+    }
 
-    slider.addEventListener('mousedown', function() { isDragging = true; });
-    document.addEventListener('mousemove', function(e) {
-      if (!isDragging) return;
-      updateSlider(e.clientX);
-    });
-    document.addEventListener('mouseup', function() { isDragging = false; });
+    // Add foam animation
+    const style = document.createElement('style');
+    style.textContent = `@keyframes brushFoamFade{0%{opacity:0.8;transform:scale(1)}100%{opacity:0;transform:scale(2)}}`;
+    document.head.appendChild(style);
 
-    // Click to position
-    container.addEventListener('click', function(e) {
-      updateSlider(e.clientX);
-    });
+    brushArea.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const touch = e.touches[0];
+      handleBrushMove(touch.clientX, touch.clientY);
+    }, { passive: false });
 
-    // Timeline days
-    days.forEach(function(day) {
-      day.addEventListener('click', function() {
-        days.forEach(function(d) { d.classList.remove('active'); });
-        day.classList.add('active');
-        var dayVal = parseInt(day.getAttribute('data-day'));
-        feelingEl.textContent = feelings[dayVal] || '';
-        // Move slider to correspond
-        var pct = dayVal / 28;
-        slider.style.left = (pct * 100) + '%';
-        afterEl.style.clipPath = 'inset(0 ' + ((1 - pct) * 100) + '% 0 0)';
-      });
-    });
+    brushArea.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const touch = e.touches[0];
+      handleBrushMove(touch.clientX, touch.clientY);
+    }, { passive: false });
+
+    // Mouse support
+    let mouseDown = false;
+    brushArea.addEventListener('mousedown', (e) => { mouseDown = true; handleBrushMove(e.clientX, e.clientY); });
+    brushArea.addEventListener('mousemove', (e) => { if (mouseDown) handleBrushMove(e.clientX, e.clientY); });
+    brushArea.addEventListener('mouseup', () => { mouseDown = false; });
+    brushArea.addEventListener('mouseleave', () => { mouseDown = false; });
   }
+
+  // ===== Screen 10: Whitening Compare =====
+  const compareTeeth = document.getElementById('compareTeeth');
+  const compareFeeling = document.getElementById('compareFeeling');
+  const dayFeelings = {
+    1: '开始使用，期待变化...',
+    7: '逐渐感受到清新',
+    14: '牙齿明显更洁净',
+    28: '焕白效果显著，笑容更自信!'
+  };
+
+  document.querySelectorAll('.compare-day').forEach(day => {
+    day.addEventListener('click', () => {
+      document.querySelectorAll('.compare-day').forEach(d => d.classList.remove('active'));
+      day.classList.add('active');
+      const dayNum = parseInt(day.dataset.day);
+
+      if (compareTeeth) {
+        const brightness = 0.7 + (dayNum / 28) * 0.5;
+        compareTeeth.querySelectorAll('.compare-tooth').forEach(t => {
+          t.style.filter = `brightness(${brightness})`;
+        });
+      }
+      if (compareFeeling) compareFeeling.textContent = dayFeelings[dayNum] || '';
+    });
+  });
 
   // ===== Screen 11: Product Family =====
-  var familyScroll = document.querySelector('.family-scroll');
-  if (familyScroll) {
-    familyScroll.addEventListener('touchstart', function(e) { e.stopPropagation(); }, { passive: true });
+  const familySlider = document.getElementById('familySlider');
+  const familyDots = document.getElementById('familyDots');
+  let currentFamily = 0;
+
+  function showFamilyCard(index) {
+    const cards = familySlider.querySelectorAll('.family-card');
+    const dots = familyDots.querySelectorAll('.family-dot');
+    cards.forEach((c, i) => c.classList.toggle('active', i === index));
+    dots.forEach((d, i) => d.classList.toggle('active', i === index));
+    currentFamily = index;
   }
 
-  // ===== Screen 12: 笑容故事 =====
-  var storyCards = document.querySelectorAll('.story-card');
-  var currentStory = 0;
-  var storiesScroll = document.querySelector('.stories-scroll');
-
-  function showStory(idx) {
-    currentStory = idx;
-    storyCards.forEach(function(card, i) {
-      if (i === idx) {
-        card.style.display = 'flex';
-        card.style.opacity = '1';
-        card.style.transform = 'translateX(0)';
-      } else {
-        card.style.display = 'none';
+  if (familySlider) {
+    let familyStartX = 0;
+    familySlider.addEventListener('touchstart', (e) => {
+      familyStartX = e.touches[0].clientX;
+    });
+    familySlider.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - familyStartX;
+      if (Math.abs(dx) > 40) {
+        if (dx < 0 && currentFamily < 2) showFamilyCard(currentFamily + 1);
+        if (dx > 0 && currentFamily > 0) showFamilyCard(currentFamily - 1);
       }
     });
   }
-  showStory(0);
-
-  if (storiesScroll) {
-    var storyTouchStartX = 0;
-    storiesScroll.addEventListener('touchstart', function(e) {
-      e.stopPropagation();
-      storyTouchStartX = e.touches[0].clientX;
-    }, { passive: true });
-    storiesScroll.addEventListener('touchend', function(e) {
-      e.stopPropagation();
-      var dx = storyTouchStartX - e.changedTouches[0].clientX;
-      if (Math.abs(dx) > 40) {
-        var next = currentStory + (dx > 0 ? 1 : -1);
-        if (next >= 0 && next < storyCards.length) showStory(next);
-      }
-    }, { passive: true });
+  if (familyDots) {
+    familyDots.querySelectorAll('.family-dot').forEach((dot, i) => {
+      dot.addEventListener('click', () => showFamilyCard(i));
+    });
   }
 
   // ===== Screen 13: Reviews Carousel =====
-  var reviewsTrack = document.getElementById('reviewsTrack');
-  var reviewsDotsContainer = document.getElementById('reviewsDots');
-  var reviewCards = document.querySelectorAll('.review-card');
-  var currentReview = 0;
-  var reviewAutoTimer;
+  const reviewsCarousel = document.getElementById('reviewsCarousel');
+  let reviewIndex = 0;
+  let reviewAutoTimer = null;
 
-  // Create dots
-  for (var ri = 0; ri < reviewCards.length; ri++) {
-    var rdot = document.createElement('div');
-    rdot.className = 'reviews-dot' + (ri === 0 ? ' active' : '');
-    reviewsDotsContainer.appendChild(rdot);
-  }
-  var reviewDots = document.querySelectorAll('.reviews-dot');
-
-  function goToReview(idx) {
-    currentReview = idx;
-    reviewsTrack.style.transform = 'translateX(-' + (idx * 100) + '%)';
-    reviewDots.forEach(function(d, i) { d.classList.toggle('active', i === idx); });
+  function showReview(index) {
+    if (!reviewsCarousel) return;
+    const cards = reviewsCarousel.querySelectorAll('.review-card');
+    cards.forEach((c, i) => {
+      c.style.display = i === index ? 'block' : 'none';
+    });
+    reviewIndex = index;
   }
 
   function startReviewAuto() {
-    reviewAutoTimer = setInterval(function() {
-      goToReview((currentReview + 1) % reviewCards.length);
-    }, 4000);
+    if (reviewAutoTimer) clearInterval(reviewAutoTimer);
+    reviewAutoTimer = setInterval(() => {
+      const cards = reviewsCarousel ? reviewsCarousel.querySelectorAll('.review-card') : [];
+      const next = (reviewIndex + 1) % cards.length;
+      showReview(next);
+    }, 3000);
   }
-  startReviewAuto();
 
-  var reviewsCarousel = document.querySelector('.reviews-carousel');
   if (reviewsCarousel) {
-    var reviewTouchStartX = 0;
-    reviewsCarousel.addEventListener('touchstart', function(e) {
-      e.stopPropagation();
-      reviewTouchStartX = e.touches[0].clientX;
-      clearInterval(reviewAutoTimer);
-    }, { passive: true });
-    reviewsCarousel.addEventListener('touchend', function(e) {
-      e.stopPropagation();
-      var dx = reviewTouchStartX - e.changedTouches[0].clientX;
-      if (Math.abs(dx) > 40) {
-        var next = currentReview + (dx > 0 ? 1 : -1);
-        if (next >= 0 && next < reviewCards.length) goToReview(next);
-      }
-      startReviewAuto();
-    }, { passive: true });
+    showReview(0);
+    startReviewAuto();
   }
 
-  // ===== Screen 14: Brand Number Animation =====
-  var brandAnimated = false;
+  // ===== Screen 14: Brand Power - Number Animation =====
   function animateBrandNumbers() {
-    if (brandAnimated) return;
-    brandAnimated = true;
-    var nums = document.querySelectorAll('.brand-stat-num');
-    nums.forEach(function(num) {
-      var target = parseInt(num.getAttribute('data-target'));
-      var current = 0;
-      var duration = 1500;
-      var start = Date.now();
-      function update() {
-        var elapsed = Date.now() - start;
-        var progress = Math.min(elapsed / duration, 1);
-        // Ease out
-        progress = 1 - Math.pow(1 - progress, 3);
-        current = Math.round(target * progress);
-        num.textContent = current;
-        if (elapsed < duration) requestAnimationFrame(update);
-      }
-      update();
+    document.querySelectorAll('.brand-stat-num').forEach(el => {
+      const target = parseInt(el.dataset.target);
+      if (!target) return;
+      let current = 0;
+      const step = Math.max(1, Math.floor(target / 40));
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) {
+          current = target;
+          clearInterval(timer);
+        }
+        el.textContent = current;
+      }, 40);
     });
   }
 
   // ===== Screen 15: CTA Ripple =====
-  var ctaArea = document.getElementById('ctaRippleArea');
-  var smileEmojis = ['😊', '😁', '😄', '🥰', '😆', '✨', '💚'];
-  if (ctaArea) {
-    ctaArea.addEventListener('click', function(e) {
-      // Create floating smile
-      var smile = document.createElement('div');
-      smile.textContent = smileEmojis[Math.floor(Math.random() * smileEmojis.length)];
-      smile.style.cssText = 'position:absolute;font-size:28px;pointer-events:none;z-index:10;' +
-        'left:' + (Math.random() * 80 + 10) + '%;bottom:50%;' +
-        'animation:ctaSmileFloat 1.5s ease-out forwards;';
-      ctaArea.appendChild(smile);
-      setTimeout(function() { smile.remove(); }, 1500);
+  const ctaRippleArea = document.getElementById('ctaRippleArea');
+  if (ctaRippleArea) {
+    ctaRippleArea.addEventListener('click', (e) => {
+      const smiley = document.createElement('div');
+      const emojis = ['😊', '😁', '😄', '🥰', '💚'];
+      smiley.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      smiley.style.cssText = `
+        position:fixed; left:${e.clientX}px; top:${e.clientY}px;
+        font-size:28px; pointer-events:none; z-index:999;
+        animation:ctaSmileUp 1.5s ease forwards;
+      `;
+      document.body.appendChild(smiley);
+      setTimeout(() => smiley.remove(), 1500);
     });
   }
 
-  // Add CTA smile float keyframes
-  var style = document.createElement('style');
-  style.textContent = '@keyframes ctaSmileFloat{0%{transform:translateY(0) scale(0.5);opacity:1}100%{transform:translateY(-80px) scale(1.2);opacity:0}}';
-  document.head.appendChild(style);
-
-  // ===== Init =====
-  function init() {
-    initBrushing();
-    initCompareSlider();
-    initBattleGame();
-    fixDataCardHeights();
-    triggerPageAnimations(0);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  // Add smile animation
+  const smileStyle = document.createElement('style');
+  smileStyle.textContent = `@keyframes ctaSmileUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(1.5)}}`;
+  document.head.appendChild(smileStyle);
 
 })();
