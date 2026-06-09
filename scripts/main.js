@@ -1,8 +1,8 @@
 /* ========================================
    纳爱斯·根源修护力 · 全新交互逻辑
    ======================================== */
-(function(){
-  'use strict';
+document.addEventListener('DOMContentLoaded', function(){
+'use strict';
 
   /* ===== 全局状态 ===== */
   const PAGES = document.querySelectorAll('.page');
@@ -32,11 +32,13 @@
 
   // 创建导航
   const nav = document.getElementById('pageNav');
-  for (let i = 0; i < TOTAL; i++) {
-    const dot = document.createElement('button');
-    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
-    dot.addEventListener('click', () => goToPage(i));
-    nav.appendChild(dot);
+  if (nav) {
+    for (let i = 0; i < TOTAL; i++) {
+      const dot = document.createElement('button');
+      dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+      dot.addEventListener('click', () => goToPage(i));
+      nav.appendChild(dot);
+    }
   }
 
   // 触摸滑动
@@ -844,4 +846,4 @@
   PAGES[0].classList.add('active');
   triggerPageEnter(0);
 
-})();
+});
