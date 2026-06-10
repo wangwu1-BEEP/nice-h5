@@ -820,7 +820,7 @@ document.addEventListener('DOMContentLoaded', function(){
     animRipples();
 
     smilePage.addEventListener('click', e => {
-      if (currentPage !== 15) return;
+      if (currentPage !== 14) return;
       const rect = smilePage.getBoundingClientRect();
       ripples.push(new Ripple(e.clientX - rect.left, e.clientY - rect.top));
       clickCount++;
