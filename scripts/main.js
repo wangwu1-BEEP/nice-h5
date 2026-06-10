@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // 排除交互区域
   function isExcluded(el) {
-    const ids = ['battleGrid','endoscopeScene','brushArea','parallelHandle','chainContainer','battleResult','familyProducts','labBottles','dataWall'];
+    const ids = ['battleGrid','endoscopeScene','brushArea','parallelDivider','chainContainer','battleResult','familyProducts','labBottles','dataWall'];
     let node = el;
     while (node && node !== document) {
       if (ids.includes(node.id) || node.classList.contains('battle-cell') || node.classList.contains('battle-start-btn') || node.classList.contains('br-retry') || node.classList.contains('cause-dot') || node.classList.contains('lab-bottle') || node.classList.contains('fd') || node.classList.contains('data-card-v3')) return true;
@@ -217,9 +217,13 @@ document.addEventListener('DOMContentLoaded', function(){
     function showProduct(idx) {
       idx = Math.max(0, Math.min(products.length - 1, idx));
       products.forEach((p, i) => {
-        p.classList.toggle('active', i === idx);
-        p.style.opacity = i === idx ? '1' : '0.3';
-        p.style.transform = i === idx ? 'scale(1)' : 'scale(0.92)';
+        if (i === idx) {
+          p.classList.add('active');
+          p.style.display = 'flex';
+        } else {
+          p.classList.remove('active');
+          p.style.display = 'none';
+        }
       });
       dots.forEach((d, i) => d.classList.toggle('active', i === idx));
       currentIdx = idx;

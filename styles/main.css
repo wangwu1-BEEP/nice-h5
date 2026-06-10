@@ -301,7 +301,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 }
 .descent-product.descended{transform:translateY(0)}
 .descent-product-img{
-  width:45vw;max-width:200px;display:block;margin:0 auto;
+  width:28vw;max-width:120px;display:block;margin:0 auto;
 }
 .descent-product-name{
   font-size:1.1rem;font-weight:700;color:#A5D6A7;
@@ -340,10 +340,10 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 }
 .lab-bottle{
   display:flex;flex-direction:column;align-items:center;
-  padding:12px 10px;border-radius:14px;
+  padding:14px 12px;border-radius:14px;
   background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
   cursor:pointer;transition:all .4s;
-  min-width:70px;
+  min-width:76px;
 }
 .lab-bottle:hover{transform:translateY(-2px)}
 .lab-bottle.unlocked{
@@ -351,7 +351,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
   box-shadow:0 0 12px rgba(45,184,123,.2);
   transform:scale(1.05);
 }
-.bottle-svg{width:36px;height:50px;margin-bottom:6px}
+.bottle-svg{width:42px;height:58px;margin-bottom:6px}
 .bottle-name{font-size:.7rem;font-weight:700;color:rgba(255,255,255,.6)}
 .bottle-check{font-size:.6rem;color:#2DB87B;opacity:0;transition:opacity .3s;margin-top:2px}
 .lab-bottle.unlocked .bottle-check{opacity:1}
@@ -361,12 +361,12 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
   max-width:280px;
 }
 .lab-result{
-  margin-top:12px;opacity:0;transition:all .8s;
+  margin-top:14px;opacity:0;transition:all .8s;
   display:flex;flex-direction:column;align-items:center;
 }
 .lab-result.show{opacity:1}
-.lab-result-img{width:30vw;max-width:130px;display:block;margin:0 auto}
-.lab-result-text{font-size:.85rem;color:#A5D6A7;margin-top:6px}
+.lab-result-img{width:36vw;max-width:160px;display:block;margin:0 auto}
+.lab-result-text{font-size:.92rem;color:#A5D6A7;margin-top:8px;font-weight:700}
 
 /* ============================================================
    节点8：修复可视化
@@ -446,26 +446,25 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 }
 .battle-grid{
   display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
-  width:100%;max-width:280px;margin:0 auto;
+  width:100%;max-width:260px;margin:0 auto;
 }
 .battle-cell{
   aspect-ratio:1;border-radius:12px;
   background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
   position:relative;cursor:pointer;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;
 }
 .cell-tooth{
   position:absolute;inset:0;
   display:flex;align-items:center;justify-content:center;
   opacity:.3;
 }
-.cell-tooth svg{width:28px;height:35px}
+.cell-tooth svg{width:24px;height:30px}
 .plaque-shape{
   position:absolute;inset:0;
   display:flex;align-items:center;justify-content:center;
   opacity:0;transition:opacity .3s;z-index:2;
 }
-.plaque-shape svg{width:80%;height:80%}
+.plaque-shape svg{width:65%;height:65%}
 .battle-cell.has-plaque .plaque-shape{opacity:1}
 .battle-cell.has-plaque .cell-tooth{opacity:.15}
 .battle-cell.repairing{animation:repairFlash .4s}
@@ -529,18 +528,23 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
   height:100%;display:flex;flex-direction:column;
   align-items:center;justify-content:center;
   transition:width .1s;overflow:hidden;
-  position:relative;
+  position:relative;gap:10px;padding:12px 8px;
 }
 .parallel-left{background:linear-gradient(180deg,#5C3A1A,#8B6B4A);width:50%}
 .parallel-right{background:linear-gradient(180deg,#F8FFFE,#A5D6A7);width:50%}
-.parallel-left svg,.parallel-right svg{width:80px;height:100px}
-.pl-label,.pr-label{font-size:.82rem;font-weight:700;text-align:center;margin-bottom:6px}
+.parallel-tooth-svg{width:70px;height:95px}
+.pl-label,.pr-label{font-size:.82rem;font-weight:700;text-align:center}
 .pl-label{color:#FFB74D}
 .pr-label{color:#2DB87B}
-.pl-scene,.pr-scene{display:flex;flex-direction:column;align-items:center;gap:6px}
-.pl-tooth-svg{width:70px;height:90px}
-.pr-benefits{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:120px}
-.pr-benefits span{font-size:.6rem;padding:2px 6px;border-radius:8px;background:rgba(45,184,123,.15);color:#2DB87B}
+.pl-issues,.pr-benefits{display:flex;flex-direction:column;align-items:center;gap:4px}
+.pl-issues span{
+  font-size:.65rem;padding:2px 8px;border-radius:8px;
+  background:rgba(211,47,47,.15);color:#E57373;
+}
+.pr-benefits span{
+  font-size:.65rem;padding:2px 8px;border-radius:8px;
+  background:rgba(45,184,123,.15);color:#2DB87B;
+}
 .parallel-slogan{font-size:.85rem;color:rgba(255,255,255,.5);margin-top:10px;text-align:center}
 .parallel-divider{
   position:absolute;top:0;bottom:0;width:4px;
@@ -559,21 +563,22 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 .family-products{
   width:100%;max-width:360px;margin:0 auto;
   overflow:hidden;touch-action:pan-y;
+  position:relative;
 }
 .family-product{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:16px;
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:20px 16px;
   background:linear-gradient(135deg,rgba(165,214,167,.08),rgba(45,184,123,.12));
   border:1px solid rgba(165,214,167,.2);border-radius:18px;
-  min-height:56vh;
-  transition:all .4s;opacity:.3;transform:scale(.92);
+  min-height:62vh;
+  transition:all .4s;
 }
-.family-product.active{opacity:1;transform:scale(1)}
-.fp-img{width:42vw;max-width:190px;display:block;margin:0 auto 12px;animation:float 3s ease-in-out infinite}
+.family-product.active{display:flex}
+.fp-img{width:48vw;max-width:210px;display:block;margin:0 auto 14px;animation:float 3s ease-in-out infinite}
 .fp-info{text-align:center}
-.fp-name{font-size:1.05rem;font-weight:900;color:#A5D6A7}
-.fp-spec{font-size:.78rem;color:rgba(165,214,167,.6);margin-top:4px}
-.fp-desc{font-size:.75rem;color:rgba(255,255,255,.5);margin-top:8px;line-height:1.5;max-width:260px;margin-left:auto;margin-right:auto}
+.fp-name{font-size:1.1rem;font-weight:900;color:#A5D6A7}
+.fp-spec{font-size:.82rem;color:rgba(165,214,167,.6);margin-top:6px}
+.fp-desc{font-size:.78rem;color:rgba(255,255,255,.5);margin-top:10px;line-height:1.5;max-width:280px;margin-left:auto;margin-right:auto}
 .family-dots{
   display:flex;gap:8px;justify-content:center;margin-top:12px;
 }
@@ -784,14 +789,10 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 .brush-hint{font-size:.72rem;color:rgba(165,214,167,.4);text-align:center;margin-top:4px}
 
 /* ---------- 平行世界补充 ---------- */
-.pd-handle{
-  position:absolute;top:0;width:4px;height:100%;
-  background:#fff;border-radius:2px;
-  left:50%;transform:translateX(-50%);z-index:10;
-  cursor:ew-resize;
+.pl-issues span{
+  display:block;font-size:.65rem;padding:2px 8px;border-radius:8px;
+  background:rgba(211,47,47,.15);color:#E57373;margin:2px 0;
 }
-.pl-issues{list-style:none;padding:8px;font-size:.72rem;color:rgba(255,255,255,.6);line-height:1.6}
-.pl-issues li::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#E57373;margin-right:6px;vertical-align:middle}
 
 /* ---------- 产品家族补充 ---------- */
 .family-hint{font-size:.68rem;color:rgba(165,214,167,.4);text-align:center;margin-top:6px}
