@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // 排除交互区域
   function isExcluded(el) {
-    const ids = ['battleGrid','endoscopeScene','brushArea','pmSliderThumb','chainContainer','battleResult','familyScroll','labBottles','dataWall'];
+    const ids = ['battleGrid','endoscopeScene','brushArea','pmSliderThumb','pmSliderTrack','chainContainer','battleResult','familyScroll','labBottles','dataWall'];
     let node = el;
     while (node && node !== document) {
       if (ids.includes(node.id) || node.classList.contains('battle-cell') || node.classList.contains('battle-start-btn') || node.classList.contains('br-retry') || node.classList.contains('cause-dot') || node.classList.contains('lab-bottle') || node.classList.contains('fd') || node.classList.contains('data-card-v3')) return true;
@@ -792,45 +792,39 @@ document.addEventListener('DOMContentLoaded', function(){
   });
 
   safeInit('parallel', function initParallel() {
-    const toothSvg = document.getElementById('pmToothSvg');
+    const mirror = document.querySelector('.parallel-mirror');
+    const pmLeft = document.querySelector('.pm-side-bad');
+    const pmRight = document.querySelector('.pm-side-good');
     const sliderTrack = document.querySelector('.pm-slider-track');
     const sliderThumb = document.querySelector('.pm-slider-thumb');
-    if (!toothSvg || !sliderTrack || !sliderThumb) return;
+    if (!mirror || !pmLeft || !pmRight || !sliderTrack || !sliderThumb) return;
 
     let splitPercent = 50;
     let dragging = false;
 
     function applySplit(pct) {
-      pct = Math.max(15, Math.min(85, pct));
+      pct = Math.max(20, Math.min(80, pct));
       splitPercent = pct;
-      // Update SVG clipPath rects: left side is "bad" (yellow/brown), right side is "good" (white)
-      const clipLeft = toothSvg.querySelector('#pmClipLeft rect');
-      const clipRight = toothSvg.querySelector('#pmClipRight rect');
-      const mirrorLine = toothSvg.querySelector('#pmMirrorLine');
-      if (clipLeft) { clipLeft.setAttribute('width', pct + '%'); }
-      if (clipRight) { clipRight.setAttribute('x', pct + '%'); clipRight.setAttribute('width', (100 - pct) + '%'); }
-      if (mirrorLine) { mirrorLine.setAttribute('x1', pct + '%'); mirrorLine.setAttribute('x2', pct + '%'); }
-      // Update slider thumb position
+      pmLeft.style.flex = '0 0 ' + pct + '%';
+      pmRight.style.flex = '0 0 ' + (100 - pct) + '%';
       sliderThumb.style.left = pct + '%';
-      // Update track gradient
-      sliderTrack.style.background = `linear-gradient(90deg, #D32F2F 0%, #D32F2F ${pct}%, #2DB87B ${pct}%, #2DB87B 100%)`;
+      sliderTrack.style.background = 'linear-gradient(90deg, #8B6B4A 0%, #8B6B4A ' + pct + '%, #2DB87B ' + pct + '%, #2DB87B 100%)';
     }
 
-    sliderThumb.addEventListener('pointerdown', e => {
+    sliderThumb.addEventListener('pointerdown', function(e) {
       dragging = true;
       sliderThumb.setPointerCapture(e.pointerId);
     });
-    sliderThumb.addEventListener('pointermove', e => {
+    sliderThumb.addEventListener('pointermove', function(e) {
       if (!dragging) return;
-      const rect = sliderTrack.getBoundingClientRect();
+      var rect = sliderTrack.getBoundingClientRect();
       applySplit((e.clientX - rect.left) / rect.width * 100);
     });
-    sliderThumb.addEventListener('pointerup', () => { dragging = false; });
+    sliderThumb.addEventListener('pointerup', function() { dragging = false; });
 
-    // Also allow clicking on the track to set position
-    sliderTrack.addEventListener('click', e => {
+    sliderTrack.addEventListener('click', function(e) {
       if (e.target === sliderThumb) return;
-      const rect = sliderTrack.getBoundingClientRect();
+      var rect = sliderTrack.getBoundingClientRect();
       applySplit((e.clientX - rect.left) / rect.width * 100);
     });
 

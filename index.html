@@ -540,47 +540,36 @@
 <!-- 节点12：平行世界 -->
 <section class="page page-parallel" id="page-parallel">
   <div class="parallel-mirror" id="parallelMirror">
-    <div class="pm-tooth" id="pmTooth">
-      <svg viewBox="0 0 200 300" class="pm-tooth-svg" id="pmToothSvg">
-        <defs>
-          <clipPath id="pmClipLeft"><rect x="0" y="0" width="100" height="300"/></clipPath>
-          <clipPath id="pmClipRight"><rect x="100" y="0" width="100" height="300"/></clipPath>
-        </defs>
-        <!-- 左侧：问题牙齿 -->
-        <g clip-path="url(#pmClipLeft)" class="pm-bad-side">
-          <path d="M100,15 C70,15 40,45 37,95 C34,145 47,195 57,245 C67,280 87,310 100,315 C113,310 133,280 143,245 C153,195 166,145 163,95 C160,45 130,15 100,15 Z" fill="#E8D5A0" stroke="#C4A000" stroke-width="1.5"/>
-          <path d="M55,40 Q100,22 145,40" fill="#D32F2F" opacity="0.7"/>
-          <line x1="70" y1="80" x2="65" y2="150" stroke="#8B4513" stroke-width="1.5" opacity="0.6"/>
-          <line x1="130" y1="90" x2="135" y2="160" stroke="#8B4513" stroke-width="1.5" opacity="0.6"/>
-          <circle cx="60" cy="120" r="3" fill="#8B4513" opacity="0.4"/>
-          <circle cx="140" cy="130" r="2" fill="#8B4513" opacity="0.4"/>
-        </g>
-        <!-- 右侧：健康牙齿 -->
-        <g clip-path="url(#pmClipRight)" class="pm-good-side">
-          <path d="M100,15 C70,15 40,45 37,95 C34,145 47,195 57,245 C67,280 87,310 100,315 C113,310 133,280 143,245 C153,195 166,145 163,95 C160,45 130,15 100,15 Z" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="1.5"/>
-          <path d="M55,42 Q100,26 145,42" fill="#F8BBD0" opacity="0.5"/>
-          <ellipse cx="100" cy="150" rx="20" ry="3" fill="rgba(255,255,255,0.4)"/>
-        </g>
-        <!-- 镜面分割线 -->
-        <line x1="100" y1="0" x2="100" y2="300" stroke="rgba(255,255,255,0.3)" stroke-width="1" class="pm-mirror-line" id="pmMirrorLine"/>
+    <!-- 左侧：没有纳爱斯 -->
+    <div class="pm-side pm-side-bad">
+      <svg viewBox="0 0 200 300" class="pm-tooth-svg">
+        <path d="M100,15 C70,15 40,45 37,95 C34,145 47,195 57,245 C67,280 87,310 100,315 C113,310 133,280 143,245 C153,195 166,145 163,95 C160,45 130,15 100,15 Z" fill="#E8D5A0" stroke="#C4A000" stroke-width="1.5"/>
+        <path d="M55,40 Q100,22 145,40" fill="#D32F2F" opacity="0.7"/>
+        <line x1="70" y1="80" x2="65" y2="150" stroke="#8B4513" stroke-width="1.5" opacity="0.6"/>
+        <line x1="130" y1="90" x2="135" y2="160" stroke="#8B4513" stroke-width="1.5" opacity="0.6"/>
+        <circle cx="60" cy="120" r="3" fill="#8B4513" opacity="0.4"/>
+        <circle cx="140" cy="130" r="2" fill="#8B4513" opacity="0.4"/>
       </svg>
+      <span class="pm-side-item">敏感酸痛</span>
     </div>
-    <div class="pm-slider-track" id="pmSliderTrack">
-      <div class="pm-slider-thumb" id="pmSliderThumb"></div>
+    <!-- 右侧：使用纳爱斯 -->
+    <div class="pm-side pm-side-good">
+      <svg viewBox="0 0 200 300" class="pm-tooth-svg">
+        <path d="M100,15 C70,15 40,45 37,95 C34,145 47,195 57,245 C67,280 87,310 100,315 C113,310 133,280 143,245 C153,195 166,145 163,95 C160,45 130,15 100,15 Z" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="1.5"/>
+        <path d="M55,42 Q100,26 145,42" fill="#F8BBD0" opacity="0.5"/>
+        <ellipse cx="100" cy="150" rx="20" ry="3" fill="rgba(255,255,255,0.4)"/>
+      </svg>
+      <span class="pm-side-item">无惧冷热</span>
     </div>
   </div>
-  <div class="pm-labels">
-    <div class="pm-label-left">
-      <span class="pm-label-title">没有纳爱斯</span>
-      <span class="pm-label-item">牙龈出血</span>
-      <span class="pm-label-item">牙齿泛黄</span>
-      <span class="pm-label-item">敏感酸痛</span>
+  <div class="pm-slider" id="pmSlider">
+    <div class="pm-slider-track" id="pmSliderTrack">
+      <div class="pm-slider-fill" id="pmSliderFill"></div>
+      <div class="pm-slider-thumb" id="pmSliderThumb"></div>
     </div>
-    <div class="pm-label-right">
-      <span class="pm-label-title">使用纳爱斯</span>
-      <span class="pm-label-item">牙龈健康</span>
-      <span class="pm-label-item">牙齿洁白</span>
-      <span class="pm-label-item">无惧冷热</span>
+    <div class="pm-slider-labels">
+      <span>没有纳爱斯</span>
+      <span>使用纳爱斯</span>
     </div>
   </div>
   <p class="parallel-slogan">同一口牙，两种人生</p>
@@ -687,18 +676,20 @@
 
 <!-- 节点15：笑容涟漪 -->
 <section class="page page-smile" id="page-smile">
-  <div class="smile-silhouette">
-    <svg viewBox="0 0 300 100" class="smile-svg" id="smileSvg">
-      <path d="M50,50 Q150,100 250,50" stroke="rgba(255,255,255,0.15)" stroke-width="4" fill="none" class="smile-arc" id="smileArc"/>
-    </svg>
-  </div>
   <canvas class="smile-canvas" id="smileCanvas"></canvas>
-  <div class="smile-brand" id="smileBrand" style="opacity:0">
-    <img src="logo.png" alt="纳爱斯" class="smile-logo">
-    <h2 class="smile-slogan">根源修护力 笑容超元气</h2>
-    <img src="product-120g.png" alt="纳爱斯牙膏" class="smile-product">
+  <div class="smile-content">
+    <div class="smile-silhouette">
+      <svg viewBox="0 0 300 100" class="smile-svg" id="smileSvg">
+        <path d="M50,50 Q150,100 250,50" stroke="rgba(255,255,255,0.15)" stroke-width="4" fill="none" class="smile-arc" id="smileArc"/>
+      </svg>
+    </div>
+    <div class="smile-brand" id="smileBrand" style="opacity:0">
+      <img src="logo.png" alt="纳爱斯" class="smile-logo">
+      <h2 class="smile-slogan">根源修护力 笑容超元气</h2>
+      <img src="product-120g.png" alt="纳爱斯牙膏" class="smile-product">
+    </div>
+    <p class="smile-hint">点击释放笑容涟漪</p>
   </div>
-  <p class="smile-hint">点击释放笑容涟漪</p>
 </section>
 
 <!-- 全局氛围粒子 -->
