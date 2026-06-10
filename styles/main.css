@@ -862,6 +862,9 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 /* ---------- 笑容补充 ---------- */
 .smile-hint{font-size:.72rem;color:rgba(165,214,167,.4);text-align:center;margin-top:4px}
 .smile-product{width:35vw;max-width:140px;margin:8px auto;display:block}
+.smile-qrcode{margin-top:16px;text-align:center}
+.qrcode-img{width:100px;height:100px;border-radius:12px;border:3px solid rgba(255,255,255,.3);display:block;margin:0 auto}
+.qrcode-text{color:rgba(255,255,255,.7);font-size:.7rem;margin-top:6px;letter-spacing:1px}
 .smile-svg{width:100%;height:auto}
 
 /* ---------- Descent动画补充 ---------- */
