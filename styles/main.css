@@ -1,512 +1,810 @@
-/* ========================================
-   纳爱斯·根源修护力 · 全新视觉体系
-   ======================================== */
+/* ============================================================
+   纳爱斯·根源修护力 笑容超元气 — 全局样式
+   ============================================================ */
 
-/* --- 基础重置 --- */
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans-serif;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;user-select:none}
+/* ---------- 基础重置 ---------- */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
 
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+/* ---------- 页面基础 ---------- */
+.page{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .8s;pointer-events:none;overflow:hidden;
+  text-align:center;
+}
+.page.active{opacity:1;pointer-events:auto}
 
-:root{
-  --mint:#2DB87B;
-  --cyan:#4ECDC4;
-  --orange:#FF6B35;
-  --white:#F8FFFE;
-  --night:#0D3B2E;
-  --ink:#1A1A2E;
-  --red:#D32F2F;
-  --gold:#FFD700;
+/* ---------- 通用标题 ---------- */
+.section-title{
+  width:100%;text-align:center;
+  font-size:1.6rem;font-weight:900;letter-spacing:.08em;
+  margin-bottom:6px;
+}
+.section-subtitle{
+  width:100%;text-align:center;
+  font-size:.92rem;font-weight:400;opacity:.7;
+  margin-bottom:12px;
 }
 
-/* --- 页面容器 --- */
-.page{position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .8s cubic-bezier(.4,0,.2,1);z-index:1;text-align:center}
-.page.active{opacity:1;pointer-events:auto;z-index:2}
+/* ---------- 页面导航点 ---------- */
+.page-nav{
+  position:fixed;right:8px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:6px;z-index:200;
+}
+.page-nav-dot{
+  width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);
+  transition:all .3s;cursor:pointer;
+}
+.page-nav-dot.active{background:#2DB87B;transform:scale(1.4)}
 
-/* --- 连续渐变色调叙事 --- */
-.page-home{background:linear-gradient(160deg,#061A12 0%,#0D3B2E 25%,#1A5C4B 55%,#2DB87B 100%)}
-.page-opening{background:linear-gradient(160deg,#061A12 0%,#0D3B2E 30%,#1A5C4B 60%,#2DB87B 100%)}
-.page-endoscope{background:linear-gradient(160deg,#0D3B2E 0%,#1A5C4B 40%,#2DB87B 80%,#4ECDC4 100%)}
-.page-deepdive{background:linear-gradient(160deg,#2DB87B 0%,#3D9B80 30%,#5C8A6E 60%,#8B7355 100%)}
-.page-causes{background:linear-gradient(160deg,#8B6B4A 0%,#A0522D 30%,#C44536 60%,#D32F2F 100%)}
-.page-chain{background:linear-gradient(160deg,#D32F2F 0%,#8B2500 40%,#4A1A0A 70%,#0D3B2E 100%)}
-.page-descent{background:linear-gradient(160deg,#F8FFFE 0%,#E8F5E9 40%,#C8E6C9 70%,#A5D6A7 100%)}
-.page-repair{background:linear-gradient(160deg,#2DB87B 0%,#4ECDC4 40%,#80DEEA 70%,#B2EBF2 100%)}
-.page-data{background:linear-gradient(160deg,#F8FFFE 0%,#F1F8E9 50%,#E8F5E9 100%)}
-.page-battle{background:linear-gradient(160deg,#1A5C4B 0%,#2DB87B 40%,#4ECDC4 80%,#80DEEA 100%)}
-.page-brush{background:linear-gradient(160deg,#F8FFFE 0%,#FFF8E1 40%,#F1F8E9 100%)}
-.page-parallel{background:linear-gradient(160deg,#0D3B2E 0%,#1A3A2A 50%,#0D3B2E 100%)}
-.page-smile{background:linear-gradient(160deg,#061A12 0%,#0D3B2E 40%,#1A5C4B 70%,#2DB87B 100%)}
+/* ---------- 提示文字 ---------- */
+.hint{font-size:.78rem;opacity:.5;animation:hintPulse 2s infinite}
+@keyframes hintPulse{0%,100%{opacity:.5}50%{opacity:.9}}
 
-/* --- 标题 --- */
-.section-title{font-size:1.6rem;font-weight:900;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.3);margin-bottom:1.2rem;letter-spacing:.05em;position:relative;z-index:5;text-align:center;width:100%}
-.section-subtitle{font-size:.9rem;color:rgba(255,255,255,.6);margin-bottom:1rem;text-align:center;letter-spacing:.08em;width:100%}
-.page-data .section-title,.page-brush .section-title,.page-descent .section-title{color:var(--ink);text-shadow:none}
-.page-lab .section-title,.page-family .section-title,.page-brand .section-title{text-shadow:0 2px 8px rgba(0,0,0,0.3)}
-
-/* ========================================
+/* ============================================================
    节点0：品牌首页
-   ======================================== */
-.page-home{justify-content:center;align-items:center;overflow:hidden}
-.home-bg-pulse{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(45,184,123,.2) 0%,transparent 60%);animation:bgPulse 4s ease-in-out infinite}
-.home-leaf-canvas{position:absolute;inset:0;z-index:1;pointer-events:none}
-.home-content{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:.8rem}
-.home-logo{width:50vw;max-width:200px;height:auto;filter:brightness(0) invert(1);display:block;margin:0 auto}
-.home-title{font-size:1.9rem;font-weight:900;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.4);letter-spacing:.06em;text-align:center;line-height:1.4}
-.home-title-accent{display:block;background:linear-gradient(135deg,#FFD700,#FF6B35);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-size:2.2rem}
-.home-product-wrap{position:relative;margin-top:.3rem}
-.home-product{width:50vw;max-width:220px;height:auto;filter:drop-shadow(0 12px 32px rgba(0,0,0,.4));animation:float 3s ease-in-out infinite;display:block;margin:0 auto}
-.home-product-shadow{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);width:60%;height:12px;background:radial-gradient(ellipse,rgba(0,0,0,.3),transparent);border-radius:50%;animation:shadowPulse 3s ease-in-out infinite}
-@keyframes shadowPulse{0%,100%{transform:translateX(-50%) scaleX(1)}50%{transform:translateX(-50%) scaleX(.85)}}
-.home-subtitle{font-size:.85rem;font-weight:400;color:rgba(255,255,255,.6);letter-spacing:.15em;text-align:center}
-.home-scroll-hint{position:absolute;bottom:4vh;left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:.3rem;color:rgba(255,255,255,.4);animation:scrollBounce 2s ease-in-out infinite}
-.home-scroll-text{font-size:.75rem;letter-spacing:.15em}
-@keyframes scrollBounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-6px)}}
+   ============================================================ */
+.page-home{
+  background:linear-gradient(160deg,#061A12 0%,#0D3B2E 40%,#145A3E 100%);
+  padding:4vh 6vw;
+}
+.home-bg-pulse{
+  position:absolute;width:70vw;height:70vw;border-radius:50%;
+  background:radial-gradient(circle,rgba(45,184,123,.12),transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  animation:pulseGlow 4s ease-in-out infinite;
+}
+@keyframes pulseGlow{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.6}50%{transform:translate(-50%,-50%) scale(1.15);opacity:1}}
+.home-leaf-canvas{position:absolute;inset:0;pointer-events:none;z-index:1}
+.home-logo{position:relative;z-index:2;display:block;margin:0 auto;width:52vw;max-width:210px}
+.home-slogan{position:relative;z-index:2;display:block;margin:8px auto 0;font-size:1.3rem;font-weight:900;color:#A5D6A7;letter-spacing:.12em}
+.home-product{position:relative;z-index:2;display:block;margin:16px auto 0;width:48vw;max-width:200px}
+.home-scroll-arrow{
+  position:relative;z-index:2;
+  display:block;margin:20px auto 0;
+  width:20px;height:20px;
+  border-right:2px solid rgba(165,214,167,.5);border-bottom:2px solid rgba(165,214,167,.5);
+  transform:rotate(45deg);animation:bounce 1.6s infinite;
+}
+@keyframes bounce{0%,100%{transform:rotate(45deg) translateY(0)}50%{transform:rotate(45deg) translateY(8px)}}
 
-/* ========================================
+/* ============================================================
    节点1：呼吸开屏
-   ======================================== */
-.page-opening{justify-content:center;gap:1rem}
+   ============================================================ */
+.page-opening{
+  background:linear-gradient(180deg,#061A12,#0D3B2E);
+  cursor:pointer;
+}
+.opening-bg-pulse{
+  position:absolute;width:60vw;height:60vw;border-radius:50%;
+  background:radial-gradient(circle,rgba(45,184,123,.1),transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  animation:pulseGlow 4s ease-in-out infinite;
+}
+.tooth-draw-container{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  margin:0 auto;
+}
+.tooth-draw-svg{width:55vw;max-width:220px;height:auto}
+.tooth-draw-path{stroke:#2DB87B;stroke-width:2;fill:none;stroke-dasharray:600;stroke-dashoffset:600;animation:toothDraw 3s forwards}
+@keyframes toothDraw{to{stroke-dashoffset:0}}
+.tooth-draw-fill{position:absolute;inset:0;background:radial-gradient(circle,rgba(45,184,123,.08),transparent 60%);opacity:0;animation:toothFill 2s 3s forwards}
+@keyframes toothFill{to{opacity:1}}
+.opening-hint{font-size:.9rem;color:rgba(165,214,167,.7);margin-top:16px;animation:hintPulse 2s infinite}
+.opening-pulse-ring{
+  position:absolute;width:40vw;height:40vw;border-radius:50%;
+  border:2px solid rgba(45,184,123,.3);top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(0);opacity:0;
+}
+.page-opening.pressing .opening-pulse-ring{animation:pulseRing .8s forwards}
+@keyframes pulseRing{to{transform:translate(-50%,-50%) scale(1.5);opacity:.6}}
 
-.opening-bg-pulse{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(45,184,123,.15) 0%,transparent 60%);animation:bgPulse 4s ease-in-out infinite}
-@keyframes bgPulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
-
-.tooth-draw-container{position:relative;width:160px;height:210px}
-.tooth-draw-svg{width:100%;height:100%;position:relative;z-index:2}
-.tooth-draw-path{stroke:var(--mint);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:400;stroke-dashoffset:400;animation:drawTooth 3s ease forwards}
-@keyframes drawTooth{to{stroke-dashoffset:0}}
-
-.tooth-draw-fill{position:absolute;inset:0;background:linear-gradient(135deg,rgba(45,184,123,.1),rgba(78,205,196,.2));clip-path:path('M50,4 C36,4 22,14 19,32 C16,50 23,62 27,78 C31,90 35,100 39,110 C43,118 47,124 50,124 C53,124 57,118 61,110 C65,100 69,90 73,78 C77,62 84,50 81,32 C78,14 64,4 50,4 Z');opacity:0;animation:fillTooth 2s ease 2.5s forwards}
-@keyframes fillTooth{to{opacity:1}}
-
-.opening-hint{color:rgba(255,255,255,.5);font-size:.95rem;font-weight:300;letter-spacing:.15em;opacity:0;animation:fadeInUp 1s ease 3.5s forwards}
-@keyframes fadeInUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-.opening-hint{transform:translateY(10px)}
-
-.opening-pulse-ring{position:absolute;width:200px;height:200px;border-radius:50%;border:2px solid rgba(45,184,123,.3);opacity:0;pointer-events:none;animation:pulseRing 2s ease infinite 4s}
-@keyframes pulseRing{0%{transform:scale(.5);opacity:.6}100%{transform:scale(1.5);opacity:0}}
-
-/* ========================================
+/* ============================================================
    节点2：口腔内窥镜
-   ======================================== */
-.endoscope-viewport{width:75vw;height:55vh;max-width:340px;max-height:420px;border-radius:50%;overflow:hidden;position:relative;box-shadow:0 0 0 4px rgba(45,184,123,.3),0 0 40px rgba(0,0,0,.5),inset 0 0 60px rgba(0,0,0,.4)}
-.endoscope-vignette{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 80px 30px rgba(0,0,0,.7);z-index:3;pointer-events:none}
-.endoscope-scene{width:200%;height:200%;position:absolute;top:-50%;left:-50%;cursor:grab;transition:none}
-.endoscope-scene:active{cursor:grabbing}
+   ============================================================ */
+.page-endoscope{
+  background:radial-gradient(circle,#0D3B2E,#061A12);
+}
+.endoscope-viewport{
+  width:65vw;height:65vw;max-width:280px;max-height:280px;
+  border-radius:50%;overflow:hidden;
+  border:2px solid rgba(45,184,123,.4);
+  position:relative;box-shadow:0 0 30px rgba(45,184,123,.2);
+  margin:0 auto;
+}
+.endoscope-vignette{
+  position:absolute;inset:0;border-radius:50%;
+  box-shadow:inset 0 0 40px rgba(0,0,0,.6);
+  pointer-events:none;z-index:3;
+}
+.endoscope-scene{position:absolute;width:200%;height:200%;left:-50%;top:-50%;transition:transform .1s}
 .oral-svg{width:100%;height:100%}
-
-.problem-fx{position:absolute;width:60px;height:60px;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;transition:opacity .5s;pointer-events:none;z-index:4}
+.gum-area{fill:#E8A0A0}
+.tooth-unit{fill:#FFF}
+.problem-zone{fill:none;stroke-width:0;transition:stroke-width .5s}
+.problem-fx{
+  position:absolute;padding:4px 10px;border-radius:12px;
+  background:rgba(211,47,47,.7);color:#fff;font-size:.72rem;
+  opacity:0;transition:opacity .5s;pointer-events:none;
+  white-space:nowrap;z-index:4;
+  transform:translate(-50%,-50%);
+}
 .problem-fx.revealed{opacity:1}
-.fx-label{font-size:.7rem;color:#fff;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:10px;white-space:nowrap}
-.fx-gum-pulse{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,rgba(211,47,47,.6),transparent);animation:fxPulse 1.2s ease-in-out infinite}
-.fx-plaque-worm{width:30px;height:30px;background:radial-gradient(circle,#C4A000,#8B6914);border-radius:50% 50% 50% 0;animation:fxWorm 1s ease-in-out infinite alternate}
-.fx-root-crack{width:30px;height:30px;border-right:2px solid #78909C;border-bottom:1px solid #78909C;transform:rotate(-30deg);animation:fxCrack 2s ease infinite}
-@keyframes fxPulse{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.3);opacity:1}}
-@keyframes fxWorm{0%{transform:rotate(0deg)}100%{transform:rotate(15deg) scale(1.1)}}
-@keyframes fxCrack{0%,100%{opacity:.4}50%{opacity:.8}}
+.fx-gum-pulse,.fx-plaque-worm,.fx-root-crack{
+  width:20px;height:20px;border-radius:50%;
+  margin:0 auto 4px;
+}
+.fx-gum-pulse{background:rgba(211,47,47,.5);animation:pulseDim 1.5s infinite}
+.fx-plaque-worm{background:rgba(196,160,0,.5);animation:pulseDim 1.5s infinite .3s}
+.fx-root-crack{background:rgba(120,144,156,.5);animation:pulseDim 1.5s infinite .6s}
+@keyframes pulseDim{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.2)}}
+.fx-label{font-size:.68rem;display:block;text-align:center}
+.health-index-box{
+  display:flex;flex-direction:column;align-items:center;
+  margin-top:10px;padding:6px 16px;border-radius:20px;
+  background:rgba(0,0,0,.3);backdrop-filter:blur(8px);
+}
+.hi-label{font-size:.72rem;color:rgba(165,214,167,.6)}
+.hi-value{font-weight:900;font-size:1.3rem;color:#2DB87B;transition:color .5s}
+.hi-value.warning{color:#FFB74D}
+.hi-value.danger{color:#E57373}
+.endoscope-hint{font-size:.78rem;color:rgba(165,214,167,.5);margin-top:8px}
 
-.health-index-box{position:absolute;top:3vh;right:4vw;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(0,0,0,.4);backdrop-filter:blur(10px);padding:8px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);z-index:5}
-.hi-label{font-size:.7rem;color:rgba(255,255,255,.6);letter-spacing:.05em}
-.hi-value{font-size:2rem;font-weight:900;color:var(--mint);transition:color .3s}
-.hi-value.warning{color:var(--orange)}
-.hi-value.danger{color:var(--red)}
-
-.endoscope-hint{position:absolute;bottom:4vh;color:rgba(255,255,255,.4);font-size:.8rem;letter-spacing:.1em}
-
-/* ========================================
+/* ============================================================
    节点3：深潜牙根
-   ======================================== */
-.deepdive-layers{position:relative;width:80vw;height:65vh;max-width:380px;max-height:500px;border-radius:24px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.1)}
-.dd-layer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .8s,transform .8s;transform:scale(.9);pointer-events:none}
-.dd-layer.active{opacity:1;transform:scale(1);pointer-events:auto}
+   ============================================================ */
+.page-deepdive{
+  background:linear-gradient(180deg,#061A12,#1A0A00);
+}
+.deepdive-layers{position:relative;flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.deepdive-depth-bar{position:absolute;left:8px;top:10%;bottom:10%;width:4px;background:rgba(255,255,255,.1);border-radius:2px}
+.dd-depth-track{position:absolute;inset:0;width:100%}
+.dd-depth-fill{position:absolute;bottom:0;width:100%;background:#2DB87B;border-radius:2px;transition:height .8s}
+.dd-layers{position:relative;flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dd-layer-bg{position:absolute;inset:0;opacity:.15;pointer-events:none}
+.dd-layer{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  opacity:0;transition:opacity .6s;padding:4vh 6vw;
+}
+.dd-layer.active{opacity:1}
+.dd-hex-grid,.dd-tube-grid,.dd-vessel-tree,.dd-bone-pore{position:absolute;inset:0;pointer-events:none;opacity:.1}
+.dd-tooth-icon{width:70px;height:95px;margin:0 auto 12px;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.dd-layer-label{font-size:1.2rem;font-weight:700;color:#2DB87B;margin-bottom:6px;text-align:center}
+.dd-layer-desc{font-size:.82rem;opacity:.7;max-width:260px;line-height:1.5;text-align:center}
+.dd-root-reveal{
+  position:absolute;bottom:8%;left:50%;transform:translateX(-50%);
+  font-size:.85rem;color:#FFD700;opacity:0;transition:opacity 1s;
+  text-align:center;
+}
+.dd-hint{font-size:.75rem;opacity:.4;margin-top:8px}
 
-.dd-layer-bg{position:absolute;inset:0;opacity:.5}
-.dd-layer-1 .dd-layer-bg{background:linear-gradient(135deg,#E3F2FD,#BBDEFB)}
-.dd-layer-2 .dd-layer-bg{background:linear-gradient(135deg,#FFF8E1,#FFE0B2)}
-.dd-layer-3 .dd-layer-bg{background:linear-gradient(135deg,#FFEBEE,#FFCDD2)}
-.dd-layer-4 .dd-layer-bg{background:linear-gradient(135deg,#ECEFF1,#CFD8DC)}
-
-/* 六边形网格 - 牙釉质 */
-.dd-hex-grid{position:absolute;inset:0;opacity:.4;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%2342A5F5' fill-opacity='0.3'%3E%3Cpath d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9v12.7l10.99 6.34 11-6.35V17.9l-11-6.34L3 17.9z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
-
-/* 管道网格 - 牙本质 */
-.dd-tube-grid{position:absolute;inset:0;opacity:.3;background-image:radial-gradient(circle,#F9A825 2px,transparent 2px);background-size:24px 24px}
-
-/* 血管树 - 牙髓 */
-.dd-vessel-tree{position:absolute;inset:0;opacity:.3;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M30,5 Q35,20 25,35 Q20,45 30,55' stroke='%23E57373' stroke-width='1.5' fill='none' opacity='0.4'/%3E%3Cpath d='M30,5 Q25,20 35,35 Q40,45 30,55' stroke='%23E57373' stroke-width='1' fill='none' opacity='0.3'/%3E%3C/svg%3E")}
-
-/* 骨质多孔 - 牙槽骨 */
-.dd-bone-pore{position:absolute;inset:0;opacity:.3;background-image:radial-gradient(circle 4px,#78909C 1.5px,transparent 2px);background-size:28px 28px;background-position:0 0,14px 14px}
-
-.dd-layer-label{font-size:1.3rem;font-weight:900;color:var(--ink);z-index:2;text-shadow:0 1px 4px rgba(255,255,255,.5)}
-.dd-layer-desc{font-size:.82rem;color:rgba(26,26,46,.6);z-index:2;margin-top:.2rem;text-align:center;padding:0 2rem;line-height:1.4}
-.dd-root-reveal{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);font-size:1rem;font-weight:700;color:var(--red);z-index:2;opacity:0;animation:fadeInUp .8s ease 1s forwards;text-align:center;background:rgba(0,0,0,.3);backdrop-filter:blur(8px);padding:8px 20px;border-radius:20px;white-space:nowrap}
-.dd-tooth-icon{width:70px;height:95px;opacity:.6;animation:float 3s ease-in-out infinite;flex-shrink:0;display:block;margin:0 auto}
-
-.deepdive-depth-bar{position:absolute;right:3vw;top:15%;height:70%;width:4px;background:rgba(255,255,255,.15);border-radius:4px;overflow:visible}
-.dd-depth-track{position:relative;width:100%;height:100%}
-.dd-depth-fill{position:absolute;top:0;left:0;width:100%;height:0%;background:linear-gradient(to bottom,var(--mint),var(--cyan),var(--orange),var(--red));border-radius:4px;transition:height .5s ease}
-.dd-depth-mark{position:absolute;left:12px;font-size:.65rem;color:rgba(255,255,255,.4);white-space:nowrap;transform:translateY(-50%)}
-
-.deepdive-hint{position:absolute;bottom:3vh;color:rgba(255,255,255,.35);font-size:.75rem;letter-spacing:.1em}
-
-/* ========================================
+/* ============================================================
    节点4：病因剧场
-   ======================================== */
-.causes-stage{position:relative;width:80vw;max-width:340px;height:48vh;max-height:360px;border-radius:20px;overflow:hidden;background:rgba(0,0,0,.25);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1)}
-.cause-act{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;opacity:0;transform:translateX(40px);transition:all .6s ease;pointer-events:none;padding:1rem}
-.cause-act.active{opacity:1;transform:translateX(0);pointer-events:auto}
-.cause-svg{width:180px;height:140px}
-.cause-text{text-align:center;padding:0 1rem}
-.cause-text h3{font-size:1.15rem;font-weight:700;color:#fff;margin-bottom:.3rem}
-.cause-text p{font-size:.82rem;color:rgba(255,255,255,.7);line-height:1.6}
+   ============================================================ */
+.page-causes{
+  background:linear-gradient(160deg,#1A0A00,#3E1A00);
+  padding:3vh 5vw;
+}
+.causes-stage{
+  position:relative;width:88vw;max-width:340px;
+  min-height:45vh;
+  background:rgba(139,107,74,.12);border:1px solid rgba(139,107,74,.2);
+  border-radius:16px;padding:24px 16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  margin:8px auto;
+  backdrop-filter:blur(6px);
+}
+.cause-act{
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  width:100%;gap:8px;
+}
+.cause-act.active{display:flex}
+.cause-act-icon{width:120px;height:96px;margin:0 auto}
+.cause-act-icon svg{width:100%;height:100%}
+.cause-act-name{font-size:1.2rem;font-weight:700;color:#FFB74D;text-align:center}
+.cause-act-desc{font-size:.85rem;opacity:.75;text-align:center;line-height:1.5;max-width:260px;margin:0 auto}
+.causes-dots{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.cause-dot{
+  width:8px;height:8px;border-radius:50%;background:rgba(255,183,77,.3);
+  cursor:pointer;transition:all .3s;
+}
+.cause-dot.active{background:#FFB74D;transform:scale(1.3)}
+.causes-hint{font-size:.75rem;opacity:.4;margin-top:6px}
 
-.causes-nav{display:flex;gap:10px;margin-top:1.2rem}
-.cause-dot{width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);background:transparent;cursor:pointer;transition:all .3s}
-.cause-dot.active{background:#fff;border-color:#fff;transform:scale(1.2)}
+/* ============================================================
+   节点5：根源解码链
+   ============================================================ */
+.page-chain{
+  background:linear-gradient(160deg,#3E1A00,#5C2400);
+  padding:3vh 5vw;
+}
+.chain-container{
+  width:100%;max-width:320px;margin:0 auto;
+  overflow-y:auto;max-height:70vh;
+  -webkit-overflow-scrolling:touch;
+}
+.chain-track{
+  display:flex;flex-direction:column;align-items:center;
+  width:100%;
+}
+.chain-node{
+  display:flex;flex-direction:column;align-items:center;
+  padding:8px 0;position:relative;width:100%;
+}
+.chain-icon{
+  width:44px;height:44px;border-radius:50%;
+  background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.15);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .6s;margin:0 auto;
+}
+.chain-icon svg{width:24px;height:24px}
+.chain-node.lit .chain-icon{
+  border-color:#FFB74D;background:rgba(255,183,77,.15);
+  box-shadow:0 0 12px rgba(255,183,77,.3);
+}
+.chain-label{
+  font-size:.88rem;font-weight:700;margin-top:5px;
+  color:rgba(255,255,255,.4);transition:color .6s;
+  text-align:center;
+}
+.chain-node.lit .chain-label{color:#FFB74D}
+.chain-desc{
+  font-size:.74rem;opacity:.5;margin-top:2px;
+  text-align:center;max-width:200px;
+  transition:opacity .6s;
+}
+.chain-node.lit .chain-desc{opacity:.8;color:rgba(255,183,77,.7)}
+.chain-connector{
+  display:flex;align-items:center;justify-content:center;
+  height:24px;
+}
+.chain-line{
+  width:2px;height:100%;background:rgba(255,255,255,.08);
+  transition:background .6s;
+}
+.chain-line.lit{background:#FFB74D;box-shadow:0 0 6px rgba(255,183,77,.3)}
+.chain-line-break{border-left:2px dashed rgba(255,255,255,.15);background:none;width:0}
+.chain-reverse-hint{
+  font-size:.7rem;opacity:.3;margin-top:8px;text-align:center;
+}
+.chain-conclusion{
+  margin-top:12px;padding:10px 16px;
+  background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.2);
+  border-radius:12px;text-align:center;
+  opacity:0;transform:translateY(10px);transition:all .8s;
+  max-width:280px;margin-left:auto;margin-right:auto;
+}
+.chain-conclusion.show{opacity:1;transform:translateY(0)}
+.chain-conclusion p{font-size:.95rem;font-weight:700;color:#FFD700}
+.chain-sub{font-size:.78rem;color:rgba(255,215,0,.6);margin-top:4px;line-height:1.4}
 
-.causes-pause-hint{position:absolute;bottom:3vh;color:rgba(255,255,255,.3);font-size:.7rem}
-
-/* 病因动画 */
-.gum-recede-line{animation:gumRecede 4s ease-in-out infinite alternate}
-@keyframes gumRecede{0%{d:path("M30,40 Q100,10 170,40")}100%{d:path("M30,55 Q100,25 170,55")}}
-.gum-new-line{animation:gumLineMove 4s ease-in-out infinite alternate;opacity:0;animation-delay:1s}
-@keyframes gumLineMove{0%{opacity:0;stroke-dashoffset:100}50%{opacity:1;stroke-dashoffset:0}100%{opacity:1;stroke-dashoffset:0}}
-.bacteria-vine{animation:vineGrow 3s ease-in-out infinite alternate;transform-origin:top center}
-@keyframes vineGrow{0%{transform:scaleY(.3);opacity:.3}100%{transform:scaleY(1);opacity:1}}
-.sensitivity-wave path{animation:waveShake .3s ease-in-out infinite alternate}
-@keyframes waveShake{0%{transform:translateX(-2px)}100%{transform:translateX(2px)}}
-.bone-particle{animation:boneDrop 2s ease-in infinite}
-@keyframes boneDrop{0%{transform:translateY(0);opacity:1}100%{transform:translateY(20px);opacity:0}}
-
-/* ========================================
-   节点5：根源解码
-   ======================================== */
-.chain-container{width:90vw;max-width:420px;overflow-x:auto;overflow-y:hidden;padding:0.5rem 0;-webkit-overflow-scrolling:touch}
-.chain-track{display:flex;align-items:center;gap:0;min-width:700px;padding:0 1rem}
-.chain-node{display:flex;flex-direction:column;align-items:center;gap:.3rem;min-width:80px;opacity:.3;transition:all .6s}
-.chain-node.lit{opacity:1}
-.chain-node.lit .chain-icon{filter:drop-shadow(0 0 8px rgba(45,184,123,.5))}
-.chain-node-end.lit .chain-icon{filter:drop-shadow(0 0 8px rgba(211,47,47,.5))}
-.chain-icon{width:52px;height:52px;transition:all .6s}
-.chain-label{font-size:.78rem;font-weight:700;color:rgba(255,255,255,.85);text-align:center;white-space:nowrap}
-.chain-desc{font-size:.65rem;color:rgba(255,255,255,.45);text-align:center;max-width:72px;line-height:1.3;margin-top:1px}
-
-.chain-connector{width:40px;display:flex;align-items:center;justify-content:center;height:52px}
-.chain-line{width:100%;height:2.5px;background:rgba(255,255,255,.15);position:relative;overflow:hidden;transition:background .6s;border-radius:1px}
-.chain-line.lit{background:var(--mint)}
-.chain-line-break{background:linear-gradient(90deg,var(--mint),var(--red))}
-.chain-line-break.lit{box-shadow:0 0 8px rgba(211,47,47,.4)}
-
-.chain-reverse-hint{color:rgba(255,255,255,.3);font-size:.7rem;margin-top:.8rem;text-align:center;letter-spacing:.05em}
-.chain-conclusion{margin-top:1rem;opacity:0;transition:opacity .8s;text-align:center}
-.chain-conclusion.show{opacity:1}
-.chain-conclusion p{font-size:1.15rem;font-weight:700;color:var(--orange);text-shadow:0 2px 12px rgba(255,107,53,.3);letter-spacing:.05em}
-.chain-conclusion .chain-sub{font-size:.78rem;color:rgba(255,255,255,.5);margin-top:.4rem;line-height:1.6}
-
-/* ========================================
+/* ============================================================
    节点6：产品降临
-   ======================================== */
-.page-descent{justify-content:center;gap:.8rem}
+   ============================================================ */
+.page-descent{
+  background:linear-gradient(180deg,#1A0A00,#0D3B2E);
+  padding:4vh 5vw;
+  justify-content:flex-start;
+}
+.descent-cracks{
+  margin:0 auto 8px;opacity:0;transition:all 1.5s;
+}
+.descent-cracks.healing{opacity:0;transform:scale(.8)}
+.descent-product{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transform:translateY(-100vh);
+  transition:transform 2s cubic-bezier(.23,1,.32,1);
+  margin:0 auto;
+}
+.descent-product.descended{transform:translateY(0)}
+.descent-product-img{
+  width:45vw;max-width:200px;display:block;margin:0 auto;
+}
+.descent-product-name{
+  font-size:1.1rem;font-weight:700;color:#A5D6A7;
+  margin-top:10px;text-align:center;
+  letter-spacing:.08em;
+}
+.descent-ingredients{
+  display:flex;gap:10px;justify-content:center;
+  margin-top:12px;flex-wrap:wrap;
+}
+.descent-ing{
+  padding:6px 14px;border-radius:20px;font-size:.78rem;font-weight:700;
+  background:rgba(165,214,167,.12);border:1px solid rgba(165,214,167,.25);
+  color:#A5D6A7;
+}
+.descent-paste{
+  width:14vw;max-width:60px;height:0;
+  background:linear-gradient(180deg,#E8F5E9,#A5D6A7);
+  border-radius:0 0 6px 6px;
+  margin:8px auto 0;
+  transition:height 2s;
+}
+.descent-paste.flowing{height:10vh}
+.descent-hint{font-size:.75rem;opacity:.4;margin-top:auto;padding-top:8px}
 
-.descent-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(45,184,123,.1) 0%,transparent 60%);pointer-events:none}
+/* ============================================================
+   节点7：成分实验室
+   ============================================================ */
+.page-lab{
+  background:linear-gradient(160deg,#0D3B2E,#145A3E);
+  padding:4vh 5vw;
+}
+.lab-bottles{
+  display:flex;gap:12px;justify-content:center;
+  flex-wrap:wrap;margin:8px auto;
+}
+.lab-bottle{
+  display:flex;flex-direction:column;align-items:center;
+  padding:12px 10px;border-radius:14px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  cursor:pointer;transition:all .4s;
+  min-width:70px;
+}
+.lab-bottle:hover{transform:translateY(-2px)}
+.lab-bottle.unlocked{
+  border-color:#2DB87B;background:rgba(45,184,123,.12);
+  box-shadow:0 0 12px rgba(45,184,123,.2);
+  transform:scale(1.05);
+}
+.bottle-svg{width:36px;height:50px;margin-bottom:6px}
+.bottle-name{font-size:.7rem;font-weight:700;color:rgba(255,255,255,.6)}
+.bottle-check{font-size:.6rem;color:#2DB87B;opacity:0;transition:opacity .3s;margin-top:2px}
+.lab-bottle.unlocked .bottle-check{opacity:1}
+.lab-detail{
+  font-size:.82rem;opacity:.6;margin-top:10px;text-align:center;
+  min-height:1.4em;transition:opacity .4s;
+  max-width:280px;
+}
+.lab-result{
+  margin-top:12px;opacity:0;transition:all .8s;
+  display:flex;flex-direction:column;align-items:center;
+}
+.lab-result.show{opacity:1}
+.lab-result-img{width:30vw;max-width:130px;display:block;margin:0 auto}
+.lab-result-text{font-size:.85rem;color:#A5D6A7;margin-top:6px}
 
-.descent-product{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:.6rem;transition:transform 2s cubic-bezier(.34,1.56,.64,1)}
-.descent-product.descended{animation:descendProduct 2.5s cubic-bezier(.34,1.56,.64,1) forwards}
-@keyframes descendProduct{0%{transform:translateY(-80vh) rotate(-5deg)}70%{transform:translateY(10px) rotate(2deg)}85%{transform:translateY(-5px) rotate(-1deg)}100%{transform:translateY(0) rotate(0)}}
-.descent-tube{width:130px;height:auto;filter:drop-shadow(0 10px 30px rgba(45,184,123,.3));display:block}
-.descent-product-name{font-size:1rem;font-weight:700;color:var(--ink);opacity:0;animation:fadeInUp .8s ease 2.5s forwards;text-align:center}
+/* ============================================================
+   节点8：修复可视化
+   ============================================================ */
+.page-repair{
+  background:linear-gradient(180deg,#F8FFFE,#A5D6A7 80%,#2DB87B);
+  padding:4vh 5vw;
+}
+.repair-layers{width:100%;max-width:320px;margin:0 auto}
+.repair-layer{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;border-radius:12px;
+  background:rgba(255,255,255,.3);margin-bottom:8px;
+  border:1px solid rgba(45,184,123,.15);
+  transition:all .6s;
+}
+.repair-layer.active{border-color:#2DB87B;background:rgba(255,255,255,.5)}
+.repair-layer.repaired{
+  border-color:#FFD700;background:rgba(255,215,0,.1);
+  box-shadow:0 0 8px rgba(255,215,0,.2);
+}
+.repair-layer-name{font-size:.82rem;font-weight:700;color:#0D3B2E;min-width:60px}
+.repair-layer-bar{flex:1;height:6px;background:rgba(255,255,255,.4);border-radius:3px;overflow:hidden}
+.repair-layer-fill{height:100%;width:0;background:#2DB87B;border-radius:3px;transition:width .1s}
+.repair-glow{
+  position:absolute;inset:0;background:radial-gradient(circle,rgba(255,215,0,.3),transparent 60%);
+  opacity:0;transition:opacity 1.5s;pointer-events:none;
+}
+.repair-glow.complete{opacity:1}
+.repair-complete{
+  font-size:1.1rem;font-weight:900;color:#FFD700;
+  opacity:0;transform:scale(.8);transition:all .8s;
+  text-align:center;margin-top:8px;
+}
+.repair-complete.show{opacity:1;transform:scale(1)}
 
-.descent-paste{position:relative;z-index:2;height:0;overflow:hidden;transition:height 2s ease;margin-top:-5px}
-.descent-paste.flowing{height:40px}
-.paste-ribbon{width:28px;height:100%;margin:0 auto;background:linear-gradient(180deg,#2DB87B 0%,#E0F2F1 30%,#FFFFFF 100%);border-radius:0 0 14px 14px;opacity:0;animation:pasteFlow 1.5s ease .5s forwards}
-@keyframes pasteFlow{0%{opacity:0;transform:scaleY(0);transform-origin:top}100%{opacity:1;transform:scaleY(1);transform-origin:top}}
+/* ============================================================
+   节点9：临床数据墙
+   ============================================================ */
+.page-data{
+  background:linear-gradient(160deg,#F8FFFE,#E8F5E9);
+  padding:4vh 5vw;
+}
+.data-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  width:100%;max-width:340px;margin:0 auto;
+}
+.data-card-v3{
+  padding:16px 10px;border-radius:14px;
+  background:rgba(255,255,255,.6);border:1px solid rgba(45,184,123,.15);
+  text-align:center;cursor:pointer;
+  perspective:600px;min-height:120px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.data-card-v3 .card-front,.data-card-v3 .card-back{
+  backface-visibility:hidden;transition:transform .6s;
+}
+.data-card-v3 .card-back{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  transform:rotateY(180deg);padding:10px;font-size:.72rem;color:#0D3B2E;
+  background:rgba(45,184,123,.08);border-radius:14px;
+}
+.data-card-v3.flipped .card-front{transform:rotateY(180deg)}
+.data-card-v3.flipped .card-back{transform:rotateY(0)}
+.dc3-digit{font-size:2rem;font-weight:900;color:#2DB87B}
+.dc3-unit{font-size:.7rem;color:#0D3B2E;opacity:.7}
+.dc3-label{font-size:.72rem;color:#0D3B2E;opacity:.6;margin-top:4px}
+.dc3-ring{width:50px;height:50px;margin:0 auto 6px;border-radius:50%;background:conic-gradient(#2DB87B 0%,#E8F5E9 0%);display:flex;align-items:center;justify-content:center}
+.dc3-ring-inner{width:38px;height:38px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
 
-.descent-cracks{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.4;transition:opacity 1s}
-.descent-cracks.healing{opacity:0}
-.crack-line{stroke-dasharray:100;stroke-dashoffset:100;animation:drawCrack 2s ease forwards}
-@keyframes drawCrack{to{stroke-dashoffset:0}}
-
-.descent-ingredients{display:flex;gap:1rem;z-index:5;flex-wrap:wrap;justify-content:center;padding:0 2rem}
-.descent-ing{font-size:.8rem;font-weight:700;color:var(--mint);background:rgba(45,184,123,.1);padding:6px 14px;border-radius:20px;border:1px solid rgba(45,184,123,.2);opacity:0;animation:ingFadeIn .6s ease forwards;white-space:nowrap}
-@keyframes ingFadeIn{to{opacity:1}}
-
-.descent-hint{position:absolute;bottom:4vh;color:rgba(26,26,46,.3);font-size:.75rem}
-
-/* ========================================
-   节点7：修复可视化
-   ======================================== */
-.repair-layers{display:flex;flex-direction:column;gap:10px;width:85vw;max-width:360px;position:relative;z-index:3}
-.repair-layer{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.15);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);opacity:.4;transform:translateX(-20px);transition:all .6s ease}
-.repair-layer.active{opacity:1;transform:translateX(0)}
-.repair-layer.repaired{background:rgba(45,184,123,.15);border-color:rgba(45,184,123,.3)}
-.rl-visual{width:70px;height:45px;flex-shrink:0}
-.rl-visual svg{width:100%;height:100%}
-.rl-name{font-size:.78rem;font-weight:700;color:#fff;min-width:65px}
-.rl-progress{flex:1;height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
-.rl-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--mint),var(--cyan));border-radius:3px;transition:width 1.5s ease}
-
-.repair-glow{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(45,184,123,.3),transparent 60%);transition:opacity 1s}
-.repair-glow.complete{opacity:1;animation:glowPulse 2s ease infinite}
-@keyframes glowPulse{0%,100%{opacity:.3}50%{opacity:.8}}
-
-.repair-hint{position:absolute;bottom:4vh;color:rgba(255,255,255,.35);font-size:.75rem}
-.repair-complete{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:1.4rem;font-weight:900;color:var(--gold);text-shadow:0 2px 20px rgba(255,215,0,.4);opacity:0;pointer-events:none;transition:opacity .8s;z-index:10}
-.repair-complete.show{opacity:1}
-
-/* 修复层SVG动画 */
-.hex-cell{transition:fill .5s}
-.repair-layer.repaired .hex-cell{fill:var(--mint);opacity:.6}
-.tube-circle{transition:fill .5s}
-.repair-layer.repaired .tube-circle{fill:var(--mint);opacity:.5}
-.vessel-path{transition:stroke .5s}
-.repair-layer.repaired .vessel-path{stroke:#F8BBD0;stroke-width:2}
-.pore{transition:opacity .5s,fill .5s}
-.repair-layer.repaired .pore{fill:var(--mint);opacity:.5}
-
-/* ========================================
-   节点8：3D数据立体墙
-   ======================================== */
-.data-wall{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:85vw;max-width:380px;perspective:1000px}
-.data-card-v3{position:relative;height:150px;cursor:pointer;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,0,.2,1)}
-.data-card-v3.flipped{transform:rotateY(180deg)}
-
-.dc3-front,.dc3-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
-.dc3-front{background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border:1px solid rgba(45,184,123,.15);box-shadow:0 4px 20px rgba(0,0,0,.06)}
-.dc3-back{background:linear-gradient(135deg,var(--mint),var(--cyan));transform:rotateY(180deg);color:#fff;text-align:center;gap:8px}
-
-.dc3-counter{font-size:2.8rem;font-weight:900;color:var(--mint);line-height:1}
-.dc3-unit{font-size:1.2rem;font-weight:700;color:var(--cyan);margin-top:-4px}
-.dc3-label{font-size:.75rem;color:rgba(26,26,46,.5);margin-top:6px;letter-spacing:.05em}
-
-.dc3-back p{font-size:.85rem;font-weight:700}
-.dc3-detail{font-size:.7rem;font-weight:400;opacity:.8}
-
-.data-source{position:absolute;bottom:3vh;font-size:.65rem;color:rgba(26,26,46,.3)}
-
-/* ========================================
-   节点9：牙菌斑防御战
-   ======================================== */
-.battle-header{display:flex;align-items:center;justify-content:space-between;width:85vw;max-width:340px;margin-bottom:1rem;gap:1rem}
-.battle-score{font-size:.9rem;font-weight:700;color:#fff}
-.battle-timer{font-size:1.2rem;font-weight:900;color:var(--orange);min-width:40px;text-align:center}
-.battle-wave-status{font-size:.7rem;color:rgba(255,255,255,.5)}
-
-.battle-grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:10px;width:85vw;max-width:300px;aspect-ratio:1/1}
-.battle-cell{aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.1);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
-.battle-cell:active{transform:scale(.92)}
-.cell-tooth{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1}
-.cell-tooth svg{width:50%;height:50%}
-.battle-cell svg{width:60%;height:60%}
-.battle-cell .plaque-shape{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;z-index:2}
-.battle-cell .plaque-shape svg{width:50%;height:50%}
+/* ============================================================
+   节点10：牙菌斑防御战
+   ============================================================ */
+.page-battle{
+  background:linear-gradient(160deg,#1A0A00,#3E1A00);
+  padding:4vh 5vw;
+}
+.battle-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  width:100%;max-width:280px;margin:0 auto;
+}
+.battle-cell{
+  aspect-ratio:1;border-radius:12px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  position:relative;cursor:pointer;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.cell-tooth{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  opacity:.3;
+}
+.cell-tooth svg{width:28px;height:35px}
+.plaque-shape{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .3s;z-index:2;
+}
+.plaque-shape svg{width:80%;height:80%}
 .battle-cell.has-plaque .plaque-shape{opacity:1}
-.battle-cell.repairing{animation:repairFlash .4s ease}
-@keyframes repairFlash{0%{box-shadow:inset 0 0 20px rgba(45,184,123,.6)}100%{box-shadow:inset 0 0 0 transparent}}
-
-.battle-start-btn{margin-top:1rem;padding:10px 32px;border:none;border-radius:24px;background:linear-gradient(135deg,var(--mint),var(--cyan));color:#fff;font-size:.95rem;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(45,184,123,.3);transition:all .2s}
-.battle-start-btn:active{transform:scale(.95)}
-
-.battle-result{position:absolute;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;z-index:20}
-.br-score{font-size:2rem;font-weight:900;color:var(--mint)}
-.br-eval{font-size:1rem;color:rgba(255,255,255,.8)}
-.br-retry{padding:8px 24px;border:none;border-radius:20px;background:var(--mint);color:#fff;font-size:.85rem;cursor:pointer}
-
-.wave-cooldown{position:absolute;bottom:12vh;font-size:.75rem;color:var(--orange)}
-
-/* ========================================
-   节点10：刷牙实验室
-   ======================================== */
-.brush-area{position:relative;width:70vw;max-width:280px;height:50vh;max-height:380px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#E8F5E9,#FFF8E1);box-shadow:0 10px 40px rgba(0,0,0,.08)}
-.brush-tooth-svg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-.big-tooth-svg{width:60%;height:auto}
-.big-tooth-path{transition:fill 1s}
-.big-gum-path{transition:fill 1s}
-
-.brush-foam-canvas{position:absolute;inset:0;z-index:2;pointer-events:none}
-.brush-clean-mask{position:absolute;inset:0;z-index:1;pointer-events:none}
-
-.brush-progress{display:flex;align-items:center;gap:10px;margin-top:1rem;width:70vw;max-width:280px}
-.brush-progress span{font-size:.8rem;color:var(--ink);font-weight:700;min-width:32px}
-.brush-prog-bar{flex:1;height:6px;background:rgba(26,26,46,.08);border-radius:3px;overflow:hidden}
-.brush-prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--mint),var(--cyan));border-radius:3px;transition:width .3s}
-
-.brush-hint{position:absolute;bottom:3vh;font-size:.75rem;color:rgba(26,26,46,.25)}
-
-/* ========================================
-   节点11：平行世界
-   ======================================== */
-.parallel-container{position:relative;width:90vw;max-width:400px;height:55vh;max-height:440px;display:flex;border-radius:20px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.3)}
-
-.parallel-left,.parallel-right{flex:1;position:relative;overflow:hidden}
-.parallel-left{background:linear-gradient(180deg,#3E2723,#4E342E)}
-.parallel-right{background:linear-gradient(180deg,#E8F5E9,#C8E6C9)}
-
-.pl-label,.pr-label{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:.7rem;font-weight:700;letter-spacing:.1em;z-index:3}
-.pl-label{color:rgba(255,255,255,.5)}
-.pr-label{color:rgba(13,59,46,.5)}
-
-.pl-scene,.pr-scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:2.5rem 0.8rem 1rem}
-.pl-tooth-svg{width:100px;height:auto}
-
-.pl-issues,.pr-benefits{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.pl-issues span{font-size:.65rem;padding:3px 10px;border-radius:10px;background:rgba(211,47,47,.2);color:#EF9A9A;border:1px solid rgba(211,47,47,.2)}
-.pr-benefits span{font-size:.65rem;padding:3px 10px;border-radius:10px;background:rgba(45,184,123,.15);color:var(--mint);border:1px solid rgba(45,184,123,.2)}
-
-.parallel-divider{position:absolute;top:0;bottom:0;left:50%;width:4px;background:rgba(255,255,255,.8);z-index:10;cursor:ew-resize;transform:translateX(-50%);transition:left .05s}
-.pd-handle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
-.pd-handle::before{content:'';width:8px;height:8px;border-left:2px solid var(--mint);border-right:2px solid var(--mint)}
-
-.parallel-slogan{position:absolute;bottom:3vh;font-size:.9rem;font-weight:700;color:rgba(255,255,255,.7);letter-spacing:.1em}
-
-/* ========================================
-   节点12：笑容涟漪
-   ======================================== */
-.page-smile{background:linear-gradient(160deg,#061A12 0%,#0D3B2E 40%,#1A5C4B 70%,#2DB87B 100%);justify-content:center;padding:0}
-.smile-silhouette{position:relative;z-index:3;margin-top:2vh}
-.smile-svg{width:80vw;max-width:320px;height:auto}
-.smile-arc{transition:stroke .5s,stroke-width .3s}
-.smile-arc.lit{stroke:var(--gold);stroke-width:5;filter:drop-shadow(0 0 10px rgba(255,215,0,.5))}
-
-.smile-canvas{position:absolute;inset:0;z-index:2;pointer-events:none}
-
-.smile-brand{position:absolute;bottom:10vh;left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:.6rem;transition:opacity 1s}
-.smile-logo{width:45vw;max-width:180px;height:auto;filter:brightness(0) invert(1);display:block}
-.smile-slogan{font-size:1.6rem;font-weight:900;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.4);letter-spacing:.06em;line-height:1.4;text-align:center}
-.smile-product{width:30vw;max-width:130px;height:auto;filter:drop-shadow(0 8px 24px rgba(0,0,0,.4));animation:float 3s ease-in-out infinite;display:block}
-
-.smile-hint{position:absolute;bottom:2vh;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.35);font-size:.8rem;letter-spacing:.1em;z-index:6}
-
-/* ========================================
-   全局氛围粒子
-   ======================================== */
-.ambient-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
-
-/* ========================================
-   页面导航
-   ======================================== */
-.page-nav{position:fixed;right:2vw;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:100}
-.page-nav .nav-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.2);border:none;cursor:pointer;transition:all .3s;padding:0}
-.page-nav .nav-dot.active{background:var(--mint);box-shadow:0 0 6px rgba(45,184,123,.5);transform:scale(1.3);width:7px;height:7px}
-
-/* ========================================
-   响应式
-   ======================================== */
-@media(min-width:500px){
-  .tooth-draw-container{width:200px;height:260px}
-  .section-title{font-size:1.8rem}
-  .data-wall{gap:18px}
-  .dc3-counter{font-size:3.2rem}
+.battle-cell.has-plaque .cell-tooth{opacity:.15}
+.battle-cell.repairing{animation:repairFlash .4s}
+@keyframes repairFlash{0%{background:rgba(45,184,123,.3)}100%{background:rgba(255,255,255,.06)}}
+.battle-hud{
+  display:flex;justify-content:space-between;align-items:center;
+  width:100%;max-width:280px;margin:8px auto;
+  font-size:.8rem;color:#FFB74D;
 }
+.battle-start{
+  padding:8px 24px;border-radius:20px;
+  background:#2DB87B;color:#fff;font-size:.85rem;font-weight:700;
+  border:none;cursor:pointer;margin:8px auto 0;display:block;
+}
+.battle-result{
+  display:none;flex-direction:column;align-items:center;
+  margin-top:8px;padding:12px;border-radius:12px;
+  background:rgba(255,255,255,.06);
+}
+.br-score{font-size:1.1rem;font-weight:900;color:#2DB87B}
+.br-eval{font-size:.82rem;color:#FFB74D;margin-top:4px}
+.br-retry{font-size:.75rem;color:#A5D6A7;cursor:pointer;margin-top:6px;text-decoration:underline}
+.wave-cooldown{font-size:.7rem;color:#FFB74D;display:none;margin-top:4px}
+
+/* ============================================================
+   节点11：刷牙实验室
+   ============================================================ */
+.page-brush{
+  background:linear-gradient(180deg,#F8FFFE,#E0F2F1);
+  padding:4vh 5vw;
+}
+.brush-area{
+  position:relative;width:50vw;max-width:200px;
+  height:50vh;max-height:340px;
+  margin:0 auto;
+}
+.brush-area svg{width:100%;height:100%}
+.brush-foam-canvas{position:absolute;inset:0;pointer-events:none}
+.brush-progress{
+  width:100%;max-width:200px;height:6px;
+  background:rgba(255,255,255,.3);border-radius:3px;
+  margin:8px auto 0;overflow:hidden;
+}
+.brush-prog-fill{height:100%;width:0;background:#2DB87B;border-radius:3px;transition:width .2s}
+.brush-percent{font-size:.85rem;font-weight:700;color:#2DB87B;margin-top:4px}
+
+/* ============================================================
+   节点12：平行世界
+   ============================================================ */
+.page-parallel{
+  background:#1A1A1A;
+  padding:4vh 0;
+}
+.parallel-container{
+  position:relative;width:88vw;max-width:360px;
+  height:55vh;max-height:380px;
+  margin:0 auto;overflow:hidden;border-radius:14px;
+  display:flex;
+}
+.parallel-left,.parallel-right{
+  height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  transition:width .1s;overflow:hidden;
+  position:relative;
+}
+.parallel-left{background:linear-gradient(180deg,#5C3A1A,#8B6B4A);width:50%}
+.parallel-right{background:linear-gradient(180deg,#F8FFFE,#A5D6A7);width:50%}
+.parallel-left svg,.parallel-right svg{width:80px;height:100px}
+.pl-label,.pr-label{font-size:.82rem;font-weight:700;text-align:center;margin-bottom:6px}
+.pl-label{color:#FFB74D}
+.pr-label{color:#2DB87B}
+.pl-scene,.pr-scene{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pl-tooth-svg{width:70px;height:90px}
+.pr-benefits{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:120px}
+.pr-benefits span{font-size:.6rem;padding:2px 6px;border-radius:8px;background:rgba(45,184,123,.15);color:#2DB87B}
+.parallel-slogan{font-size:.85rem;color:rgba(255,255,255,.5);margin-top:10px;text-align:center}
+.parallel-divider{
+  position:absolute;top:0;bottom:0;width:4px;
+  background:#FFD700;left:50%;transform:translateX(-50%);
+  cursor:ew-resize;z-index:5;
+  box-shadow:0 0 8px rgba(255,215,0,.4);
+}
+
+/* ============================================================
+   节点13：产品家族
+   ============================================================ */
+.page-family{
+  background:linear-gradient(160deg,#0D3B2E,#145A3E);
+  padding:4vh 5vw;
+}
+.family-products{
+  width:100%;max-width:360px;margin:0 auto;
+  overflow:hidden;touch-action:pan-y;
+}
+.family-product{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:16px;
+  background:linear-gradient(135deg,rgba(165,214,167,.08),rgba(45,184,123,.12));
+  border:1px solid rgba(165,214,167,.2);border-radius:18px;
+  min-height:56vh;
+  transition:all .4s;opacity:.3;transform:scale(.92);
+}
+.family-product.active{opacity:1;transform:scale(1)}
+.fp-img{width:42vw;max-width:190px;display:block;margin:0 auto 12px;animation:float 3s ease-in-out infinite}
+.fp-info{text-align:center}
+.fp-name{font-size:1.05rem;font-weight:900;color:#A5D6A7}
+.fp-spec{font-size:.78rem;color:rgba(165,214,167,.6);margin-top:4px}
+.fp-desc{font-size:.75rem;color:rgba(255,255,255,.5);margin-top:8px;line-height:1.5;max-width:260px;margin-left:auto;margin-right:auto}
+.family-dots{
+  display:flex;gap:8px;justify-content:center;margin-top:12px;
+}
+.fd{
+  width:8px;height:8px;border-radius:50%;
+  background:rgba(165,214,167,.3);cursor:pointer;transition:all .3s;
+}
+.fd.active{background:#A5D6A7;transform:scale(1.3)}
+
+/* ============================================================
+   节点14：品牌实力
+   ============================================================ */
+.page-brand{
+  background:linear-gradient(160deg,#061A12,#0D3B2E);
+  padding:6vh 5vw;
+  justify-content:center;
+}
+.brand-items{
+  display:flex;flex-direction:column;gap:16px;
+  width:100%;max-width:320px;margin:0 auto;
+}
+.brand-item{
+  display:flex;flex-direction:column;align-items:center;
+  padding:18px 14px;border-radius:16px;
+  background:linear-gradient(135deg,rgba(165,214,167,.06),rgba(45,184,123,.1));
+  border:1px solid rgba(165,214,167,.15);
+}
+.bi-icon{
+  width:36px;height:36px;margin-bottom:8px;
+  display:flex;align-items:center;justify-content:center;
+}
+.bi-icon svg{width:100%;height:100%}
+.bi-num{
+  display:flex;align-items:baseline;justify-content:center;
+}
+.brand-digit{font-size:2.4rem;font-weight:900;color:#2DB87B}
+.bi-unit{font-size:.85rem;font-weight:700;color:#A5D6A7;margin-left:4px}
+.bi-label{font-size:.78rem;color:rgba(165,214,167,.6);margin-top:4px;text-align:center}
+
+/* ============================================================
+   节点15：笑容涟漪
+   ============================================================ */
+.page-smile{
+  background:linear-gradient(180deg,#0D3B2E,#061A12);
+}
+.smile-canvas{position:absolute;inset:0;pointer-events:none;z-index:1}
+.smile-content{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:100%;height:100%;padding:6vh 5vw;
+}
+.smile-silhouette{width:70vw;max-width:280px;height:auto;display:block;margin:0 auto}
+.smile-arc{stroke:rgba(255,215,0,.15);stroke-width:3;fill:none;transition:all .6s}
+.smile-arc.lit{filter:drop-shadow(0 0 10px rgba(255,215,0,.4))}
+.smile-brand{
+  position:absolute;bottom:6vh;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;
+  opacity:0;transition:opacity 1.5s;
+}
+.smile-logo{width:45vw;max-width:180px;display:block;margin:0 auto}
+.smile-slogan{font-size:1.2rem;font-weight:900;color:#FFD700;margin-top:6px;letter-spacing:.1em}
+
+/* ============================================================
+   全局辅助类
+   ============================================================ */
+.cracks-svg{width:40vw;max-width:160px;display:block;margin:0 auto}
+.pl-bad,.pr-good{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:100%;height:100%;padding:12px;
+}
+.tooth-unit{width:30px;height:38px;display:inline-block;vertical-align:middle}
+
+/* ---------- 响应式微调 ---------- */
 @media(max-height:600px){
-  .causes-stage{height:40vh}
-  .endoscope-viewport{height:45vh}
-  .deepdive-layers{height:50vh}
-  .brush-area{height:42vh}
+  .section-title{font-size:1.3rem}
+  .section-subtitle{font-size:.82rem}
+  .causes-stage{min-height:220px;padding:14px}
+  .family-product{min-height:48vh}
+  .brand-item{padding:12px 10px}
+  .brand-digit{font-size:1.8rem}
+}
+@media(min-height:800px){
+  .causes-stage{min-height:320px;padding:24px}
+  .family-product{min-height:60vh}
 }
 
-/* ===== 节点7：成分实验室 ===== */
-.page-lab{background:linear-gradient(160deg,#0D3B2E 0%,#1A5C4B 40%,#2DB87B 100%);justify-content:center;padding:0}
-.page-lab .section-title{font-size:1.6rem;font-weight:800;color:#fff;text-align:center;margin-bottom:.3rem;text-shadow:0 2px 8px rgba(0,0,0,0.3)}
-.page-lab .section-subtitle{color:rgba(255,255,255,0.6);font-size:.85rem;text-align:center;margin-bottom:1rem}
-.lab-bottles{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;padding:0 1.5rem;max-width:300px;margin:0 auto}
-.lab-bottle{background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.15);border-radius:16px;padding:1rem 0.6rem;text-align:center;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
-.lab-bottle::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.1),transparent);pointer-events:none}
-.lab-bottle:active{transform:scale(1.05);border-color:rgba(45,184,123,0.6);box-shadow:0 0 20px rgba(45,184,123,0.3)}
-.lab-bottle.unlocked{border-color:#2DB87B;box-shadow:0 0 24px rgba(45,184,123,0.4);background:rgba(45,184,123,0.12)}
-.bottle-svg{width:36px;height:50px;margin:0 auto 0.4rem;display:block}
-.bottle-name{color:#fff;font-size:0.75rem;font-weight:700;margin-bottom:0.1rem}
-.bottle-check{display:none;color:#2DB87B;font-size:0.75rem;margin-top:0.2rem;font-weight:600}
-.lab-bottle.unlocked .bottle-check{display:block}
-.lab-bottle.unlocked .bottle-svg{animation:bottleGlow 1.5s ease-in-out infinite}
-@keyframes bottleGlow{0%,100%{filter:drop-shadow(0 0 4px rgba(45,184,123,0.3))}50%{filter:drop-shadow(0 0 12px rgba(45,184,123,0.7))}}
-.lab-progress{text-align:center;color:rgba(255,255,255,0.5);font-size:0.75rem;margin-top:0.6rem}
-.lab-progress span{color:#2DB87B;font-weight:700;font-size:0.9rem}
-.lab-detail{color:rgba(255,255,255,0.7);font-size:0.75rem;text-align:center;margin-top:0.4rem;min-height:1.2em;transition:opacity .3s}
-.lab-result{text-align:center;margin-top:0.8rem;min-height:50px;opacity:0;transition:opacity .8s,transform .8s;transform:translateY(10px)}
-.lab-result.show{opacity:1;transform:translateY(0)}
-.lab-result img{width:80px;height:auto;animation:labFloat 2s ease-in-out infinite;filter:drop-shadow(0 4px 16px rgba(45,184,123,0.5))}
-.lab-result p{color:#2DB87B;font-size:0.8rem;font-weight:700;margin-top:0.3rem}
-@keyframes labFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+/* ============================================================
+   补充缺失CSS规则 — 78个HTML类
+   ============================================================ */
 
-/* ===== 节点13：产品家族 ===== */
-.page-family{background:linear-gradient(160deg,#1A5C4B 0%,#2DB87B 40%,#4ECDC4 100%);justify-content:center;padding:0}
-.page-family .section-title{font-size:1.6rem;font-weight:800;color:#fff;text-align:center;margin-bottom:.5rem;text-shadow:0 2px 8px rgba(0,0,0,0.3)}
-.family-products{position:relative;width:85vw;max-width:340px;height:58vh;max-height:460px;overflow:hidden}
-.family-product{position:absolute;inset:0;background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.15);border-radius:24px;padding:1.5rem 1rem;text-align:center;transition:all .4s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;opacity:0;transform:scale(0.92);pointer-events:none;overflow:hidden}
-.family-product::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0.06),transparent);pointer-events:none;border-radius:24px}
-.family-product.active{opacity:1;transform:scale(1);pointer-events:auto;border-color:rgba(255,255,255,0.3);box-shadow:0 0 24px rgba(45,184,123,0.2)}
-.fp-img{width:auto;max-width:120px;max-height:160px;height:auto;margin-bottom:.2rem;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.3));animation:labFloat 3s ease-in-out infinite;flex-shrink:0}
-.fp-info{padding:0 .5rem;width:100%}
-.fp-name{color:#fff;font-size:1.05rem;font-weight:700;margin-bottom:.2rem}
-.fp-spec{color:rgba(255,255,255,.5);font-size:.75rem;margin-bottom:.3rem}
-.fp-desc{display:inline-block;padding:.35rem .8rem;border-radius:20px;font-size:.72rem;font-weight:600;color:#fff;background:linear-gradient(135deg,#2DB87B,#4ECDC4);line-height:1.4}
-.family-product:nth-child(2) .fp-desc{background:linear-gradient(135deg,#4ECDC4,#45B7D1)}
-.family-dots{display:flex;justify-content:center;gap:8px;margin-top:.8rem}
-.fd{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.3);transition:all .3s;cursor:pointer}
-.fd.active{width:20px;border-radius:4px;background:#fff}
-.family-hint{color:rgba(255,255,255,0.4);font-size:.7rem;text-align:center;margin-top:.4rem}
+/* 全局环境粒子 */
+.ambient-canvas{position:fixed;inset:0;pointer-events:none;z-index:0}
 
-/* ===== 节点14：品牌实力 ===== */
-.page-brand{background:linear-gradient(160deg,#0D3B2E 0%,#1A5C4B 50%,#2DB87B 100%);justify-content:center;padding:8vh 0}
-.page-brand .section-title{font-size:1.6rem;font-weight:800;color:#fff;text-align:center;margin-bottom:1.2rem;text-shadow:0 2px 8px rgba(0,0,0,0.3)}
-.brand-timeline{display:flex;flex-direction:column;gap:1rem;padding:0 1.5rem;max-width:320px;width:85vw}
-.brand-item{background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:1rem 1.2rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 0;position:relative;overflow:hidden}
-.brand-item::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.05),transparent);pointer-events:none}
-.brand-item:nth-child(1) .bi-icon{background:linear-gradient(135deg,#2DB87B,#1A5C4B)}
-.brand-item:nth-child(2) .bi-icon{background:linear-gradient(135deg,#4ECDC4,#2DB87B)}
-.brand-item:nth-child(3) .bi-icon{background:linear-gradient(135deg,#FF6B35,#FFD93D)}
-.bi-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:0.6rem}
-.bi-icon svg{width:24px;height:24px}
-.bi-num{display:flex;align-items:baseline;gap:0}
-.brand-digit{font-size:2rem;font-weight:900;color:#2DB87B;line-height:1;font-variant-numeric:tabular-nums}
-.bi-unit{font-size:0.9rem;font-weight:700;color:rgba(45,184,123,0.8);margin-left:2px}
-.bi-label{font-size:0.75rem;color:rgba(255,255,255,0.6);width:100%;padding-left:calc(44px + 0.6rem);margin-top:-0.2rem}
-.brand-line{width:2px;height:12px;background:rgba(255,255,255,0.15);margin:0 auto}
-.brand-motto{text-align:center;color:rgba(255,255,255,0.5);font-size:0.85rem;margin-top:.5rem;letter-spacing:.05em}
+/* ---------- 首页补充 ---------- */
+.home-content{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:4vh 0}
+.home-title{font-size:1.5rem;font-weight:900;color:#fff;text-align:center}
+.home-title-accent{color:#2DB87B}
+.home-subtitle{font-size:.88rem;color:rgba(165,214,167,.7);text-align:center;margin-bottom:4px}
+.home-product-wrap{position:relative;margin:6px 0}
+.home-product-shadow{
+  position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);
+  width:60%;height:15px;border-radius:50%;
+  background:rgba(45,184,123,.15);filter:blur(6px);
+}
+.home-scroll-hint{
+  position:absolute;bottom:3vh;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.home-scroll-arrow{width:18px;height:18px;border-right:2px solid rgba(165,214,167,.5);border-bottom:2px solid rgba(165,214,167,.5);transform:rotate(45deg);animation:float 2s ease-in-out infinite}
+.home-scroll-text{font-size:.68rem;color:rgba(165,214,167,.4)}
 
-/* ===== 补全缺失CSS规则 ===== */
+/* ---------- 内窥镜补充 ---------- */
+.endoscope-vignette{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 40px rgba(0,0,0,.6);pointer-events:none;z-index:3}
 
-/* 首页滚动箭头 */
-.home-scroll-arrow{position:absolute;bottom:3vh;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.35);font-size:0.75rem;text-align:center;animation:bounce 2s infinite}
-.home-scroll-arrow::after{content:'↑';display:block;font-size:1.2rem;margin-top:0.2rem}
+/* ---------- 病因剧场补充 ---------- */
+.causes-nav{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.causes-pause-hint{font-size:.68rem;color:rgba(200,200,200,.4);margin-top:6px;text-align:center}
+.cause-visual{display:flex;align-items:center;justify-content:center;height:60%}
+.cause-svg{width:160px;height:130px}
+.cause-tooth{fill:#fff}
+.big-gum-path{fill:#E8A0A0}
+.big-tooth-svg{width:160px;height:130px}
+.big-tooth-path{fill:#fff}
+.cause-text{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px}
+.cause-act-1 .cause-visual svg,.cause-act-3 .cause-visual svg{color:#E57373}
+.cause-act-2 .cause-visual svg,.cause-act-4 .cause-visual svg{color:#FFB74D}
+.gum-recede-line{stroke:#E57373;stroke-width:2;fill:none}
+.gum-new-line{stroke:#2DB87B;stroke-width:2;fill:none;stroke-dasharray:4}
+.bacteria-vine{stroke:#8D6E63;stroke-width:1.5;fill:none}
+.sensitivity-wave{stroke:#FFB74D;stroke-width:2;fill:none;animation:pulseDim 2s infinite}
+.bone-loss{fill:#8D6E63;opacity:.6}
+.bone-particle{fill:#A1887F;r:2}
+.crack-line{stroke:#BDBDBD;stroke-width:1;fill:none}
 
-/* 内窥镜问题区域 */
-.problem-zone{position:absolute;width:60px;height:60px;border-radius:50%;border:2px solid rgba(255,77,77,0.6);display:flex;align-items:center;justify-content:center;animation:pulseWarn 2s infinite;cursor:pointer}
-.problem-zone.found{border-color:#2DB87B;background:rgba(45,184,123,0.15)}
+/* ---------- 病因链补充 ---------- */
+.chain-node-end{border-color:#E57373 !important;background:rgba(211,47,47,.15) !important}
 
-/* 病因剧场舞台 */
-.cause-visual{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
-.cause-act-1,.cause-act-2,.cause-act-3,.cause-act-4{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .6s}
-.cause-act-1.current,.cause-act-2.current,.cause-act-3.current,.cause-act-4.current{opacity:1}
-.cause-tooth{width:80px;height:100px;opacity:0.6}
-.gum-area{fill:#D32F2F;opacity:0.5}
-.bone-loss{fill:#8B6B4A;opacity:0.5;animation:pulseDim 3s infinite}
-.cracks-svg{position:absolute;inset:0;opacity:0.4}
+/* ---------- 深潜补充 ---------- */
+.dd-depth-mark{position:absolute;right:8px;font-size:.6rem;color:rgba(165,214,167,.4)}
+.dd-layer-1,.dd-layer-2,.dd-layer-3,.dd-layer-4{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%}
+.rl-1,.rl-2,.rl-3,.rl-4{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%}
+.rl-name{font-size:.75rem;color:rgba(255,255,255,.6);margin-top:6px}
+.rl-visual{display:flex;align-items:center;justify-content:center;width:80%;height:50%}
+.rl-enamel{fill:rgba(255,255,255,.3);stroke:#fff;stroke-width:1}
+.rl-dentin{fill:rgba(255,224,178,.3);stroke:#FFE0B2;stroke-width:1}
+.rl-pulp{fill:rgba(239,83,80,.3);stroke:#EF5350;stroke-width:1}
+.rl-bone{fill:rgba(161,136,127,.3);stroke:#A1887F;stroke-width:1}
+.hex-cell{stroke:#FFE0B2;stroke-width:.5;fill:rgba(255,224,178,.1)}
+.vessel-path{stroke:#EF5350;stroke-width:1.5;fill:none}
+.pore{fill:#A1887F}
+.rl-bar{width:80%;height:4px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:8px;overflow:hidden}
+.rl-progress{height:100%;border-radius:2px;background:#2DB87B;width:0;transition:width 1s ease}
+.deepdive-hint{font-size:.72rem;color:rgba(165,214,167,.4);text-align:center;margin-top:6px}
 
-/* 深潜修复层标识 */
-.rl-1,.rl-2,.rl-3,.rl-4{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0.5rem;opacity:0;transition:opacity .5s}
-.rl-1.current,.rl-2.current,.rl-3.current,.rl-4.current{opacity:1}
-.rl-enamel{color:rgba(255,255,255,0.7);font-size:0.75rem}
-.rl-dentin{color:rgba(255,200,150,0.7);font-size:0.75rem}
-.rl-pulp{color:rgba(255,100,100,0.7);font-size:0.75rem}
-.rl-bone{color:rgba(180,160,140,0.7);font-size:0.75rem}
+/* ---------- 产品降临补充 ---------- */
+.tube-circle{
+  width:50px;height:50px;border-radius:50%;margin:0 auto;
+  border:2px solid rgba(165,214,167,.3);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.tube-circle img{width:80%;height:auto}
 
-/* 数据卡片数字 */
-.dc3-digit{font-size:2.5rem;font-weight:900;color:#2DB87B;line-height:1;font-variant-numeric:tabular-nums}
+/* ---------- 成分实验室补充 ---------- */
+.lab-progress{
+  display:flex;justify-content:center;gap:6px;margin-top:8px;
+}
+.lab-progress span{
+  width:8px;height:8px;border-radius:50%;
+  background:rgba(255,255,255,.2);transition:background .3s;
+}
+.lab-progress span.filled{background:#2DB87B}
 
-/* 平行世界左右区域 */
-.pl-bad{position:absolute;left:0;top:0;width:50%;height:100%;overflow:hidden;background:#1a0a0a}
-.pr-good{position:absolute;right:0;top:0;width:50%;height:100%;overflow:hidden;background:#0a1a0a}
+/* ---------- 修复补充 ---------- */
+.repair-hint{font-size:.72rem;color:rgba(165,214,167,.4);text-align:center;margin-top:6px}
 
-/* 成分实验室结果 */
-.lab-result-img{width:80px;height:auto;animation:labFloat 2s ease-in-out infinite;filter:drop-shadow(0 4px 16px rgba(45,184,123,0.5))}
-.lab-result-text{color:#2DB87B;font-size:0.8rem;font-weight:700;margin-top:0.3rem}
+/* ---------- 数据补充 ---------- */
+.data-wall{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:90%;max-width:340px;margin:0 auto}
+.data-source{font-size:.58rem;color:rgba(255,255,255,.3);text-align:center;margin-top:6px}
+.dc3-front,.dc3-back{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:100%;height:100%;backface-visibility:hidden;border-radius:14px;
+  position:absolute;inset:0;padding:12px;
+}
+.dc3-front{background:rgba(255,255,255,.08)}
+.dc3-back{background:rgba(45,184,123,.15);transform:rotateY(180deg)}
+.dc3-counter{font-size:1.8rem;font-weight:900;color:#2DB87B}
+.dc3-detail{font-size:.68rem;color:rgba(255,255,255,.5);line-height:1.4}
 
-/* 牙齿单位标注 */
-.tooth-unit{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.5);font-size:0.7rem;text-align:center;z-index:2}
+/* ---------- 战斗补充 ---------- */
+.battle-header{display:flex;justify-content:space-between;align-items:center;width:90%;margin:0 auto 8px}
+.battle-timer{font-size:1rem;font-weight:900;color:#FFB74D}
+.battle-score{font-size:.88rem;color:#A5D6A7}
+.battle-start-btn{
+  padding:8px 28px;border-radius:20px;border:none;
+  background:rgba(45,184,123,.3);color:#fff;font-size:.88rem;
+  cursor:pointer;margin:8px auto 0;display:block;
+}
+.battle-start-btn:active{background:rgba(45,184,123,.5)}
+.battle-wave-status{
+  font-size:.68rem;color:rgba(255,183,77,.6);text-align:center;margin-top:4px;
+}
 
-/* 补充动画 */
-@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-6px)}}
-@keyframes pulseWarn{0%,100%{box-shadow:0 0 0 0 rgba(255,77,77,0.4)}50%{box-shadow:0 0 12px 4px rgba(255,77,77,0.15)}}
-@keyframes pulseDim{0%,100%{opacity:0.4}50%{opacity:0.6}}
+/* ---------- 刷牙补充 ---------- */
+.brush-tooth-svg{width:100%;height:100%}
+.brush-clean-mask{fill:rgba(255,255,255,.9);transition:opacity 1s}
+.brush-prog-bar{width:80%;height:4px;border-radius:2px;background:rgba(255,255,255,.1);margin:8px auto 0;overflow:hidden}
+.brush-hint{font-size:.72rem;color:rgba(165,214,167,.4);text-align:center;margin-top:4px}
+
+/* ---------- 平行世界补充 ---------- */
+.pd-handle{
+  position:absolute;top:0;width:4px;height:100%;
+  background:#fff;border-radius:2px;
+  left:50%;transform:translateX(-50%);z-index:10;
+  cursor:ew-resize;
+}
+.pl-issues{list-style:none;padding:8px;font-size:.72rem;color:rgba(255,255,255,.6);line-height:1.6}
+.pl-issues li::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#E57373;margin-right:6px;vertical-align:middle}
+
+/* ---------- 产品家族补充 ---------- */
+.family-hint{font-size:.68rem;color:rgba(165,214,167,.4);text-align:center;margin-top:6px}
+
+/* ---------- 品牌实力补充 ---------- */
+.brand-line{width:2px;height:24px;background:rgba(45,184,123,.3);margin:0 auto}
+.brand-motto{font-size:.75rem;color:rgba(165,214,167,.5);text-align:center;margin-top:4px}
+.brand-timeline{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:.68rem;color:rgba(255,255,255,.3);margin-top:8px;
+}
+
+/* ---------- 笑容补充 ---------- */
+.smile-hint{font-size:.72rem;color:rgba(165,214,167,.4);text-align:center;margin-top:4px}
+.smile-product{width:25vw;max-width:100px;margin:4px auto;display:block}
+.smile-svg{width:100%;height:auto}

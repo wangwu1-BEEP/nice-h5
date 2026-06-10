@@ -542,10 +542,11 @@ document.addEventListener('DOMContentLoaded', function(){
       if (dsPage.classList.contains('active') && !descended) {
         descended = true;
         setTimeout(() => {
-          if (product) product.classList.add('descended');
-          setTimeout(() => { if (paste) paste.classList.add('flowing'); }, 2000);
-          setTimeout(() => { if (cracks) cracks.classList.add('healing'); }, 3000);
-        }, 500);
+          if (cracks) cracks.style.opacity = '0.6';
+          setTimeout(() => { if (product) product.classList.add('descended'); }, 500);
+          setTimeout(() => { if (paste) paste.classList.add('flowing'); }, 2500);
+          setTimeout(() => { if (cracks) cracks.classList.add('healing'); }, 3500);
+        }, 300);
       }
     });
     observer.observe(dsPage, { attributes: true, attributeFilter: ['class'] });
