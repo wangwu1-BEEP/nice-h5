@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // 排除交互区域
   function isExcluded(el) {
-    const ids = ['battleGrid','endoscopeScene','brushArea','parallelDivider','chainContainer','battleResult','familyProducts','labBottles','dataWall'];
+    const ids = ['battleGrid','endoscopeScene','brushArea','pmSliderThumb','chainContainer','battleResult','familyScroll','labBottles','dataWall'];
     let node = el;
     while (node && node !== document) {
       if (ids.includes(node.id) || node.classList.contains('battle-cell') || node.classList.contains('battle-start-btn') || node.classList.contains('br-retry') || node.classList.contains('cause-dot') || node.classList.contains('lab-bottle') || node.classList.contains('fd') || node.classList.contains('data-card-v3')) return true;
@@ -208,47 +208,29 @@ document.addEventListener('DOMContentLoaded', function(){
      节点13：产品家族（静态展示，无需额外交互）
      ======================================== */
   function initFamily() {
-    const products = document.querySelectorAll('.family-product');
-    const dots = document.querySelectorAll('.fd');
-    const container = document.getElementById('familyProducts');
-    if (!container || products.length === 0) return;
-    let currentIdx = 0;
+    const slider = document.getElementById('familyScroll');
+    const dots = document.querySelectorAll('.fi');
+    if (!slider) return;
 
-    function showProduct(idx) {
-      idx = Math.max(0, Math.min(products.length - 1, idx));
-      products.forEach((p, i) => {
-        if (i === idx) {
-          p.classList.add('active');
-          p.style.display = 'flex';
-        } else {
-          p.classList.remove('active');
-          p.style.display = 'none';
-        }
-      });
+    function updateDots() {
+      const scrollLeft = slider.scrollLeft;
+      const width = slider.offsetWidth;
+      const idx = Math.round(scrollLeft / width);
       dots.forEach((d, i) => d.classList.toggle('active', i === idx));
-      currentIdx = idx;
     }
 
     dots.forEach(d => {
       d.addEventListener('click', () => {
-        showProduct(parseInt(d.dataset.idx) || 0);
+        const idx = parseInt(d.dataset.idx) || 0;
+        const cards = slider.querySelectorAll('.family-card');
+        if (cards[idx]) {
+          cards[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
       });
     });
 
-    // Touch swipe
-    let startX = 0;
-    container.addEventListener('touchstart', e => {
-      startX = e.touches[0].clientX;
-    }, { passive: true });
-    container.addEventListener('touchend', e => {
-      const dx = e.changedTouches[0].clientX - startX;
-      if (Math.abs(dx) > 50) {
-        if (dx < 0 && currentIdx < products.length - 1) showProduct(currentIdx + 1);
-        else if (dx > 0 && currentIdx > 0) showProduct(currentIdx - 1);
-      }
-    }, { passive: true });
-
-    showProduct(0);
+    slider.addEventListener('scroll', () => { requestAnimationFrame(updateDots); }, { passive: true });
+    updateDots();
   }
 
   /* ========================================
@@ -819,27 +801,47 @@ document.addEventListener('DOMContentLoaded', function(){
   });
 
   safeInit('parallel', function initParallel() {
-    const container = document.querySelector('.parallel-container');
-    const divider = document.getElementById('parallelDivider');
-    if (!container || !divider) return;
+    const toothSvg = document.getElementById('pmToothSvg');
+    const sliderTrack = document.querySelector('.pm-slider-track');
+    const sliderThumb = document.querySelector('.pm-slider-thumb');
+    if (!toothSvg || !sliderTrack || !sliderThumb) return;
+
+    let splitPercent = 50;
     let dragging = false;
 
-    function setSplit(percent) {
-      percent = Math.max(20, Math.min(80, percent));
-      divider.style.left = percent + '%';
-      const left = container.querySelector('.parallel-left');
-      const right = container.querySelector('.parallel-right');
-      if (left) left.style.width = percent + '%';
-      if (right) right.style.width = (100 - percent) + '%';
+    function applySplit(pct) {
+      pct = Math.max(15, Math.min(85, pct));
+      splitPercent = pct;
+      // Update SVG clip: left side is "bad" (yellow/brown), right side is "good" (white)
+      const badRect = toothSvg.querySelector('#pmBadRect');
+      const goodRect = toothSvg.querySelector('#pmGoodRect');
+      if (badRect) badRect.setAttribute('width', pct + '%');
+      if (goodRect) { goodRect.setAttribute('x', pct + '%'); goodRect.setAttribute('width', (100 - pct) + '%'); }
+      // Update slider thumb position
+      sliderThumb.style.left = pct + '%';
+      // Update track gradient
+      sliderTrack.style.background = `linear-gradient(90deg, #D32F2F 0%, #D32F2F ${pct}%, #2DB87B ${pct}%, #2DB87B 100%)`;
     }
 
-    divider.addEventListener('pointerdown', e => { dragging = true; divider.setPointerCapture(e.pointerId); });
-    divider.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      const rect = container.getBoundingClientRect();
-      setSplit((e.clientX - rect.left) / rect.width * 100);
+    sliderThumb.addEventListener('pointerdown', e => {
+      dragging = true;
+      sliderThumb.setPointerCapture(e.pointerId);
     });
-    divider.addEventListener('pointerup', () => { dragging = false; });
+    sliderThumb.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const rect = sliderTrack.getBoundingClientRect();
+      applySplit((e.clientX - rect.left) / rect.width * 100);
+    });
+    sliderThumb.addEventListener('pointerup', () => { dragging = false; });
+
+    // Also allow clicking on the track to set position
+    sliderTrack.addEventListener('click', e => {
+      if (e.target === sliderThumb) return;
+      const rect = sliderTrack.getBoundingClientRect();
+      applySplit((e.clientX - rect.left) / rect.width * 100);
+    });
+
+    applySplit(50);
   });
 
   function initSmileTrigger() {
