@@ -388,45 +388,36 @@ document.addEventListener('DOMContentLoaded', function(){
      节点5：根源解码链
      ======================================== */
   function initChain() {
-    const nodes = document.querySelectorAll('.chain-node');
-    const lines = document.querySelectorAll('.chain-line');
-    const conclusion = document.querySelector('.chain-conclusion');
-    if (nodes.length === 0) return;
+    const tiles = document.querySelectorAll('.domino-tile');
+    const breakMarker = document.getElementById('chainBreakMarker');
+    if (tiles.length === 0) return;
     let currentStep = 0;
 
-    function lightStep(step) {
-      if (step >= nodes.length) {
-        if (conclusion) conclusion.classList.add('show');
-        setTimeout(() => goToPage(6), 2000);
+    function fallStep(step) {
+      if (step >= tiles.length) {
+        if (breakMarker) {
+          breakMarker.classList.add('show');
+        }
+        setTimeout(() => goToPage(6), 2500);
         return;
       }
-      nodes[step].classList.add('lit');
-      if (step > 0 && lines[step - 1]) lines[step - 1].classList.add('lit');
+      tiles[step].classList.add('fallen');
       currentStep = step;
     }
 
     let step = 0;
     const chainTimer = setInterval(() => {
-      lightStep(step);
+      fallStep(step);
       step++;
-      if (step > nodes.length) clearInterval(chainTimer);
-    }, 1200);
+      if (step > tiles.length) clearInterval(chainTimer);
+    }, 1000);
 
-    nodes.forEach((n, i) => {
-      n.addEventListener('click', () => {
-        if (!n.classList.contains('lit')) return;
-        for (let j = i + 1; j < nodes.length; j++) nodes[j].classList.remove('lit');
-        for (let j = i; j < lines.length; j++) lines[j].classList.remove('lit');
-        if (conclusion) conclusion.classList.remove('show');
-        currentStep = i;
-        clearInterval(chainTimer);
-        let s = i + 1;
-        const reTimer = setInterval(() => {
-          lightStep(s);
-          s++;
-          if (s > nodes.length) clearInterval(reTimer);
-        }, 1200);
-      });
+    document.querySelector('.page-chain')?.addEventListener('click', () => {
+      if (currentStep < tiles.length && tiles[currentStep]) {
+        fallStep(currentStep);
+        currentStep++;
+        step = currentStep + 1;
+      }
     });
   }
 
@@ -812,11 +803,13 @@ document.addEventListener('DOMContentLoaded', function(){
     function applySplit(pct) {
       pct = Math.max(15, Math.min(85, pct));
       splitPercent = pct;
-      // Update SVG clip: left side is "bad" (yellow/brown), right side is "good" (white)
-      const badRect = toothSvg.querySelector('#pmBadRect');
-      const goodRect = toothSvg.querySelector('#pmGoodRect');
-      if (badRect) badRect.setAttribute('width', pct + '%');
-      if (goodRect) { goodRect.setAttribute('x', pct + '%'); goodRect.setAttribute('width', (100 - pct) + '%'); }
+      // Update SVG clipPath rects: left side is "bad" (yellow/brown), right side is "good" (white)
+      const clipLeft = toothSvg.querySelector('#pmClipLeft rect');
+      const clipRight = toothSvg.querySelector('#pmClipRight rect');
+      const mirrorLine = toothSvg.querySelector('#pmMirrorLine');
+      if (clipLeft) { clipLeft.setAttribute('width', pct + '%'); }
+      if (clipRight) { clipRight.setAttribute('x', pct + '%'); clipRight.setAttribute('width', (100 - pct) + '%'); }
+      if (mirrorLine) { mirrorLine.setAttribute('x1', pct + '%'); mirrorLine.setAttribute('x2', pct + '%'); }
       // Update slider thumb position
       sliderThumb.style.left = pct + '%';
       // Update track gradient

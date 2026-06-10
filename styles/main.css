@@ -303,26 +303,26 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 }
 .descent-product.descended{transform:translateY(0)}
 .descent-product-img{
-  width:22vw;max-width:100px;display:block;margin:0 auto;
-  filter:drop-shadow(0 4px 20px rgba(165,214,167,.3));
+  width:35vw;max-width:160px;display:block;margin:0 auto;
+  filter:drop-shadow(0 8px 30px rgba(165,214,167,.4));
 }
 .descent-product-name{
-  font-size:.95rem;font-weight:700;color:#A5D6A7;
-  text-align:center;letter-spacing:.08em;
+  font-size:1.2rem;font-weight:900;color:#2E7D32;
+  text-align:center;letter-spacing:.12em;margin-top:4px;
 }
 .descent-ingredients{
-  display:flex;gap:8px;justify-content:center;
-  flex-wrap:wrap;
+  display:flex;gap:10px;justify-content:center;
+  flex-wrap:wrap;margin-top:8px;
 }
 .descent-ing{
-  padding:4px 12px;border-radius:16px;font-size:.72rem;font-weight:700;
-  background:rgba(165,214,167,.1);border:1px solid rgba(165,214,167,.2);
-  color:#A5D6A7;
+  padding:6px 16px;border-radius:20px;font-size:.82rem;font-weight:700;
+  background:rgba(46,125,50,.12);border:1.5px solid rgba(46,125,50,.25);
+  color:#2E7D32;
 }
 .descent-paste{
-  width:10vw;max-width:44px;height:0;
+  width:16vw;max-width:70px;height:0;
   background:linear-gradient(180deg,#E8F5E9,#A5D6A7);
-  border-radius:0 0 5px 5px;margin:0 auto;
+  border-radius:0 0 8px 8px;margin:0 auto;
   transition:height 2s;
 }
 .descent-paste.flowing{height:12vh}
@@ -393,16 +393,25 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 .repair-layer-bar{flex:1;height:6px;background:rgba(255,255,255,.4);border-radius:3px;overflow:hidden}
 .repair-layer-fill{height:100%;width:0;background:#2DB87B;border-radius:3px;transition:width .1s}
 .repair-glow{
-  position:absolute;inset:0;background:radial-gradient(circle,rgba(255,215,0,.3),transparent 60%);
-  opacity:0;transition:opacity 1.5s;pointer-events:none;
+  position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 50%,rgba(45,184,123,.15) 0%,rgba(255,215,0,.12) 30%,transparent 70%);
+  opacity:0;transition:opacity 2s;pointer-events:none;
 }
-.repair-glow.complete{opacity:1}
+.repair-glow.complete{opacity:1;animation:repairPulse 2s ease-out}
+@keyframes repairPulse{0%{opacity:0;transform:scale(.8)}50%{opacity:1}100%{opacity:.8;transform:scale(1.1)}}
 .repair-complete{
-  font-size:1.1rem;font-weight:900;color:#FFD700;
-  opacity:0;transform:scale(.8);transition:all .8s;
-  text-align:center;margin-top:8px;
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.5);
+  background:rgba(255,255,255,.92);backdrop-filter:blur(12px);
+  padding:28px 36px;border-radius:20px;text-align:center;
+  opacity:0;transition:all 1s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 8px 32px rgba(45,184,123,.2),0 0 60px rgba(255,215,0,.1);
+  border:1.5px solid rgba(45,184,123,.2);
+  z-index:10;
 }
-.repair-complete.show{opacity:1;transform:scale(1)}
+.repair-complete.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.repair-complete-icon{font-size:2.5rem;margin-bottom:8px}
+.repair-complete-title{font-size:1.3rem;font-weight:900;color:#0D3B2E;margin-bottom:4px}
+.repair-complete-sub{font-size:.8rem;color:#2DB87B;font-weight:600}
 
 /* ============================================================
    节点9：临床数据墙
@@ -621,32 +630,32 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 .brand-logo{width:30vw;max-width:120px;display:block;margin:0 auto 8px}
 .brand-title{font-size:1.1rem;font-weight:900;color:#A5D6A7;text-align:center}
 .brand-timeline{
-  display:flex;flex-direction:column;gap:8px;
-  width:100%;max-width:300px;margin:0 auto 14px;
+  display:flex;flex-direction:column;gap:10px;
+  width:100%;max-width:320px;margin:0 auto 14px;
   position:relative;
 }
 .brand-timeline::before{
-  content:'';position:absolute;left:10px;top:0;bottom:0;
-  width:1px;background:linear-gradient(180deg,transparent,rgba(45,184,123,.4),transparent);
+  content:'';position:absolute;left:14px;top:0;bottom:0;
+  width:2px;background:linear-gradient(180deg,transparent,rgba(45,184,123,.5),transparent);
 }
 .brand-milestone{
-  display:flex;align-items:flex-start;gap:10px;
+  display:flex;align-items:flex-start;gap:12px;
   position:relative;
 }
 .bm-dot{
-  width:10px;height:10px;border-radius:50%;
-  background:#2DB87B;flex-shrink:0;margin-top:6px;
-  box-shadow:0 0 6px rgba(45,184,123,.4);
+  width:14px;height:14px;border-radius:50%;
+  background:#2DB87B;flex-shrink:0;margin-top:8px;
+  box-shadow:0 0 8px rgba(45,184,123,.5);
   position:relative;z-index:1;
 }
 .bm-card{
-  padding:8px 12px;border-radius:10px;
-  background:linear-gradient(135deg,rgba(45,184,123,.08),rgba(165,214,167,.06));
-  border:1px solid rgba(45,184,123,.12);
+  padding:12px 16px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(45,184,123,.1),rgba(165,214,167,.08));
+  border:1.5px solid rgba(45,184,123,.15);
   flex:1;
 }
-.bm-year{font-size:.7rem;font-weight:900;color:#2DB87B}
-.bm-text{font-size:.65rem;color:rgba(165,214,167,.5);line-height:1.4;margin-top:2px}
+.bm-year{font-size:.85rem;font-weight:900;color:#2DB87B}
+.bm-text{font-size:.75rem;color:rgba(165,214,167,.7);line-height:1.5;margin-top:3px}
 .brand-stats{
   display:flex;flex-direction:column;gap:12px;
   width:100%;max-width:320px;margin:0 auto;
@@ -672,9 +681,9 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 .bi-num{
   display:flex;align-items:baseline;
 }
-.brand-digit{font-size:1.8rem;font-weight:900;color:#2DB87B}
-.bi-unit{font-size:.75rem;font-weight:700;color:#A5D6A7;margin-left:4px}
-.bi-label{font-size:.72rem;color:rgba(165,214,167,.6);margin-top:2px}
+.brand-digit{font-size:2.2rem;font-weight:900;color:#2DB87B}
+.bi-unit{font-size:.85rem;font-weight:700;color:#A5D6A7;margin-left:4px}
+.bi-label{font-size:.78rem;color:rgba(165,214,167,.6);margin-top:2px}
 .brand-motto{
   font-size:.75rem;color:rgba(165,214,167,.35);text-align:center;
   margin-top:12px;font-style:italic;letter-spacing:.05em;
@@ -861,11 +870,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 
 /* ---------- 品牌实力补充 ---------- */
 .brand-line{width:2px;height:24px;background:rgba(45,184,123,.3);margin:0 auto}
-.brand-motto{font-size:.75rem;color:rgba(165,214,167,.5);text-align:center;margin-top:4px}
-.brand-timeline{
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  font-size:.68rem;color:rgba(255,255,255,.3);margin-top:8px;
-}
+.brand-motto{font-size:.85rem;color:rgba(165,214,167,.7);text-align:center;margin-top:6px;font-weight:700}
 
 /* ---------- 笑容补充 ---------- */
 .smile-hint{font-size:.72rem;color:rgba(165,214,167,.4);text-align:center;margin-top:4px}
