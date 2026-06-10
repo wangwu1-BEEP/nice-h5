@@ -428,6 +428,8 @@ document.addEventListener('DOMContentLoaded', function(){
     const cards = document.querySelectorAll('.data-card-v3');
     if (cards.length === 0) return;
     cards.forEach(card => {
+      if (card._dataAnimated) return; // 只初始化一次
+      card._dataAnimated = true;
       const target = parseInt(card.dataset.target) || 0;
       const digit = card.querySelector('.dc3-digit');
       if (!digit) return;
@@ -443,7 +445,13 @@ document.addEventListener('DOMContentLoaded', function(){
         if (progress < 1) requestAnimationFrame(tick);
       };
       setTimeout(tick, 300);
-      card.addEventListener('click', () => { card.classList.toggle('flipped'); });
+      card.addEventListener('click', () => {
+        if (card.classList.contains('flipped')) {
+          card.classList.remove('flipped');
+        } else {
+          card.classList.add('flipped');
+        }
+      });
     });
   }
 
