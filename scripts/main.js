@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const ids = ['battleGrid','endoscopeScene','brushArea','pmDivider','pmClipGood','chainContainer','battleResult','familyScroll','labBottles','dataWall'];
     let node = el;
     while (node && node !== document) {
-      if (ids.includes(node.id) || node.classList.contains('battle-cell') || node.classList.contains('battle-start-btn') || node.classList.contains('br-retry') || node.classList.contains('cause-dot') || node.classList.contains('lab-bottle') || node.classList.contains('fd') || node.classList.contains('data-card-v3') || node.classList.contains('pm-divider-handle') || node.classList.contains('dd-dot') || node.classList.contains('dd-next-btn')) return true;
+      if (ids.includes(node.id) || node.classList.contains('battle-cell') || node.classList.contains('battle-start-btn') || node.classList.contains('br-retry') || node.classList.contains('cause-dot') || node.classList.contains('lab-bottle') || node.classList.contains('fd') || node.classList.contains('data-card-v3') || node.classList.contains('pm-divider-handle')) return true;
       node = node.parentElement;
     }
     return false;
@@ -92,13 +92,13 @@ document.addEventListener('DOMContentLoaded', function(){
       case 0: initHome(); break;
       case 1: initOpening(); break;
       case 2: initEndoscope(); break;
-      case 4: initCauses(); break;
-      case 5: initChain(); break;
-      case 7: initLab(); break;
-      case 9: animateDataCards(); break;
-      case 13: initFamily(); break;
-      case 14: break; // brand page - timeline only, no dynamic init needed
-      case 15: initSmileTrigger(); break;
+      case 3: initCauses(); break;
+      case 4: initChain(); break;
+      case 6: initLab(); break;
+      case 8: animateDataCards(); break;
+      case 12: initFamily(); break;
+      case 13: break; // brand page - timeline only, no dynamic init needed
+      case 14: initSmileTrigger(); break;
     }
   }
 
@@ -377,7 +377,7 @@ document.addEventListener('DOMContentLoaded', function(){
         showAct(next);
         if (next === 0) {
           clearInterval(autoTimer);
-          setTimeout(() => goToPage(5), 2000);
+          setTimeout(() => goToPage(4), 2000);
         }
       }, 3500);
     }
@@ -398,7 +398,7 @@ document.addEventListener('DOMContentLoaded', function(){
         if (breakMarker) {
           breakMarker.classList.add('show');
         }
-        setTimeout(() => goToPage(6), 2500);
+        setTimeout(() => goToPage(5), 2500);
         return;
       }
       tiles[step].classList.add('fallen');
@@ -452,82 +452,6 @@ document.addEventListener('DOMContentLoaded', function(){
   try { triggerPageEnter(0); } catch(e) { console.error('[init] triggerPageEnter', e); }
 
   /* ===== 安全包裹各IIFE ===== */
-
-  safeInit('deepdive', function initDeepdive() {
-    const ddPage = document.getElementById('page-deepdive');
-    if (!ddPage) return;
-    const layers = ddPage.querySelectorAll('.dd-layer');
-    const fill = document.getElementById('ddDepthFill');
-    const dots = ddPage.querySelectorAll('.dd-dot');
-    const nextBtn = document.getElementById('ddNextBtn');
-    let currentDepth = 0;
-    layers.forEach((l, i) => { if (l.classList.contains('active')) currentDepth = i; });
-    let lastPinchDist = 0;
-
-    function setDepth(d) {
-      d = Math.max(0, Math.min(3, d));
-      if (d === currentDepth) return;
-      if (layers[currentDepth]) layers[currentDepth].classList.remove('active');
-      if (layers[d]) layers[d].classList.add('active');
-      currentDepth = d;
-      if (fill) fill.style.height = (d / 3 * 100) + '%';
-      dots.forEach((dot, i) => dot.classList.toggle('active', i === d));
-      if (nextBtn) { nextBtn.textContent = d === 3 ? '已到达根源' : '深入下一层'; nextBtn.style.opacity = d === 3 ? '0.5' : '1'; }
-      if (d === 3) {
-        const reveal = layers[3] ? layers[3].querySelector('.dd-root-reveal') : null;
-        if (reveal) reveal.style.opacity = '1';
-        setTimeout(() => goToPage(4), 2500);
-      }
-    }
-
-    dots.forEach((dot, i) => {
-      dot.addEventListener('click', e => { e.stopPropagation(); setDepth(i); });
-    });
-    if (nextBtn) {
-      nextBtn.addEventListener('click', e => { e.stopPropagation(); setDepth(currentDepth + 1); });
-    }
-
-    let touchStartY = 0;
-    ddPage.addEventListener('touchstart', e => {
-      if (e.touches.length === 2) {
-        lastPinchDist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-      } else if (e.touches.length === 1) {
-        touchStartY = e.touches[0].clientY;
-      }
-    }, { passive: true });
-
-    ddPage.addEventListener('touchmove', e => {
-      if (e.touches.length === 2) {
-        const dist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        if (lastPinchDist > 0) {
-          const delta = lastPinchDist - dist;
-          if (delta > 30) { setDepth(currentDepth + 1); lastPinchDist = dist; }
-        }
-        lastPinchDist = dist;
-      }
-    }, { passive: true });
-
-    ddPage.addEventListener('wheel', e => {
-      if (e.deltaY > 15) setDepth(currentDepth + 1);
-    }, { passive: true });
-
-    ddPage.addEventListener('touchend', e => {
-      if (e.changedTouches.length === 1 && touchStartY) {
-        const dy = touchStartY - e.changedTouches[0].clientY;
-        if (dy > 50) setDepth(currentDepth + 1);
-      }
-    }, { passive: true });
-
-    ddPage.addEventListener('dblclick', () => {
-      setDepth(currentDepth + 1);
-    });
-  });
 
   safeInit('descent', function initDescent() {
     const dsPage = document.getElementById('page-descent');
@@ -587,7 +511,7 @@ document.addEventListener('DOMContentLoaded', function(){
             if (glow) glow.classList.add('complete');
             if (complete) complete.classList.add('show');
             repairDone = true;
-            setTimeout(() => goToPage(9), 2500);
+            setTimeout(() => goToPage(8), 2500);
           }
         }
       }, 40);
