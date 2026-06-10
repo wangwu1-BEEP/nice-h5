@@ -402,7 +402,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
   padding:0;border-radius:14px;
   background:transparent;
   text-align:center;cursor:pointer;
-  perspective:600px;min-height:180px;
+  perspective:800px;height:210px;
   position:relative;
   transform-style:preserve-3d;
   transition:transform .6s;
@@ -411,8 +411,8 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 .dc3-front,.dc3-back{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   width:100%;height:100%;backface-visibility:hidden;border-radius:14px;
-  position:absolute;inset:0;padding:12px;
-  transition:transform .6s;
+  position:absolute;top:0;left:0;right:0;bottom:0;padding:10px 8px;
+  box-sizing:border-box;
 }
 .dc3-front{
   background:rgba(255,255,255,.7);
@@ -422,8 +422,8 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
   background:linear-gradient(135deg,#E8F5E9,#C8E6C9);
   border:1.5px solid rgba(45,184,123,.35);
   transform:rotateY(180deg);
-  align-items:stretch;justify-content:flex-start;
-  overflow-y:auto;
+  align-items:flex-start;justify-content:flex-start;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
 }
 .data-card-v3.flipped .dc3-front{transform:rotateY(180deg)}
 .data-card-v3.flipped .dc3-back{transform:rotateY(0)}
@@ -439,7 +439,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 .dc3-counter{font-size:1.8rem;font-weight:900;color:#2DB87B}
 .dc3-detail{font-size:.7rem;color:#0D3B2E;line-height:1.5;margin-top:2px}
 .dc3-back p{font-size:.78rem;color:#0D3B2E;font-weight:700;margin-bottom:2px}
-.dc3-back-title{font-size:.78rem;font-weight:900;color:#1B5E20;margin-bottom:6px;text-align:center;border-bottom:2px solid rgba(45,184,123,.4);padding-bottom:5px;letter-spacing:.5px}
+.dc3-back-title{font-size:.72rem;font-weight:700;color:#0D3B2E;margin-bottom:4px;padding-bottom:3px;border-bottom:1px solid rgba(45,184,123,.25);width:100%;text-align:center;letter-spacing:.3px}
 .dc3-back-row{display:flex;justify-content:space-between;align-items:center;width:100%;padding:3px 2px;border-bottom:1px solid rgba(45,184,123,.12)}
 .dc3-back-label{font-size:.6rem;color:rgba(27,94,32,.6);font-weight:400;flex-shrink:0}
 .dc3-back-val{font-size:.65rem;color:#1B5E20;font-weight:600;text-align:right}
