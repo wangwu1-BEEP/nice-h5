@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const ids = ['battleGrid','endoscopeScene','brushArea','pmDivider','pmClipGood','chainContainer','battleResult','familyScroll','labBottles','dataWall'];
     let node = el;
     while (node && node !== document) {
-      if (ids.includes(node.id) || node.classList.contains('battle-cell') || node.classList.contains('battle-start-btn') || node.classList.contains('br-retry') || node.classList.contains('cause-dot') || node.classList.contains('lab-bottle') || node.classList.contains('fd') || node.classList.contains('data-card-v3') || node.classList.contains('pm-divider-handle')) return true;
+      if (ids.includes(node.id) || node.classList.contains('battle-cell') || node.classList.contains('battle-start-btn') || node.classList.contains('br-retry') || node.classList.contains('cause-dot') || node.classList.contains('lab-bottle') || node.classList.contains('fd') || node.classList.contains('data-card-v3') || node.classList.contains('dc3-back-btn') || node.classList.contains('pm-divider-handle')) return true;
       node = node.parentElement;
     }
     return false;
@@ -428,30 +428,41 @@ document.addEventListener('DOMContentLoaded', function(){
     const cards = document.querySelectorAll('.data-card-v3');
     if (cards.length === 0) return;
     cards.forEach(card => {
-      if (card._dataAnimated) return; // 只初始化一次
+      if (card._dataAnimated) return;
       card._dataAnimated = true;
+      // 数字滚动动画
       const target = parseInt(card.dataset.target) || 0;
       const digit = card.querySelector('.dc3-digit');
-      if (!digit) return;
-      let current = 0;
-      const duration = 2000;
-      const start = Date.now();
-      const tick = () => {
-        const elapsed = Date.now() - start;
-        const progress = Math.min(elapsed / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        current = Math.round(eased * target);
-        digit.textContent = current;
-        if (progress < 1) requestAnimationFrame(tick);
-      };
-      setTimeout(tick, 300);
-      card.addEventListener('click', () => {
-        if (card.classList.contains('flipped')) {
-          card.classList.remove('flipped');
-        } else {
+      if (digit) {
+        let current = 0;
+        const duration = 2000;
+        const start = Date.now();
+        const tick = () => {
+          const elapsed = Date.now() - start;
+          const progress = Math.min(elapsed / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          current = Math.round(eased * target);
+          digit.textContent = current;
+          if (progress < 1) requestAnimationFrame(tick);
+        };
+        setTimeout(tick, 300);
+      }
+      // 点击正面 → 显示背面
+      const front = card.querySelector('.dc3-front');
+      if (front) {
+        front.addEventListener('click', (e) => {
+          e.stopPropagation();
           card.classList.add('flipped');
-        }
-      });
+        });
+      }
+      // 点击返回按钮 → 显示正面
+      const backBtn = card.querySelector('.dc3-back-btn');
+      if (backBtn) {
+        backBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          card.classList.remove('flipped');
+        });
+      }
     });
   }
 
