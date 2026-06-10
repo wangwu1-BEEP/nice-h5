@@ -11,7 +11,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
   position:absolute;inset:0;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   opacity:0;transition:opacity .8s;pointer-events:none;overflow:hidden;
-  text-align:center;
+  text-align:center;color:#F5F5F5;
 }
 .page.active{opacity:1;pointer-events:auto}
 
@@ -346,7 +346,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
    ============================================================ */
 .page-repair{
   background:linear-gradient(180deg,#F8FFFE,#A5D6A7 80%,#2DB87B);
-  padding:4vh 5vw;
+  padding:4vh 5vw;color:#1A3C34;
 }
 .repair-layers{width:100%;max-width:300px;margin:0 auto;display:flex;flex-direction:column;gap:12px;align-items:center}
 .repair-layer{
@@ -392,7 +392,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
    ============================================================ */
 .page-data{
   background:linear-gradient(160deg,#F8FFFE,#E8F5E9);
-  padding:4vh 5vw;
+  padding:4vh 5vw;color:#1A3C34;
 }
 .data-grid{
   display:grid;grid-template-columns:1fr 1fr;gap:12px;
@@ -444,16 +444,17 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
    节点10：牙菌斑防御战
    ============================================================ */
 .page-battle{
-  background:linear-gradient(160deg,#1A0A00,#3E1A00);
-  padding:4vh 5vw;
+  background:linear-gradient(160deg,#2E1A0A,#5C3010);
+  padding:4vh 5vw;color:#FFE0B2;
 }
+.page-battle .section-title{color:#FFF3E0}
 .battle-grid{
   display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
   width:100%;max-width:260px;margin:0 auto;
 }
 .battle-cell{
   aspect-ratio:1;border-radius:12px;
-  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
   position:relative;cursor:pointer;overflow:hidden;
 }
 .cell-tooth{
@@ -475,7 +476,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 .battle-hud{
   display:flex;justify-content:space-between;align-items:center;
   width:100%;max-width:280px;margin:8px auto;
-  font-size:.8rem;color:#FFB74D;
+  font-size:.8rem;color:#FFD180;
 }
 .battle-start{
   padding:8px 24px;border-radius:20px;
@@ -485,19 +486,19 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 .battle-result{
   display:none;flex-direction:column;align-items:center;
   margin-top:8px;padding:12px;border-radius:12px;
-  background:rgba(255,255,255,.06);
+  background:rgba(255,255,255,.1);
 }
-.br-score{font-size:1.1rem;font-weight:900;color:#2DB87B}
-.br-eval{font-size:.82rem;color:#FFB74D;margin-top:4px}
-.br-retry{font-size:.75rem;color:#A5D6A7;cursor:pointer;margin-top:6px;text-decoration:underline}
-.wave-cooldown{font-size:.7rem;color:#FFB74D;display:none;margin-top:4px}
+.br-score{font-size:1.1rem;font-weight:900;color:#4CAF50}
+.br-eval{font-size:.82rem;color:#FFE0B2;margin-top:4px}
+.br-retry{font-size:.75rem;color:#C8E6C9;cursor:pointer;margin-top:6px;text-decoration:underline}
+.wave-cooldown{font-size:.7rem;color:#FFE0B2;display:none;margin-top:4px}
 
 /* ============================================================
    节点11：刷牙实验室
    ============================================================ */
 .page-brush{
   background:linear-gradient(180deg,#F8FFFE,#E0F2F1);
-  padding:4vh 5vw;
+  padding:4vh 5vw;color:#1A3C34;
 }
 .brush-area{
   position:relative;width:50vw;max-width:200px;
@@ -820,8 +821,8 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC',sans
 
 /* ---------- 响应式微调 ---------- */
 .battle-header{display:flex;justify-content:space-between;align-items:center;width:90%;margin:0 auto 8px}
-.battle-timer{font-size:1rem;font-weight:900;color:#FFB74D}
-.battle-score{font-size:.88rem;color:#A5D6A7}
+.battle-timer{font-size:1rem;font-weight:900;color:#FFE0B2}
+.battle-score{font-size:.88rem;color:#C8E6C9}
 .battle-start-btn{
   padding:8px 28px;border-radius:20px;border:none;
   background:rgba(45,184,123,.3);color:#fff;font-size:.88rem;
