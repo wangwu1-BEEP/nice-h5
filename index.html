@@ -89,51 +89,146 @@
 
 <!-- 节点3：深潜牙根 -->
 <section class="page page-deepdive" id="page-deepdive">
+  <h2 class="section-title">深潜牙根</h2>
+  <p class="dd-subtitle">双指捏合 / 滑动 / 点击箭头深入四层</p>
   <div class="deepdive-layers" id="deepdiveLayers">
     <!-- 第1层：牙釉质 -->
     <div class="dd-layer dd-layer-1 active" data-depth="1">
       <div class="dd-layer-bg"></div>
       <div class="dd-hex-grid"></div>
-      <svg viewBox="0 0 80 120" class="dd-tooth-icon"><path d="M40,5 C25,5 10,20 8,50 C6,80 15,100 22,115 C28,128 35,135 40,138 C45,135 52,128 58,115 C65,100 74,80 72,50 C70,20 55,5 40,5 Z" fill="rgba(255,255,255,.15)" stroke="rgba(66,165,245,.6)" stroke-width="2"/><path d="M25,30 Q40,20 55,30" fill="none" stroke="rgba(66,165,245,.4)" stroke-width="1.5"/></svg>
-      <div class="dd-layer-label">牙釉质层</div>
-      <div class="dd-layer-desc">坚硬的守护，最外层防线</div>
+      <div class="dd-content">
+        <svg viewBox="0 0 120 160" class="dd-tooth-icon-lg">
+          <path d="M60,8 C38,8 14,30 10,70 C6,110 20,135 30,150 C38,162 48,170 60,172 C72,170 82,162 90,150 C100,135 114,110 110,70 C106,30 82,8 60,8 Z" fill="rgba(66,165,245,.08)" stroke="rgba(66,165,245,.6)" stroke-width="2"/>
+          <path d="M35,40 Q60,28 85,40" fill="none" stroke="rgba(66,165,245,.4)" stroke-width="1.5"/>
+          <!-- 六边形纹理 -->
+          <polygon points="45,55 52,48 60,55 60,65 52,72 45,65" fill="none" stroke="rgba(66,165,245,.3)" stroke-width="1"/>
+          <polygon points="60,55 68,48 75,55 75,65 68,72 60,65" fill="none" stroke="rgba(66,165,245,.3)" stroke-width="1"/>
+          <polygon points="52,72 60,65 68,72 68,82 60,89 52,82" fill="none" stroke="rgba(66,165,245,.3)" stroke-width="1"/>
+          <polygon points="38,70 45,63 52,70 52,80 45,87 38,80" fill="none" stroke="rgba(66,165,245,.2)" stroke-width="1"/>
+          <polygon points="68,72 75,65 82,72 82,82 75,89 68,82" fill="none" stroke="rgba(66,165,245,.2)" stroke-width="1"/>
+        </svg>
+        <div class="dd-layer-label">牙釉质层</div>
+        <div class="dd-layer-num">DEPTH 01</div>
+        <div class="dd-layer-desc">坚硬的守护，最外层防线<br><span style="opacity:.5">莫氏硬度6级，人体最硬组织</span></div>
+        <div class="dd-data-bar">
+          <span class="dd-data-label">矿化度</span>
+          <div class="dd-data-track"><div class="dd-data-fill" style="width:96%;background:rgba(66,165,245,.7)"></div></div>
+          <span class="dd-data-val">96%</span>
+        </div>
+      </div>
     </div>
     <!-- 第2层：牙本质 -->
     <div class="dd-layer dd-layer-2" data-depth="2">
       <div class="dd-layer-bg"></div>
       <div class="dd-tube-grid"></div>
-      <svg viewBox="0 0 80 120" class="dd-tooth-icon"><path d="M40,5 C25,5 10,20 8,50 C6,80 15,100 22,115 C28,128 35,135 40,138 C45,135 52,128 58,115 C65,100 74,80 72,50 C70,20 55,5 40,5 Z" fill="rgba(255,248,225,.15)" stroke="rgba(249,168,37,.6)" stroke-width="2"/><line x1="32" y1="30" x2="30" y2="90" stroke="rgba(249,168,37,.3)" stroke-width="1.5"/><line x1="40" y1="25" x2="40" y2="95" stroke="rgba(249,168,37,.3)" stroke-width="1.5"/><line x1="48" y1="30" x2="50" y2="90" stroke="rgba(249,168,37,.3)" stroke-width="1.5"/></svg>
-      <div class="dd-layer-label">牙本质层</div>
-      <div class="dd-layer-desc">微小管道，传递冷热信号</div>
+      <div class="dd-content">
+        <svg viewBox="0 0 120 160" class="dd-tooth-icon-lg">
+          <path d="M60,8 C38,8 14,30 10,70 C6,110 20,135 30,150 C38,162 48,170 60,172 C72,170 82,162 90,150 C100,135 114,110 110,70 C106,30 82,8 60,8 Z" fill="rgba(249,168,37,.06)" stroke="rgba(249,168,37,.6)" stroke-width="2"/>
+          <!-- 管道纹理 -->
+          <line x1="42" y1="45" x2="40" y2="130" stroke="rgba(249,168,37,.25)" stroke-width="1.5"/>
+          <line x1="52" y1="38" x2="50" y2="135" stroke="rgba(249,168,37,.2)" stroke-width="1.5"/>
+          <line x1="60" y1="35" x2="60" y2="140" stroke="rgba(249,168,37,.3)" stroke-width="2"/>
+          <line x1="68" y1="38" x2="70" y2="135" stroke="rgba(249,168,37,.2)" stroke-width="1.5"/>
+          <line x1="78" y1="45" x2="80" y2="130" stroke="rgba(249,168,37,.25)" stroke-width="1.5"/>
+          <!-- 管道横截面 -->
+          <circle cx="42" cy="80" r="4" fill="none" stroke="rgba(249,168,37,.3)" stroke-width="1"/>
+          <circle cx="60" cy="75" r="5" fill="none" stroke="rgba(249,168,37,.4)" stroke-width="1"/>
+          <circle cx="78" cy="80" r="4" fill="none" stroke="rgba(249,168,37,.3)" stroke-width="1"/>
+        </svg>
+        <div class="dd-layer-label">牙本质层</div>
+        <div class="dd-layer-num">DEPTH 02</div>
+        <div class="dd-layer-desc">微小管道，传递冷热信号<br><span style="opacity:.5">数万根牙本质小管纵横交错</span></div>
+        <div class="dd-data-bar">
+          <span class="dd-data-label">管道密度</span>
+          <div class="dd-data-track"><div class="dd-data-fill" style="width:72%;background:rgba(249,168,37,.7)"></div></div>
+          <span class="dd-data-val">高</span>
+        </div>
+      </div>
     </div>
     <!-- 第3层：牙髓 -->
     <div class="dd-layer dd-layer-3" data-depth="3">
       <div class="dd-layer-bg"></div>
       <div class="dd-vessel-tree"></div>
-      <svg viewBox="0 0 80 120" class="dd-tooth-icon"><path d="M40,5 C25,5 10,20 8,50 C6,80 15,100 22,115 C28,128 35,135 40,138 C45,135 52,128 58,115 C65,100 74,80 72,50 C70,20 55,5 40,5 Z" fill="rgba(255,235,238,.12)" stroke="rgba(229,115,115,.6)" stroke-width="2"/><path d="M40,35 Q38,55 35,75 Q33,90 40,110" fill="none" stroke="rgba(229,115,115,.5)" stroke-width="2"/><path d="M40,50 Q45,60 48,75" fill="none" stroke="rgba(229,115,115,.3)" stroke-width="1.5"/><circle cx="40" cy="80" r="4" fill="rgba(229,115,115,.4)"/></svg>
-      <div class="dd-layer-label">牙髓层</div>
-      <div class="dd-layer-desc">生命的核心，血管与神经</div>
+      <div class="dd-content">
+        <svg viewBox="0 0 120 160" class="dd-tooth-icon-lg">
+          <path d="M60,8 C38,8 14,30 10,70 C6,110 20,135 30,150 C38,162 48,170 60,172 C72,170 82,162 90,150 C100,135 114,110 110,70 C106,30 82,8 60,8 Z" fill="rgba(229,115,115,.05)" stroke="rgba(229,115,115,.6)" stroke-width="2"/>
+          <!-- 血管树 -->
+          <path d="M60,50 Q58,70 55,90 Q52,110 58,135" stroke="rgba(229,115,115,.5)" stroke-width="2" fill="none"/>
+          <path d="M60,65 Q65,75 72,82" stroke="rgba(229,115,115,.3)" stroke-width="1.5" fill="none"/>
+          <path d="M55,90 Q48,95 42,105" stroke="rgba(229,115,115,.3)" stroke-width="1.5" fill="none"/>
+          <path d="M60,65 Q55,78 50,88" stroke="rgba(229,115,115,.25)" stroke-width="1" fill="none"/>
+          <!-- 神经节点 -->
+          <circle cx="60" cy="100" r="5" fill="rgba(229,115,115,.35)"/>
+          <circle cx="72" cy="82" r="3" fill="rgba(229,115,115,.25)"/>
+          <circle cx="42" cy="105" r="3" fill="rgba(229,115,115,.25)"/>
+          <!-- 脉冲动画 -->
+          <circle cx="60" cy="100" r="8" fill="none" stroke="rgba(229,115,115,.2)" stroke-width="1">
+            <animate attributeName="r" from="5" to="18" dur="1.5s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" from="0.4" to="0" dur="1.5s" repeatCount="indefinite"/>
+          </circle>
+        </svg>
+        <div class="dd-layer-label">牙髓层</div>
+        <div class="dd-layer-num">DEPTH 03</div>
+        <div class="dd-layer-desc">生命的核心，血管与神经<br><span style="opacity:.5">痛觉从这里直达大脑</span></div>
+        <div class="dd-data-bar">
+          <span class="dd-data-label">炎症风险</span>
+          <div class="dd-data-track"><div class="dd-data-fill" style="width:85%;background:rgba(229,115,115,.7)"></div></div>
+          <span class="dd-data-val">高</span>
+        </div>
+      </div>
     </div>
     <!-- 第4层：牙槽骨 -->
     <div class="dd-layer dd-layer-4" data-depth="4">
       <div class="dd-layer-bg"></div>
       <div class="dd-bone-pore"></div>
-      <svg viewBox="0 0 80 120" class="dd-tooth-icon"><path d="M40,5 C25,5 10,20 8,50 C6,80 15,100 22,115 C28,128 35,135 40,138 C45,135 52,128 58,115 C65,100 74,80 72,50 C70,20 55,5 40,5 Z" fill="rgba(236,239,241,.1)" stroke="rgba(120,144,156,.6)" stroke-width="2" stroke-dasharray="4,3"/><circle cx="30" cy="80" r="3" fill="rgba(120,144,156,.3)"/><circle cx="50" cy="90" r="2.5" fill="rgba(120,144,156,.3)"/><circle cx="40" cy="100" r="2" fill="rgba(120,144,156,.3)"/></svg>
-      <div class="dd-layer-label">牙槽骨</div>
-      <div class="dd-layer-desc">根基所在，支撑一切</div>
-      <div class="dd-root-reveal">根源，在这里</div>
+      <div class="dd-content">
+        <svg viewBox="0 0 120 160" class="dd-tooth-icon-lg">
+          <path d="M60,8 C38,8 14,30 10,70 C6,110 20,135 30,150 C38,162 48,170 60,172 C72,170 82,162 90,150 C100,135 114,110 110,70 C106,30 82,8 60,8 Z" fill="rgba(120,144,156,.04)" stroke="rgba(120,144,156,.6)" stroke-width="2" stroke-dasharray="4,3"/>
+          <!-- 骨小梁结构 -->
+          <line x1="30" y1="110" x2="50" y2="118" stroke="rgba(120,144,156,.3)" stroke-width="1"/>
+          <line x1="50" y1="118" x2="70" y2="112" stroke="rgba(120,144,156,.3)" stroke-width="1"/>
+          <line x1="70" y1="112" x2="90" y2="120" stroke="rgba(120,144,156,.3)" stroke-width="1"/>
+          <line x1="35" y1="128" x2="55" y2="134" stroke="rgba(120,144,156,.25)" stroke-width="1"/>
+          <line x1="55" y1="134" x2="75" y2="130" stroke="rgba(120,144,156,.25)" stroke-width="1"/>
+          <line x1="75" y1="130" x2="95" y2="136" stroke="rgba(120,144,156,.25)" stroke-width="1"/>
+          <!-- 骨孔 -->
+          <circle cx="40" cy="115" r="4" fill="rgba(120,144,156,.15)" stroke="rgba(120,144,156,.3)" stroke-width="1"/>
+          <circle cx="65" cy="120" r="5" fill="rgba(120,144,156,.15)" stroke="rgba(120,144,156,.3)" stroke-width="1"/>
+          <circle cx="85" cy="125" r="3.5" fill="rgba(120,144,156,.15)" stroke="rgba(120,144,156,.3)" stroke-width="1"/>
+          <circle cx="50" cy="140" r="3" fill="rgba(120,144,156,.12)" stroke="rgba(120,144,156,.2)" stroke-width="1"/>
+          <circle cx="75" cy="142" r="4" fill="rgba(120,144,156,.12)" stroke="rgba(120,144,156,.2)" stroke-width="1"/>
+          <!-- 松动标记 -->
+          <path d="M45,85 Q55,80 60,85" stroke="rgba(211,47,47,.4)" stroke-width="1.5" fill="none"/>
+          <path d="M60,85 Q65,80 75,85" stroke="rgba(211,47,47,.4)" stroke-width="1.5" fill="none"/>
+        </svg>
+        <div class="dd-layer-label">牙槽骨</div>
+        <div class="dd-layer-num">DEPTH 04</div>
+        <div class="dd-layer-desc">根基所在，支撑一切<br><span style="opacity:.5">骨质流失=牙齿松动</span></div>
+        <div class="dd-data-bar">
+          <span class="dd-data-label">骨密度</span>
+          <div class="dd-data-track"><div class="dd-data-fill" style="width:45%;background:rgba(211,47,47,.6)"></div></div>
+          <span class="dd-data-val">低</span>
+        </div>
+        <div class="dd-root-reveal">根源，在这里</div>
+      </div>
     </div>
   </div>
   <div class="deepdive-depth-bar">
     <div class="dd-depth-track">
       <div class="dd-depth-fill" id="ddDepthFill"></div>
-      <div class="dd-depth-mark" style="top:0%">牙釉质</div>
-      <div class="dd-depth-mark" style="top:30%">牙本质</div>
-      <div class="dd-depth-mark" style="top:60%">牙髓</div>
-      <div class="dd-depth-mark" style="top:90%">牙槽骨</div>
+      <div class="dd-depth-mark" style="top:0%">釉</div>
+      <div class="dd-depth-mark" style="top:30%">质</div>
+      <div class="dd-depth-mark" style="top:60%">髓</div>
+      <div class="dd-depth-mark" style="top:90%">骨</div>
     </div>
   </div>
-  <div class="deepdive-hint">双指捏合深入 / 滚轮缩放</div>
+  <div class="dd-nav-dots">
+    <button class="dd-dot active" data-depth="0"></button>
+    <button class="dd-dot" data-depth="1"></button>
+    <button class="dd-dot" data-depth="2"></button>
+    <button class="dd-dot" data-depth="3"></button>
+  </div>
+  <button class="dd-next-btn" id="ddNextBtn">▼ 深入</button>
 </section>
 
 <!-- ============ 第二幕：理解 ============ -->
@@ -145,13 +240,13 @@
     <div class="cause-act cause-act-1 active" data-act="1">
       <div class="cause-visual">
         <svg viewBox="0 0 200 160" class="cause-svg">
-          <path d="M30,40 Q100,10 170,40" stroke="#E8A0A0" stroke-width="12" fill="none" class="gum-recede-line" id="gumRecedeLine"/>
+          <path d="M30,40 Q100,10 170,40" stroke="#FF5252" stroke-width="12" fill="none" class="gum-recede-line" id="gumRecedeLine"/>
           <rect x="70" y="40" width="60" height="80" rx="10" fill="#FFF" stroke="#eee" class="cause-tooth"/>
-          <path d="M30,55 Q100,25 170,55" stroke="#D32F2F" stroke-width="3" fill="none" stroke-dasharray="5,5" class="gum-new-line" id="gumNewLine"/>
+          <path d="M30,55 Q100,25 170,55" stroke="#FF8A80" stroke-width="3" fill="none" stroke-dasharray="5,5" class="gum-new-line" id="gumNewLine"/>
         </svg>
       </div>
       <div class="cause-text">
-        <h3>牙龈萎缩</h3>
+        <h3 style="color:#FF8A65">牙龈萎缩</h3>
         <p>牙龈线如退潮般下降，牙根逐渐暴露</p>
       </div>
     </div>
@@ -160,15 +255,15 @@
         <svg viewBox="0 0 200 160" class="cause-svg">
           <rect x="70" y="30" width="60" height="90" rx="10" fill="#FFF" stroke="#eee" class="cause-tooth"/>
           <g class="bacteria-vine" id="bacteriaVine">
-            <path d="M75,50 Q85,60 80,75 Q90,80 85,95 Q95,100 90,115" stroke="#C4A000" stroke-width="4" fill="none"/>
-            <circle cx="82" cy="55" r="5" fill="#D4A017"/>
-            <circle cx="86" cy="80" r="4" fill="#D4A017"/>
-            <circle cx="88" cy="105" r="3" fill="#D4A017"/>
+            <path d="M75,50 Q85,60 80,75 Q90,80 85,95 Q95,100 90,115" stroke="#FFB300" stroke-width="4" fill="none"/>
+            <circle cx="82" cy="55" r="5" fill="#FFC107"/>
+            <circle cx="86" cy="80" r="4" fill="#FFC107"/>
+            <circle cx="88" cy="105" r="3" fill="#FFC107"/>
           </g>
         </svg>
       </div>
       <div class="cause-text">
-        <h3>细菌侵蚀</h3>
+        <h3 style="color:#FFB300">细菌侵蚀</h3>
         <p>菌斑如藤蔓般沿牙面攀爬蔓延</p>
       </div>
     </div>
@@ -177,15 +272,15 @@
         <svg viewBox="0 0 200 160" class="cause-svg">
           <rect x="70" y="30" width="60" height="90" rx="10" fill="#FFF" stroke="#eee" class="cause-tooth"/>
           <g class="sensitivity-wave" id="sensitivityWave">
-            <path d="M80,50 Q90,45 100,50 Q110,55 120,50" stroke="#42A5F5" stroke-width="2" fill="none"/>
-            <path d="M80,65 Q90,58 100,65 Q110,72 120,65" stroke="#42A5F5" stroke-width="2" fill="none"/>
-            <path d="M80,80 Q90,73 100,80 Q110,87 120,80" stroke="#42A5F5" stroke-width="2" fill="none"/>
-            <path d="M80,95 Q90,88 100,95 Q110,102 120,95" stroke="#42A5F5" stroke-width="2" fill="none"/>
+            <path d="M80,50 Q90,45 100,50 Q110,55 120,50" stroke="#FF6E40" stroke-width="2.5" fill="none"/>
+            <path d="M80,65 Q90,58 100,65 Q110,72 120,65" stroke="#FF6E40" stroke-width="2.5" fill="none"/>
+            <path d="M80,80 Q90,73 100,80 Q110,87 120,80" stroke="#FF6E40" stroke-width="2.5" fill="none"/>
+            <path d="M80,95 Q90,88 100,95 Q110,102 120,95" stroke="#FF6E40" stroke-width="2.5" fill="none"/>
           </g>
         </svg>
       </div>
       <div class="cause-text">
-        <h3>牙本质敏感</h3>
+        <h3 style="color:#FF6E40">牙本质敏感</h3>
         <p>管道内液体剧烈晃动，冷热刺激直达神经</p>
       </div>
     </div>
@@ -194,17 +289,17 @@
         <svg viewBox="0 0 200 160" class="cause-svg">
           <rect x="70" y="30" width="60" height="90" rx="10" fill="#FFF" stroke="#eee" class="cause-tooth"/>
           <g class="bone-loss" id="boneLossGroup">
-            <circle cx="80" cy="110" r="3" fill="#9E9E9E" class="bone-particle"/>
-            <circle cx="95" cy="115" r="2.5" fill="#9E9E9E" class="bone-particle"/>
-            <circle cx="110" cy="112" r="3" fill="#9E9E9E" class="bone-particle"/>
-            <circle cx="120" cy="118" r="2" fill="#9E9E9E" class="bone-particle"/>
-            <circle cx="85" cy="125" r="2" fill="#9E9E9E" class="bone-particle"/>
-            <circle cx="105" cy="128" r="2.5" fill="#9E9E9E" class="bone-particle"/>
+            <circle cx="80" cy="110" r="3" fill="#FF5252" class="bone-particle"/>
+            <circle cx="95" cy="115" r="2.5" fill="#FF5252" class="bone-particle"/>
+            <circle cx="110" cy="112" r="3" fill="#FF5252" class="bone-particle"/>
+            <circle cx="120" cy="118" r="2" fill="#FF5252" class="bone-particle"/>
+            <circle cx="85" cy="125" r="2" fill="#FF5252" class="bone-particle"/>
+            <circle cx="105" cy="128" r="2.5" fill="#FF5252" class="bone-particle"/>
           </g>
         </svg>
       </div>
       <div class="cause-text">
-        <h3>牙槽骨吸收</h3>
+        <h3 style="color:#FF5252">牙槽骨吸收</h3>
         <p>骨质如沙化般颗粒脱落，根基动摇</p>
       </div>
     </div>
@@ -539,41 +634,50 @@
 
 <!-- 节点12：平行世界 -->
 <section class="page page-parallel" id="page-parallel">
+  <h2 class="section-title">同一口牙，两种人生</h2>
   <div class="parallel-mirror" id="parallelMirror">
-    <!-- 左侧：没有纳爱斯 -->
-    <div class="pm-side pm-side-bad">
-      <svg viewBox="0 0 200 300" class="pm-tooth-svg">
-        <path d="M100,15 C70,15 40,45 37,95 C34,145 47,195 57,245 C67,280 87,310 100,315 C113,310 133,280 143,245 C153,195 166,145 163,95 C160,45 130,15 100,15 Z" fill="#E8D5A0" stroke="#C4A000" stroke-width="1.5"/>
-        <path d="M55,40 Q100,22 145,40" fill="#D32F2F" opacity="0.7"/>
-        <line x1="70" y1="80" x2="65" y2="150" stroke="#8B4513" stroke-width="1.5" opacity="0.6"/>
-        <line x1="130" y1="90" x2="135" y2="160" stroke="#8B4513" stroke-width="1.5" opacity="0.6"/>
-        <circle cx="60" cy="120" r="3" fill="#8B4513" opacity="0.4"/>
-        <circle cx="140" cy="130" r="2" fill="#8B4513" opacity="0.4"/>
-      </svg>
-      <span class="pm-side-item">敏感酸痛</span>
-    </div>
-    <!-- 右侧：使用纳爱斯 -->
-    <div class="pm-side pm-side-good">
-      <svg viewBox="0 0 200 300" class="pm-tooth-svg">
-        <path d="M100,15 C70,15 40,45 37,95 C34,145 47,195 57,245 C67,280 87,310 100,315 C113,310 133,280 143,245 C153,195 166,145 163,95 C160,45 130,15 100,15 Z" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="1.5"/>
-        <path d="M55,42 Q100,26 145,42" fill="#F8BBD0" opacity="0.5"/>
-        <ellipse cx="100" cy="150" rx="20" ry="3" fill="rgba(255,255,255,0.4)"/>
-      </svg>
-      <span class="pm-side-item">无惧冷热</span>
+    <div class="pm-clip-wrap">
+      <!-- 黄牙侧（左半） -->
+      <div class="pm-layer pm-layer-bad">
+        <svg viewBox="0 0 200 300" class="pm-tooth-svg">
+          <path d="M100,15 C70,15 40,45 37,95 C34,145 47,195 57,245 C67,280 87,310 100,315 C113,310 133,280 143,245 C153,195 166,145 163,95 C160,45 130,15 100,15 Z" fill="#E8D5A0" stroke="#C4A000" stroke-width="1.5"/>
+          <path d="M55,40 Q100,22 145,40" fill="#D32F2F" opacity="0.7"/>
+          <line x1="70" y1="80" x2="65" y2="150" stroke="#8B4513" stroke-width="1.5" opacity="0.6"/>
+          <line x1="130" y1="90" x2="135" y2="160" stroke="#8B4513" stroke-width="1.5" opacity="0.6"/>
+          <circle cx="60" cy="120" r="3" fill="#8B4513" opacity="0.4"/>
+          <circle cx="140" cy="130" r="2" fill="#8B4513" opacity="0.4"/>
+        </svg>
+        <div class="pm-labels-bad">
+          <span>敏感酸痛</span>
+          <span>牙龈出血</span>
+          <span>牙齿暗黄</span>
+        </div>
+      </div>
+      <!-- 白牙侧（右半，被clip遮罩） -->
+      <div class="pm-layer pm-layer-good" id="pmClipGood">
+        <svg viewBox="0 0 200 300" class="pm-tooth-svg">
+          <path d="M100,15 C70,15 40,45 37,95 C34,145 47,195 57,245 C67,280 87,310 100,315 C113,310 133,280 143,245 C153,195 166,145 163,95 C160,45 130,15 100,15 Z" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="1.5"/>
+          <path d="M55,42 Q100,26 145,42" fill="#F8BBD0" opacity="0.5"/>
+          <ellipse cx="100" cy="150" rx="20" ry="3" fill="rgba(255,255,255,0.4)"/>
+        </svg>
+        <div class="pm-labels-good">
+          <span>无惧冷热</span>
+          <span>牙龈健康</span>
+          <span>自信笑容</span>
+        </div>
+      </div>
+      <!-- 可拖动分割线 -->
+      <div class="pm-divider" id="pmDivider">
+        <div class="pm-divider-line"></div>
+        <div class="pm-divider-handle"></div>
+      </div>
     </div>
   </div>
-  <div class="pm-slider" id="pmSlider">
-    <div class="pm-slider-track" id="pmSliderTrack">
-      <div class="pm-slider-fill" id="pmSliderFill"></div>
-      <div class="pm-slider-thumb" id="pmSliderThumb"></div>
-    </div>
-    <div class="pm-slider-labels">
-      <span>没有纳爱斯</span>
-      <span>使用纳爱斯</span>
-    </div>
+  <div class="pm-bottom-labels">
+    <span class="pm-bl-bad">没有纳爱斯</span>
+    <span class="pm-bl-good">使用纳爱斯</span>
   </div>
-  <p class="parallel-slogan">同一口牙，两种人生</p>
-  <p class="parallel-hint">拖动滑块对比</p>
+  <p class="parallel-hint">拖动中间分割线对比</p>
 </section>
 
 <!-- 节点13：产品家族 -->
@@ -654,23 +758,7 @@
       </div>
     </div>
   </div>
-  <div class="brand-stats" id="brandStats">
-    <div class="brand-item" data-target="40">
-      <div class="bi-icon"><svg viewBox="0 0 36 36"><path d="M15,5 Q25,2 35,5 Q38,15 35,25 L25,34 L15,25 Q12,15 15,5" fill="none" stroke="#2DB87B" stroke-width="1.5"/><path d="M20,14 Q25,10 30,14 Q25,18 20,14" fill="#2DB87B" opacity="0.3"/></svg></div>
-      <div class="bi-num"><span class="brand-digit">0</span><span class="bi-unit">年</span></div>
-      <div class="bi-label">口腔护理经验</div>
-    </div>
-    <div class="brand-item" data-target="1000">
-      <div class="bi-icon"><svg viewBox="0 0 36 36"><path d="M18,6 L18,28 M13,12 L18,6 L23,12" fill="none" stroke="#4ECDC4" stroke-width="1.5"/><rect x="9" y="28" width="18" height="5" rx="1.5" fill="#4ECDC4" opacity="0.3"/></svg></div>
-      <div class="bi-num"><span class="brand-digit">0</span><span class="bi-unit">万+</span></div>
-      <div class="bi-label">家庭信赖之选</div>
-    </div>
-    <div class="brand-item" data-target="86">
-      <div class="bi-icon"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="12" fill="none" stroke="#FF6B35" stroke-width="1.5"/><path d="M12,18 L16,22 L24,14" fill="none" stroke="#FF6B35" stroke-width="2"/></svg></div>
-      <div class="bi-num"><span class="brand-digit">0</span><span class="bi-unit">%</span></div>
-      <div class="bi-label">用户满意度</div>
-    </div>
-  </div>
+
   <p class="brand-motto">根源修护力 笑容超元气</p>
 </section>
 

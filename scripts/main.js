@@ -74,10 +74,10 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // 排除交互区域
   function isExcluded(el) {
-    const ids = ['battleGrid','endoscopeScene','brushArea','pmSliderThumb','pmSliderTrack','chainContainer','battleResult','familyScroll','labBottles','dataWall'];
+    const ids = ['battleGrid','endoscopeScene','brushArea','pmDivider','pmClipGood','chainContainer','battleResult','familyScroll','labBottles','dataWall'];
     let node = el;
     while (node && node !== document) {
-      if (ids.includes(node.id) || node.classList.contains('battle-cell') || node.classList.contains('battle-start-btn') || node.classList.contains('br-retry') || node.classList.contains('cause-dot') || node.classList.contains('lab-bottle') || node.classList.contains('fd') || node.classList.contains('data-card-v3')) return true;
+      if (ids.includes(node.id) || node.classList.contains('battle-cell') || node.classList.contains('battle-start-btn') || node.classList.contains('br-retry') || node.classList.contains('cause-dot') || node.classList.contains('lab-bottle') || node.classList.contains('fd') || node.classList.contains('data-card-v3') || node.classList.contains('pm-divider-handle') || node.classList.contains('dd-dot') || node.classList.contains('dd-next-btn')) return true;
       node = node.parentElement;
     }
     return false;
@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', function(){
       case 7: initLab(); break;
       case 9: animateDataCards(); break;
       case 13: initFamily(); break;
-      case 14: initBrand(); break;
+      case 14: break; // brand page - timeline only, no dynamic init needed
       case 15: initSmileTrigger(); break;
     }
   }
@@ -458,7 +458,10 @@ document.addEventListener('DOMContentLoaded', function(){
     if (!ddPage) return;
     const layers = ddPage.querySelectorAll('.dd-layer');
     const fill = document.getElementById('ddDepthFill');
+    const dots = ddPage.querySelectorAll('.dd-dot');
+    const nextBtn = document.getElementById('ddNextBtn');
     let currentDepth = 0;
+    layers.forEach((l, i) => { if (l.classList.contains('active')) currentDepth = i; });
     let lastPinchDist = 0;
 
     function setDepth(d) {
@@ -468,6 +471,8 @@ document.addEventListener('DOMContentLoaded', function(){
       if (layers[d]) layers[d].classList.add('active');
       currentDepth = d;
       if (fill) fill.style.height = (d / 3 * 100) + '%';
+      dots.forEach((dot, i) => dot.classList.toggle('active', i === d));
+      if (nextBtn) { nextBtn.textContent = d === 3 ? '已到达根源' : '深入下一层'; nextBtn.style.opacity = d === 3 ? '0.5' : '1'; }
       if (d === 3) {
         const reveal = layers[3] ? layers[3].querySelector('.dd-root-reveal') : null;
         if (reveal) reveal.style.opacity = '1';
@@ -475,12 +480,22 @@ document.addEventListener('DOMContentLoaded', function(){
       }
     }
 
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', e => { e.stopPropagation(); setDepth(i); });
+    });
+    if (nextBtn) {
+      nextBtn.addEventListener('click', e => { e.stopPropagation(); setDepth(currentDepth + 1); });
+    }
+
+    let touchStartY = 0;
     ddPage.addEventListener('touchstart', e => {
       if (e.touches.length === 2) {
         lastPinchDist = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
           e.touches[0].clientY - e.touches[1].clientY
         );
+      } else if (e.touches.length === 1) {
+        touchStartY = e.touches[0].clientY;
       }
     }, { passive: true });
 
@@ -500,6 +515,13 @@ document.addEventListener('DOMContentLoaded', function(){
 
     ddPage.addEventListener('wheel', e => {
       if (e.deltaY > 15) setDepth(currentDepth + 1);
+    }, { passive: true });
+
+    ddPage.addEventListener('touchend', e => {
+      if (e.changedTouches.length === 1 && touchStartY) {
+        const dy = touchStartY - e.changedTouches[0].clientY;
+        if (dy > 50) setDepth(currentDepth + 1);
+      }
     }, { passive: true });
 
     ddPage.addEventListener('dblclick', () => {
@@ -792,41 +814,46 @@ document.addEventListener('DOMContentLoaded', function(){
   });
 
   safeInit('parallel', function initParallel() {
-    const mirror = document.querySelector('.parallel-mirror');
-    const pmLeft = document.querySelector('.pm-side-bad');
-    const pmRight = document.querySelector('.pm-side-good');
-    const sliderTrack = document.querySelector('.pm-slider-track');
-    const sliderThumb = document.querySelector('.pm-slider-thumb');
-    if (!mirror || !pmLeft || !pmRight || !sliderTrack || !sliderThumb) return;
+    const clipWrap = document.querySelector('.pm-clip-wrap');
+    const goodLayer = document.getElementById('pmClipGood');
+    const divider = document.getElementById('pmDivider');
+    if (!clipWrap || !goodLayer || !divider) return;
 
-    let splitPercent = 50;
+    let splitPct = 50;
     let dragging = false;
 
     function applySplit(pct) {
-      pct = Math.max(20, Math.min(80, pct));
-      splitPercent = pct;
-      pmLeft.style.flex = '0 0 ' + pct + '%';
-      pmRight.style.flex = '0 0 ' + (100 - pct) + '%';
-      sliderThumb.style.left = pct + '%';
-      sliderTrack.style.background = 'linear-gradient(90deg, #8B6B4A 0%, #8B6B4A ' + pct + '%, #2DB87B ' + pct + '%, #2DB87B 100%)';
+      pct = Math.max(15, Math.min(85, pct));
+      splitPct = pct;
+      goodLayer.style.clipPath = 'inset(0 0 0 ' + pct + '%)';
+      divider.style.left = pct + '%';
     }
 
-    sliderThumb.addEventListener('pointerdown', function(e) {
+    divider.addEventListener('pointerdown', function(e) {
       dragging = true;
-      sliderThumb.setPointerCapture(e.pointerId);
+      divider.setPointerCapture(e.pointerId);
+      e.preventDefault();
     });
-    sliderThumb.addEventListener('pointermove', function(e) {
+    divider.addEventListener('pointermove', function(e) {
       if (!dragging) return;
-      var rect = sliderTrack.getBoundingClientRect();
+      var rect = clipWrap.getBoundingClientRect();
       applySplit((e.clientX - rect.left) / rect.width * 100);
     });
-    sliderThumb.addEventListener('pointerup', function() { dragging = false; });
+    divider.addEventListener('pointerup', function() { dragging = false; });
 
-    sliderTrack.addEventListener('click', function(e) {
-      if (e.target === sliderThumb) return;
-      var rect = sliderTrack.getBoundingClientRect();
-      applySplit((e.clientX - rect.left) / rect.width * 100);
-    });
+    // Also allow touch drag on divider
+    divider.addEventListener('touchstart', function(e) {
+      dragging = true;
+      e.preventDefault();
+    }, { passive: false });
+    divider.addEventListener('touchmove', function(e) {
+      if (!dragging) return;
+      var rect = clipWrap.getBoundingClientRect();
+      var touch = e.touches[0];
+      applySplit((touch.clientX - rect.left) / rect.width * 100);
+      e.preventDefault();
+    }, { passive: false });
+    divider.addEventListener('touchend', function() { dragging = false; });
 
     applySplit(50);
   });
